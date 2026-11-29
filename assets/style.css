@@ -637,3 +637,15 @@ header .brand{order:1}header .cartlink{order:3}header .btn.solid{order:4}header 
 .ptable th,.ptable td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
 .ptable th{font:600 13px var(--text);letter-spacing:.14em;text-transform:uppercase;color:var(--accent,#d8c98b)}
 .ptable a{text-decoration:underline}
+
+/* Thick colour outlines on the product cards (dark fill, bold border). */
+.hero h1{font-size:clamp(64px,11vw,150px)}
+.bcard{border-width:6px;border-radius:6px;transition:transform .2s,box-shadow .2s}
+.bcard:nth-child(1){--accent:#8be36c}.bcard:nth-child(2){--accent:#ff6db4}
+.bcard:hover{transform:translateY(-3px);box-shadow:0 14px 36px -10px var(--accent)}
+.bcard.kit{--accent:#f2d95c;border-color:#f2d95c}
+.topbar{background:#ff6db4}
+.gblock>ul{border-top:0;display:grid;gap:10px}
+.gblock>ul>li:not(.kitin)>a{border:3px solid var(--accent);border-radius:4px;padding:12px 16px;transition:transform .15s}
+.gblock>ul>li:not(.kitin)>a:hover,.gblock>ul>li:not(.kitin)>a:focus-visible{transform:translateY(-2px);box-shadow:0 10px 24px -10px var(--accent)}
+.gblock li.kitin{border-bottom:0}
