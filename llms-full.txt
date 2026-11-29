@@ -22,8 +22,8 @@ Key facts:
 - [Oyster Shell Flour](https://mariossupersoil.ca/products/oyster-shell-flour/): Slow calcium and a steady pH. Sizes: 2 lb, 5 lb, 10 lb, 20 lb.
 - [Dolomite Lime](https://mariossupersoil.ca/products/dolomite-lime/): Raises pH, adds calcium and magnesium. Sizes: 2 lb, 5 lb, 10 lb, 20 lb.
 - [Basalt Rock Dust](https://mariossupersoil.ca/products/basalt-rock-dust/): Trace minerals and silica for strong stems. Sizes: 2 lb, 5 lb, 10 lb, 20 lb.
-- [Worm Castings 1.5-2.5-1.3](https://mariossupersoil.ca/products/worm-castings/): Live biology for any soil. Sizes: 1 L, 1 gallon, 2 gallons, 4 gallons.
-- [Compost Blend 0.7-0.3-0.6](https://mariossupersoil.ca/products/compost-blend/): Organic matter that builds humus. Sizes: 1 L, 1 gallon, 2 gallons, 4 gallons.
+- [Worm Castings](https://mariossupersoil.ca/products/worm-castings/): Live biology for any soil. Sizes: 1 L, 1 gallon, 2 gallons, 4 gallons.
+- [Compost Blend](https://mariossupersoil.ca/products/compost-blend/): Organic matter that builds humus. Sizes: 1 L, 1 gallon, 2 gallons, 4 gallons.
 - [Glacial Rock Dust](https://mariossupersoil.ca/products/glacial-rock-dust/): Trace minerals and silica from glacial rock. Sizes: 2 lb.
 - [Humic Acid](https://mariossupersoil.ca/products/humic-acid/): Organic carbon that helps nutrients reach roots. Sizes: 2 lb.
 - [Malted Barley Flour 1.5-0.4-0.5](https://mariossupersoil.ca/products/malted-barley-flour/): Natural enzymes that feed soil biology. Sizes: 2 lb.
@@ -160,17 +160,17 @@ Basalt Rock Dust is a natural soil amendment made from finely ground volcanic ro
 How to use: Use 1 tbsp (15 ml) per gallon (4 L) for potting, transplanting, or monthly feeding. For living soil, use 1/4 - 3/8 cup (4–6 tbsp) per gallon.
 Sizes: 2 lb (0.9 kg); 5 lb (2.3 kg); 10 lb (4.5 kg) = 2 x 5 lb bags; 20 lb (9.1 kg) = 4 x 5 lb bags
 
-### Worm Castings 1.5-2.5-1.3
+### Worm Castings
 URL: https://mariossupersoil.ca/products/worm-castings/
-NPK: 1.5 - 2.5 - 1.3
+NPK: Soil builder
 Best for: Live biology for any soil
 Worm castings are a natural soil amendment produced by earthworms, also known as vermicast. These castings consist of earthworm waste. As worms consume compost materials, their nutrient-rich waste creates a superior soil amendment that supports healthier plant growth.
 How to use: Mix into potting soil or sprinkle around plants. For established plants, use 1–2 cups. Water thoroughly.
 Sizes: 1 L; 1 gallon; 2 gallons; 4 gallons
 
-### Compost Blend 0.7-0.3-0.6
+### Compost Blend
 URL: https://mariossupersoil.ca/products/compost-blend/
-NPK: 0.7 - 0.3 - 0.6
+NPK: Soil builder
 Best for: Organic matter that builds humus
 Compost is a carefully balanced mixture of organic materials utilized as a plant fertilizer, improving the physical, chemical, and biological properties of soil. It is typically produced by decomposing plant matter, food waste recycling organic materials, and various types of manure.
 How to use: Mix 1 part compost with 4 parts soil, or spread on garden beds and lawns. For compost tea, aerate in water for 24–48 hours.
