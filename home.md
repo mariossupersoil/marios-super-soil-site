@@ -33,7 +33,7 @@ Key facts:
 - [KMS 0-0-21.5 0-0-21.5](https://mariossupersoil.ca/products/kms/): Potassium, magnesium and sulfur in one. Sizes: 2 lb now, 5 lb coming soon.
 - [Cover Crop](https://mariossupersoil.ca/products/cover-crop/): Seed blend that covers and feeds bare beds. Sizes 2 lb and 5 lb.
 - [Yucca Powder](https://mariossupersoil.ca/products/yucca-powder/): Plant-based wetting agent for soil and water. Sizes 2 lb and 5 lb.
-- [Insect Frass 3-1-3](https://mariossupersoil.ca/products/insect-frass/): Gentle natural NPK with chitin. Sizes: 2 lb now, 5 lb coming soon.
+- [Insect Frass 3-1-3](https://mariossupersoil.ca/products/insect-frass/): Gentle natural NPK with chitin. Sizes 2 lb and 5 lb.
 - [Karanja Cake 4-2-1](https://mariossupersoil.ca/products/karanja-cake/): Slow-release natural NPK seed meal. Sizes: 2 lb now, 5 lb coming soon.
 
 ## Guides and tools
