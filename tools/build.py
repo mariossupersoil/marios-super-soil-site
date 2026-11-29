@@ -1611,7 +1611,7 @@ def build_blog_index(B):
 
 
 def llms_txt():
-    prods = "\n".join(f"- [{full_name(p)}]({abs_url('/products/' + p['slug'] + '/')}): {p['use']}. " + ("Sizes: 2 lb now, 5 lb coming soon." if soon_labels(p['slug']) else "Sizes 2 lb and 5 lb.") for p in PRODUCTS)
+    prods = "\n".join(f"- [{full_name(p)}]({abs_url('/products/' + p['slug'] + '/')}): {p['use']}. " + ("Sizes: " + ", ".join(z.split(" (")[0] for z in p["sizes"]) + ("; " + ", ".join(l for l in soon_labels(p["slug"])) + " coming soon." if soon_labels(p["slug"]) else ".")) for p in PRODUCTS)
     gl = "\n".join(f"- [{g['h1'][0]} {g['h1'][1]}]({abs_url('/guides/' + g['slug'] + '/')}): {g['short']}" for g in guides())
     bl = "\n".join(f"- [{b['h1'][0]} {b['h1'][1]}]({abs_url('/blog/' + b['slug'] + '/')}): {b['short']}" for b in blog_posts())
     return f"""# {SITE['name']}
@@ -1620,9 +1620,9 @@ def llms_txt():
 
 Key facts:
 - Location: {SITE['address']['city']}, {SITE['address']['region']}, Canada. Phone {SITE['phone']}. Email {SITE['email']}.
-- Products are natural dry amendments with directions in English and French. The 2 lb bag is available now; 5 lb bags (and 10 and 20 lb packs) are coming soon.
+- Products are natural dry amendments with directions in English and French. The 2 lb and 5 lb bags are available now; 10 and 20 lb packs (2 or 4 of the 5 lb bags) are coming soon.
 - Ships within Canada only. Orders of $120 or more include a free 2 lb bag of Level Up 3-3-3 or Flower Power 2-6-4. 30 day returns on unused items.
-- Main blends: Level Up 3-3-3 and Flower Power 2-6-4. The 2 lb Super Starter Pack is available now; the 5 lb kit is coming soon.
+- Main blends: Level Up 3-3-3 and Flower Power 2-6-4. The 2 lb and 5 lb Super Starter Packs are available now.
 
 ## Products
 {prods}

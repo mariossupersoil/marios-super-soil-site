@@ -14,8 +14,7 @@
     "5lb": {
      "label": "5 lb (2.3 kg)",
      "price": 32.98,
-     "weight_kg": 2.27,
-     "coming_soon": true
+     "weight_kg": 2.27
     },
     "10lb": {
      "label": "10 lb (4.5 kg) = 2 x 5 lb bags",
@@ -47,8 +46,7 @@
     "5lb": {
      "label": "5 lb (2.3 kg)",
      "price": 32.98,
-     "weight_kg": 2.27,
-     "coming_soon": true
+     "weight_kg": 2.27
     },
     "10lb": {
      "label": "10 lb (4.5 kg) = 2 x 5 lb bags",
@@ -80,8 +78,7 @@
     "5lb": {
      "label": "5 lb (2.3 kg)",
      "price": 34.99,
-     "weight_kg": 2.27,
-     "coming_soon": true
+     "weight_kg": 2.27
     },
     "10lb": {
      "label": "10 lb (4.5 kg) = 2 x 5 lb bags",
@@ -113,8 +110,7 @@
     "5lb": {
      "label": "5 lb (2.3 kg)",
      "price": 26.99,
-     "weight_kg": 2.27,
-     "coming_soon": true
+     "weight_kg": 2.27
     },
     "10lb": {
      "label": "10 lb (4.5 kg) = 2 x 5 lb bags",
@@ -146,8 +142,7 @@
     "5lb": {
      "label": "5 lb (2.3 kg)",
      "price": 20.89,
-     "weight_kg": 2.27,
-     "coming_soon": true
+     "weight_kg": 2.27
     },
     "10lb": {
      "label": "10 lb (4.5 kg) = 2 x 5 lb bags",
@@ -179,8 +174,7 @@
     "5lb": {
      "label": "5 lb (2.3 kg)",
      "price": 32.99,
-     "weight_kg": 2.27,
-     "coming_soon": true
+     "weight_kg": 2.27
     },
     "10lb": {
      "label": "10 lb (4.5 kg) = 2 x 5 lb bags",
@@ -212,8 +206,7 @@
     "5lb": {
      "label": "5 lb (2.3 kg)",
      "price": 23.99,
-     "weight_kg": 2.27,
-     "coming_soon": true
+     "weight_kg": 2.27
     },
     "10lb": {
      "label": "10 lb (4.5 kg) = 2 x 5 lb bags",
@@ -245,8 +238,7 @@
     "5lb": {
      "label": "5 lb (2.3 kg)",
      "price": 24.99,
-     "weight_kg": 2.27,
-     "coming_soon": true
+     "weight_kg": 2.27
     },
     "10lb": {
      "label": "10 lb (4.5 kg) = 2 x 5 lb bags",
@@ -278,8 +270,7 @@
     "5lb": {
      "label": "5 lb (2.3 kg)",
      "price": 21.99,
-     "weight_kg": 2.27,
-     "coming_soon": true
+     "weight_kg": 2.27
     },
     "10lb": {
      "label": "10 lb (4.5 kg) = 2 x 5 lb bags",
@@ -311,8 +302,7 @@
     "5lb": {
      "label": "5 lb (2.3 kg)",
      "price": 20.89,
-     "weight_kg": 2.27,
-     "coming_soon": true
+     "weight_kg": 2.27
     },
     "10lb": {
      "label": "10 lb (4.5 kg) = 2 x 5 lb bags",
@@ -344,8 +334,7 @@
     "5lb": {
      "label": "5 lb (2.3 kg)",
      "price": 20.89,
-     "weight_kg": 2.27,
-     "coming_soon": true
+     "weight_kg": 2.27
     },
     "10lb": {
      "label": "10 lb (4.5 kg) = 2 x 5 lb bags",
@@ -377,8 +366,7 @@
     "5lb": {
      "label": "5 lb (2.3 kg)",
      "price": 18.99,
-     "weight_kg": 2.27,
-     "coming_soon": true
+     "weight_kg": 2.27
     },
     "10lb": {
      "label": "10 lb (4.5 kg) = 2 x 5 lb bags",
@@ -410,8 +398,7 @@
     "5lb": {
      "label": "5 lb (2.3 kg)",
      "price": 21.99,
-     "weight_kg": 2.27,
-     "coming_soon": true
+     "weight_kg": 2.27
     },
     "10lb": {
      "label": "10 lb (4.5 kg) = 2 x 5 lb bags",
@@ -555,8 +542,7 @@
     "5lb": {
      "label": "5 lb (2.3 kg)",
      "price": 20.89,
-     "weight_kg": 2.27,
-     "coming_soon": true
+     "weight_kg": 2.27
     },
     "10lb": {
      "label": "10 lb (4.5 kg) = 2 x 5 lb bags",
@@ -588,8 +574,7 @@
     "5lb": {
      "label": "5 lb (2.3 kg)",
      "price": 21.99,
-     "weight_kg": 2.27,
-     "coming_soon": true
+     "weight_kg": 2.27
     },
     "10lb": {
      "label": "10 lb (4.5 kg) = 2 x 5 lb bags",
@@ -643,8 +628,7 @@
     "5lb": {
      "label": "5 lb (2.3 kg)",
      "price": 39.99,
-     "weight_kg": 2.27,
-     "coming_soon": true
+     "weight_kg": 2.27
     }
    }
   },
@@ -671,8 +655,7 @@
     "5lb": {
      "label": "5 lb kit (6 x 5 lb bags)",
      "price": 109.99,
-     "weight_kg": 13.61,
-     "coming_soon": true
+     "weight_kg": 13.61
     }
    }
   }
