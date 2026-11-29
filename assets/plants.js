@@ -34,3 +34,15 @@
   }
   spawn();setInterval(spawn,7000);
 })();
+
+/* Home page: the top banner fades through every product colour. */
+(function(){
+  var bar=document.querySelector('.topbar[data-colors]');
+  if(!bar||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  var cols=bar.getAttribute('data-colors').split(','),fgs=bar.getAttribute('data-fgs').split(','),i=0;
+  function go(){
+    bar.style.background=cols[i];bar.style.setProperty('--tbfg',fgs[i]);
+    i=(i+1)%cols.length;
+  }
+  setTimeout(function(){go();setInterval(go,3600)},1200);
+})();

@@ -644,7 +644,8 @@ header .brand{order:1}header .cartlink{order:3}header .btn.solid{order:4}header 
 .bcard:nth-child(1){--accent:#8be36c}.bcard:nth-child(2){--accent:#ff6db4}
 .bcard:hover{transform:translateY(-3px);box-shadow:0 14px 36px -10px var(--accent)}
 .bcard.kit{--accent:#f2d95c;border-color:#f2d95c}
-.topbar{background:#ff6db4}
+.topbar{background:#ff6db4;color:var(--tbfg,#0e0e0f);transition:background-color 1.8s ease-in-out,color 1.8s ease-in-out}
+.topbar a:not(.tb-g):not(.tb-s){color:var(--tbfg,#0e0e0f)}
 .gblock>ul{border-top:0;display:grid;gap:10px}
 .gblock>ul>li:not(.kitin)>a{border:3px solid var(--accent);border-radius:4px;padding:12px 16px;transition:transform .15s}
 .gblock>ul>li:not(.kitin)>a:hover,.gblock>ul>li:not(.kitin)>a:focus-visible{transform:translateY(-2px);box-shadow:0 10px 24px -10px var(--accent)}

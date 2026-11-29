@@ -71,16 +71,30 @@ def head(title, description, path, og_image="/img/og-image.jpg?v=3", jsonld=None
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=3">
 <link rel="preload" href="/assets/fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/oswald-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/style.css?v=64">
+<link rel="stylesheet" href="/assets/style.css?v=65">
 {ld}</head>
 <body id="top">
 """
 
 
-def header():
+def bar_fg(hexc):
+    """Dark text on light accents, light text on dark ones, for the top banner."""
+    h = hexc.lstrip("#"); r, g, b = (int(h[i:i + 2], 16) / 255 for i in (0, 2, 4))
+    lin = lambda c: c / 12.92 if c <= .03928 else ((c + .055) / 1.055) ** 2.4
+    return "#0e0e0f" if .2126 * lin(r) + .7152 * lin(g) + .0722 * lin(b) > .2 else "#f5f4f0"
+
+
+def header(accent=None, cycle=False):
     gu = (SITE.get("google_review_url") or "").strip()
     gl = f'<a class="tb-g" href="{esc(gu)}" target="_blank" rel="noopener">&#9733; Review us on Google</a>' if gu else ""
-    return f"""<div class="topbar"><div class="wrap"><span>Free 2 lb Level Up or Flower Power on orders over $120</span><a href="/wholesale/">Wholesale</a>{gl}<a class="tb-s" href="#signup">&#9993; Sign up for deals</a></div></div>
+    if accent:
+        tb = f'<div class="topbar" style="background:{accent};--tbfg:{bar_fg(accent)}">'
+    elif cycle:
+        cols = [p["accent"] for p in PRODUCTS]
+        tb = f'<div class="topbar" data-colors="{",".join(cols)}" data-fgs="{",".join(bar_fg(c) for c in cols)}">'
+    else:
+        tb = '<div class="topbar">'
+    return f"""{tb}<div class="wrap"><span>Free 2 lb Level Up or Flower Power on orders over $120</span><a href="/wholesale/">Wholesale</a>{gl}<a class="tb-s" href="#signup">&#9993; Sign up for deals</a></div></div>
 <header>
   <div class="wrap">
     <a class="brand" href="/"><img src="/img/logo.png?v=3" width="54" height="54" alt="Mario's Super Soil logo"><span>Mario's Super Soil</span></a>
@@ -159,7 +173,7 @@ def footer():
 <script src="/assets/cart.js?v=8" defer></script>
 <script src="/assets/social.js?v=1" defer></script>
 <script src="/assets/signup.js?v=1" defer></script>
-<script src="/assets/plants.js?v=3" defer></script>
+<script src="/assets/plants.js?v=4" defer></script>
 <script src="/assets/promo.js?v=2" defer></script>
 <script src="/assets/popup.js?v=4" defer></script>
 <script src="/assets/chat.js?v=2" defer></script>
@@ -433,7 +447,7 @@ def build_home():
           {"@context": "https://schema.org", "@type": "FAQPage",
            "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in SITE["faq"]]}]
     out = head(H["title"], H["description"], "/", jsonld=ld)
-    out += header()
+    out += header(cycle=True)
     # hero
     out += f"""  <section class="hero">
     <div class="wrap">
@@ -712,7 +726,7 @@ def build_product(p):
               {"@type": "ListItem", "position": 3, "name": plain_name(p), "item": abs_url(path)}]}]
     size_opts = ''.join(f'<option value="{esc(size_key(x))}">{esc(x)}</option>' for x in p['sizes'])
     out = head(p["title"], p["meta"], path, og_image=f"/img/{p['f']}-front.webp", jsonld=ld)
-    out += header()
+    out += header(accent=p["accent"])
     ben = "".join(f'<li><img src="/img/ic-{p["f"]}-{i + 1}.webp" alt="" width="60" height="60" loading="lazy"><span>{esc(t)}</span></li>'
                   for i, t in enumerate(p["ben"]))
     desc = "".join(f"<p>{esc(d)}</p>" for d in p["desc"])
@@ -798,7 +812,7 @@ def build_calculator():
           {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
               {"@type": "ListItem", "position": 1, "name": "Home", "item": BASE + "/"},
               {"@type": "ListItem", "position": 2, "name": "Soil amendment calculator", "item": abs_url(path)}]}]
-    out = head(title, desc, path, jsonld=ld).replace('<link rel="stylesheet" href="/assets/style.css?v=64">', '<link rel="stylesheet" href="/assets/style.css?v=18">\n<link rel="stylesheet" href="/assets/calculator.css">')
+    out = head(title, desc, path, jsonld=ld).replace('<link rel="stylesheet" href="/assets/style.css?v=65">', '<link rel="stylesheet" href="/assets/style.css?v=18">\n<link rel="stylesheet" href="/assets/calculator.css">')
     out += header()
     body = (ROOT / "data/calculator-body.inc").read_text()
     out += f"""  <section class="sec"><div class="wrap">
@@ -825,7 +839,7 @@ def build_drmario():
           {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
               {"@type": "ListItem", "position": 1, "name": "Home", "item": BASE + "/"},
               {"@type": "ListItem", "position": 2, "name": "Plant Dr. Mario", "item": abs_url(path)}]}]
-    out = head(title, desc, path, jsonld=ld).replace('<link rel="stylesheet" href="/assets/style.css?v=64">', '<link rel="stylesheet" href="/assets/style.css?v=18">\n<link rel="stylesheet" href="/assets/drmario.css?v=1">')
+    out = head(title, desc, path, jsonld=ld).replace('<link rel="stylesheet" href="/assets/style.css?v=65">', '<link rel="stylesheet" href="/assets/style.css?v=18">\n<link rel="stylesheet" href="/assets/drmario.css?v=1">')
     out += header()
     out += """  <section class="sec"><div class="wrap">
     <h1 class="nm" style="font-size:clamp(40px,7vw,88px)"><b>Plant</b> <i>Dr. Mario</i></h1>
@@ -893,7 +907,7 @@ def build_order_complete():
 
 
 def build_admin():
-    out = head("Owner admin | Mario's Super Soil", "Owner admin page.", "/admin/", noindex=True).replace('<link rel="stylesheet" href="/assets/style.css?v=64">', '<link rel="stylesheet" href="/assets/style.css?v=18">\n<link rel="stylesheet" href="/assets/owner.css?v=1">')
+    out = head("Owner admin | Mario's Super Soil", "Owner admin page.", "/admin/", noindex=True).replace('<link rel="stylesheet" href="/assets/style.css?v=65">', '<link rel="stylesheet" href="/assets/style.css?v=18">\n<link rel="stylesheet" href="/assets/owner.css?v=1">')
     out = out.replace('<meta name="robots" content="noindex, nofollow">\n', '').replace('<meta name="viewport"', '<meta name="robots" content="noindex, nofollow">\n<meta name="viewport"', 1) if 'noindex' not in out else out
     out += header()
     out += """  <section class="sec"><div class="wrap">
