@@ -28,7 +28,7 @@
     "lastmod": "2026-11-29"
   },
   "guides/dolomite-lime-oyster-shell-gypsum/index.html": {
-    "hash": "e0733d00969ebafe41268b0c17bc9b85efa7fc42",
+    "hash": "e1fc9bfbc09d4348b9340131b129ac39543a21cd",
     "lastmod": "2026-11-29"
   },
   "guides/index.html": {
@@ -40,11 +40,11 @@
     "lastmod": "2026-11-29"
   },
   "guides/organic-soil-amendments-canada/index.html": {
-    "hash": "40c831d9201045bca0b38a609c2d5c3fdadf9c3c",
+    "hash": "e443bbd9e218b380abfea0d4adfdd593d4a8a372",
     "lastmod": "2026-11-29"
   },
   "guides/potted-plants-containers/index.html": {
-    "hash": "61cdc554058d403d3e305a2f4a75d7500f9d17b5",
+    "hash": "189163847cb9cce194c391c9a4cf68886f6930a1",
     "lastmod": "2026-11-29"
   },
   "guides/vegetable-garden-ontario/index.html": {
@@ -52,11 +52,11 @@
     "lastmod": "2026-11-29"
   },
   "guides/worm-castings-vs-compost/index.html": {
-    "hash": "5edc024395cc9dee732ecb71680dae78f5bbbdc4",
+    "hash": "d89f8dbd2c315c04e1dd06ca14c3747f61327a53",
     "lastmod": "2026-11-29"
   },
   "index.html": {
-    "hash": "8c651cc45dda1a2f5244d3783f27501439324286",
+    "hash": "76dbfed1bcdabbde82ee894f030441d11114875c",
     "lastmod": "2026-11-29"
   },
   "order-complete/index.html": {
@@ -68,7 +68,7 @@
     "lastmod": "2026-11-29"
   },
   "prices/index.html": {
-    "hash": "cead1ca7a9ee48a54773597f3366cb124641eeac",
+    "hash": "2509f9b2a4722df15231cc59593847e92dbb68cf",
     "lastmod": "2026-11-29"
   },
   "privacy/index.html": {
@@ -76,87 +76,111 @@
     "lastmod": "2026-11-29"
   },
   "products/alfalfa-meal/index.html": {
-    "hash": "8a3b682db90bbd1e1021611941ab9bf56dc3fb17",
+    "hash": "7d777f96f16049841c2c07f7a7bc84207b4cc713",
+    "lastmod": "2026-11-29"
+  },
+  "products/azomite/index.html": {
+    "hash": "516e2a51cee13d750ee1338644ecbf5d39dad668",
     "lastmod": "2026-11-29"
   },
   "products/basalt-rock-dust/index.html": {
-    "hash": "dc7e209c0da4bd6d446ff25f982087f0aa8c3c9a",
+    "hash": "f44405f4f11bcf6f7145fa26615f296ff7083079",
     "lastmod": "2026-11-29"
   },
   "products/biochar/index.html": {
-    "hash": "31f8910f2bfb68c536d9041b99b4ff873d0695ea",
+    "hash": "95ed60e87d55abfac0f4efb4d2da4f98a8138a7a",
     "lastmod": "2026-11-29"
   },
   "products/blood-meal/index.html": {
-    "hash": "3d570c8faffc7fe95dcd6281234318d1c8a7b5f7",
+    "hash": "00c462e52a4a201e34748788d6e6c48b7c91211f",
     "lastmod": "2026-11-29"
   },
   "products/bone-meal/index.html": {
-    "hash": "95646a776825957d00fed236ff20a18b3dd03564",
+    "hash": "620add0b583e6cd1b94adff618e0269ef495652b",
     "lastmod": "2026-11-29"
   },
   "products/compost-blend/index.html": {
-    "hash": "abdc132fd2abcad0ff79021756bca495ef6da2ab",
+    "hash": "896eb4facd364bd6f138c3500f832de37caf7e7a",
+    "lastmod": "2026-11-29"
+  },
+  "products/cover-crop/index.html": {
+    "hash": "61164341a287f5949facf22f6e5b2ff5d7dc72ad",
     "lastmod": "2026-11-29"
   },
   "products/crab-meal/index.html": {
-    "hash": "7c527c5c891ae870024dc499aacbaeabaede3e9f",
+    "hash": "400d2ecee43d1e8c3c3c8d26f2907c74f5043a9d",
     "lastmod": "2026-11-29"
   },
   "products/dolomite-lime/index.html": {
-    "hash": "1b761f4da116cc0f3258df8a21178db4183afa82",
+    "hash": "975d8838184238eead3c9406c80d9ff1092df762",
     "lastmod": "2026-11-29"
   },
   "products/feather-meal/index.html": {
-    "hash": "51083e775a3f6a677819e9630539e37fc5373900",
+    "hash": "ad31afed1adb307c77f573a40cd570b76d60ee2e",
     "lastmod": "2026-11-29"
   },
   "products/fish-compost/index.html": {
-    "hash": "97cb2de054c39f9e0bb5a82e6797a8f8dfdead23",
+    "hash": "a4ddb8eeb2faf11166db53520d036a8a5dbc7a00",
     "lastmod": "2026-11-29"
   },
   "products/flower-power/index.html": {
-    "hash": "cb1fc1cd6c2e1ac447bf89c63990e10ea4121a8e",
+    "hash": "650dfa9485a72a3549acc15f7fd38e0bb915711f",
     "lastmod": "2026-11-29"
   },
   "products/glacial-rock-dust/index.html": {
-    "hash": "c01938cd19fd9efa7852b86a1c17155ea782ea05",
+    "hash": "c6abf7899c6405c13296de7953c8f7795cfafd18",
     "lastmod": "2026-11-29"
   },
   "products/gypsum/index.html": {
-    "hash": "671e88ecb0c54bc38a1e73d96cb626a6114feaaf",
+    "hash": "89c0110662fb5da69ea45d392888005b8d3a36c2",
     "lastmod": "2026-11-29"
   },
   "products/humic-acid/index.html": {
-    "hash": "126f0595eed85f98c97e18a046bd2e9a640d10db",
+    "hash": "7d118434e80dac41d7898a964f5bb0e5a8509d06",
+    "lastmod": "2026-11-29"
+  },
+  "products/insect-frass/index.html": {
+    "hash": "e6b7ba1ba63eb8962898c90edac0b63c98c5f212",
+    "lastmod": "2026-11-29"
+  },
+  "products/karanja-cake/index.html": {
+    "hash": "0bc90e77b6fb949668aecc7a03e4233f09004149",
     "lastmod": "2026-11-29"
   },
   "products/kelp-meal/index.html": {
-    "hash": "f0b14ffe6eef03ea007a06c25a9af3ee18e64933",
+    "hash": "2a2b0ec24af1a5b535c58df8899cdd77bd240c0e",
+    "lastmod": "2026-11-29"
+  },
+  "products/kms/index.html": {
+    "hash": "25bf9481b6e41ed73cb2fb70a0bc48b95edec010",
     "lastmod": "2026-11-29"
   },
   "products/level-up/index.html": {
-    "hash": "60a33c4890e67fac80d1f0786dcf6eb56ad6e5de",
+    "hash": "769ed31e54d7612cdd4bfefcbf7b9c52fd2ffbf2",
     "lastmod": "2026-11-29"
   },
   "products/malted-barley-flour/index.html": {
-    "hash": "cecd6437e88cb3f401af3f92a027d9109e646c84",
+    "hash": "e10c31461647e10f4c6b293656f8d827ffa8d7c4",
     "lastmod": "2026-11-29"
   },
   "products/oyster-shell-flour/index.html": {
-    "hash": "c7957149f04560ee11cfa09df34d4e2cbd5f73c9",
+    "hash": "c4e10c69eacfa27d37c706802fdb6ec1649aa3ce",
     "lastmod": "2026-11-29"
   },
   "products/soft-rock-phosphate/index.html": {
-    "hash": "85596f8d3187e6b7732fe6e032e1ea13213d927f",
+    "hash": "2375d6732597f8962b8334381d280e99d12f0d25",
     "lastmod": "2026-11-29"
   },
   "products/super-starter-pack/index.html": {
-    "hash": "a3725f632b8957e07d8c3a463f068cf38d717f98",
+    "hash": "633b649a522696c067230aeb97c60e7525bbc69c",
     "lastmod": "2026-11-29"
   },
   "products/worm-castings/index.html": {
-    "hash": "5b74d3b0dd4248485fa451bcd29b6e6fd742e95f",
+    "hash": "59b5d9db603651025555eb33db32558647782877",
+    "lastmod": "2026-11-29"
+  },
+  "products/yucca-powder/index.html": {
+    "hash": "50c29a3146268734ba52329c6cb3bcefe9cf24f8",
     "lastmod": "2026-11-29"
   },
   "shipping-returns/index.html": {
@@ -168,7 +192,7 @@
     "lastmod": "2026-11-29"
   },
   "wholesale/index.html": {
-    "hash": "202c549e5a5b391ed35e6f9ac2bc31f7d6c57769",
+    "hash": "a4eb027c3164709bb70592c4b5acf84fbcf7bb65",
     "lastmod": "2026-11-29"
   }
 }
