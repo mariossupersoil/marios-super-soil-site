@@ -668,3 +668,12 @@ header .brand{order:1}header .cartlink{order:3}header .btn.solid{order:4}header 
 
 /* Keep page content above the fading plants. */
 body>header,body>main,body>footer,body>.topbar,.topbar,main,footer{position:relative;z-index:1}
+
+/* Home product tabs: big, coloured, impossible to miss */
+.chipask{margin:28px 0 10px;font:600 15px var(--text);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.ringsec .chips{gap:12px}
+.ringsec .chip{padding:14px 26px;font-size:clamp(16px,2.6vw,22px);border:4px solid var(--tc,var(--leaf));background:#161614;color:#f5f4f0;display:inline-flex;align-items:center;gap:10px;transition:background .2s,color .2s,transform .2s}
+.ringsec .chip:hover,.ringsec .chip:focus-visible{background:var(--tc);color:#0e0e0f;border-color:var(--tc);transform:translateY(-2px)}
+.ringsec .chip[aria-selected="true"]{background:var(--tc);color:#0e0e0f;border-color:var(--tc)}
+.ringsec .chip .chipn{font-size:.7em;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.14)}
+.ringsec .chip[aria-selected="true"] .chipn,.ringsec .chip:hover .chipn{background:rgba(0,0,0,.2)}

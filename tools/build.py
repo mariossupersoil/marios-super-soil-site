@@ -71,7 +71,7 @@ def head(title, description, path, og_image="/img/og-image.jpg?v=3", jsonld=None
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=3">
 <link rel="preload" href="/assets/fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/oswald-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/style.css?v=65">
+<link rel="stylesheet" href="/assets/style.css?v=66">
 {ld}</head>
 <body id="top">
 """
@@ -387,7 +387,7 @@ def ring_html():
     cats = [(k, l) for k, l in CATS if k != "blends" and any(p.get("cat") == k for p in PRODUCTS)]
     for n, (k, l) in enumerate(cats):
         sel = "true" if n == 0 else "false"
-        tabs += f'<button type="button" role="tab" class="chip" id="tab-{k}" aria-controls="ring-{k}" aria-selected="{sel}" data-cat="{k}">{esc(l)}</button>'
+        tabs += f'<button type="button" role="tab" class="chip" id="tab-{k}" aria-controls="ring-{k}" aria-selected="{sel}" data-cat="{k}" style="--tc:var(--c{n + 2})">{esc(l)} <span class="chipn">{sum(1 for p in PRODUCTS if p.get("cat") == k)}</span></button>'
         items = "".join(f'<li class="rit">{picker_item(p, eager=True)[4:-5]}</li>' for p in PRODUCTS if p.get("cat") == k)
         panels += (f'<div class="ringpanel" role="tabpanel" id="ring-{k}" aria-labelledby="tab-{k}"{"" if n == 0 else " hidden"}>'
                    f'<div class="ringstage"><ul class="ringlist">{items}</ul></div>'
@@ -395,6 +395,7 @@ def ring_html():
                    f'<div class="ringnav"><button type="button" class="rbtn" data-dir="-1" aria-label="Previous product">&#8592;</button><button type="button" class="rbtn" data-dir="1" aria-label="Next product">&#8594;</button><button type="button" class="rbtn playbtn" aria-label="Pause turning" aria-pressed="false">&#10074;&#10074;</button></div></div>')
     return f"""<div class="ringsec" id="ring">
         <div class="bcards">{cards}</div>
+        <p class="chipask">Tap a type to see more products <span aria-hidden="true">&#8595;</span></p>
         <div class="chips" role="tablist" aria-label="Product types">{tabs}</div>
         {panels}
         <p class="railhint">Turns on its own. Hover or touch to stop it, or use the pause button. Tap a bag to bring it to the front.</p>
@@ -812,7 +813,7 @@ def build_calculator():
           {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
               {"@type": "ListItem", "position": 1, "name": "Home", "item": BASE + "/"},
               {"@type": "ListItem", "position": 2, "name": "Soil amendment calculator", "item": abs_url(path)}]}]
-    out = head(title, desc, path, jsonld=ld).replace('<link rel="stylesheet" href="/assets/style.css?v=65">', '<link rel="stylesheet" href="/assets/style.css?v=18">\n<link rel="stylesheet" href="/assets/calculator.css">')
+    out = head(title, desc, path, jsonld=ld).replace('<link rel="stylesheet" href="/assets/style.css?v=66">', '<link rel="stylesheet" href="/assets/style.css?v=18">\n<link rel="stylesheet" href="/assets/calculator.css">')
     out += header()
     body = (ROOT / "data/calculator-body.inc").read_text()
     out += f"""  <section class="sec"><div class="wrap">
@@ -839,7 +840,7 @@ def build_drmario():
           {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
               {"@type": "ListItem", "position": 1, "name": "Home", "item": BASE + "/"},
               {"@type": "ListItem", "position": 2, "name": "Plant Dr. Mario", "item": abs_url(path)}]}]
-    out = head(title, desc, path, jsonld=ld).replace('<link rel="stylesheet" href="/assets/style.css?v=65">', '<link rel="stylesheet" href="/assets/style.css?v=18">\n<link rel="stylesheet" href="/assets/drmario.css?v=1">')
+    out = head(title, desc, path, jsonld=ld).replace('<link rel="stylesheet" href="/assets/style.css?v=66">', '<link rel="stylesheet" href="/assets/style.css?v=18">\n<link rel="stylesheet" href="/assets/drmario.css?v=1">')
     out += header()
     out += """  <section class="sec"><div class="wrap">
     <h1 class="nm" style="font-size:clamp(40px,7vw,88px)"><b>Plant</b> <i>Dr. Mario</i></h1>
@@ -907,7 +908,7 @@ def build_order_complete():
 
 
 def build_admin():
-    out = head("Owner admin | Mario's Super Soil", "Owner admin page.", "/admin/", noindex=True).replace('<link rel="stylesheet" href="/assets/style.css?v=65">', '<link rel="stylesheet" href="/assets/style.css?v=18">\n<link rel="stylesheet" href="/assets/owner.css?v=1">')
+    out = head("Owner admin | Mario's Super Soil", "Owner admin page.", "/admin/", noindex=True).replace('<link rel="stylesheet" href="/assets/style.css?v=66">', '<link rel="stylesheet" href="/assets/style.css?v=18">\n<link rel="stylesheet" href="/assets/owner.css?v=1">')
     out = out.replace('<meta name="robots" content="noindex, nofollow">\n', '').replace('<meta name="viewport"', '<meta name="robots" content="noindex, nofollow">\n<meta name="viewport"', 1) if 'noindex' not in out else out
     out += header()
     out += """  <section class="sec"><div class="wrap">
