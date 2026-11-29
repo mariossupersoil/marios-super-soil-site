@@ -29,6 +29,12 @@ Key facts:
 - [Malted Barley Flour 1.5-0.4-0.5](https://mariossupersoil.ca/products/malted-barley-flour/): Natural enzymes that feed soil biology. Sizes 2 lb and 5 lb.
 - [Biochar Charged](https://mariossupersoil.ca/products/biochar/): Carbon that holds water and nutrients. Sizes 2 lb and 5 lb.
 - [Fish Compost 1.5-1-1](https://mariossupersoil.ca/products/fish-compost/): Fish-based organic matter for soil mixes and teas. Sizes 2 lb and 5 lb.
+- [Azomite](https://mariossupersoil.ca/products/azomite/): Volcanic trace minerals for soil mixes and beds. Sizes: 2 lb now, 5 lb coming soon.
+- [KMS 0-0-21.5 0-0-21.5](https://mariossupersoil.ca/products/kms/): Potassium, magnesium and sulfur in one. Sizes: 2 lb now, 5 lb coming soon.
+- [Cover Crop](https://mariossupersoil.ca/products/cover-crop/): Seed blend that covers and feeds bare beds. Sizes 2 lb and 5 lb.
+- [Yucca Powder](https://mariossupersoil.ca/products/yucca-powder/): Plant-based wetting agent for soil and water. Sizes 2 lb and 5 lb.
+- [Insect Frass 3-1-3](https://mariossupersoil.ca/products/insect-frass/): Gentle natural NPK with chitin. Sizes: 2 lb now, 5 lb coming soon.
+- [Karanja Cake 4-2-1](https://mariossupersoil.ca/products/karanja-cake/): Slow-release natural NPK seed meal. Sizes: 2 lb now, 5 lb coming soon.
 
 ## Guides and tools
 - [Natural soil amendments in Canada](https://mariossupersoil.ca/guides/organic-soil-amendments-canada/): A plain-language guide to natural dry amendments: what they are, how to pick one, and how to use them.

@@ -543,6 +543,118 @@
     }
    }
   },
+  "azomite": {
+   "name": "Azomite",
+   "img": "/img/azomite-front.webp",
+   "sizes": {
+    "2lb": {
+     "label": "2 lb (0.9 kg)",
+     "price": 11.49,
+     "weight_kg": 0.91
+    },
+    "5lb": {
+     "label": "5 lb (2.3 kg)",
+     "price": 20.89,
+     "weight_kg": 2.27,
+     "coming_soon": true
+    },
+    "10lb": {
+     "label": "10 lb (4.5 kg) = 2 x 5 lb bags",
+     "price": null,
+     "weight_kg": 4.54,
+     "coming_soon": true,
+     "pack_of": 2,
+     "pack_from": "5lb"
+    },
+    "20lb": {
+     "label": "20 lb (9.1 kg) = 4 x 5 lb bags",
+     "price": null,
+     "weight_kg": 9.07,
+     "coming_soon": true,
+     "pack_of": 4,
+     "pack_from": "5lb"
+    }
+   }
+  },
+  "kms": {
+   "name": "KMS 0-0-21.5 0-0-21.5",
+   "img": "/img/kms-front.webp",
+   "sizes": {
+    "2lb": {
+     "label": "2 lb (0.9 kg)",
+     "price": 11.99,
+     "weight_kg": 0.91
+    },
+    "5lb": {
+     "label": "5 lb (2.3 kg)",
+     "price": 21.99,
+     "weight_kg": 2.27,
+     "coming_soon": true
+    },
+    "10lb": {
+     "label": "10 lb (4.5 kg) = 2 x 5 lb bags",
+     "price": null,
+     "weight_kg": 4.54,
+     "coming_soon": true,
+     "pack_of": 2,
+     "pack_from": "5lb"
+    },
+    "20lb": {
+     "label": "20 lb (9.1 kg) = 4 x 5 lb bags",
+     "price": null,
+     "weight_kg": 9.07,
+     "coming_soon": true,
+     "pack_of": 4,
+     "pack_from": "5lb"
+    }
+   }
+  },
+  "cover-crop": {
+   "name": "Cover Crop",
+   "img": "/img/covercrop-front.webp",
+   "sizes": {
+    "1lb": {
+     "label": "1 lb (0.45 kg)",
+     "price": 18.69,
+     "weight_kg": 0.45
+    }
+   }
+  },
+  "yucca-powder": {
+   "name": "Yucca Powder",
+   "img": "/img/yucca-front.webp",
+   "sizes": {
+    "1lb": {
+     "label": "1 lb (0.45 kg)",
+     "price": 34.99,
+     "weight_kg": 0.45
+    }
+   }
+  },
+  "insect-frass": {
+   "name": "Insect Frass 3-1-3",
+   "img": "/img/frass-front.webp",
+   "sizes": {
+    "2lb": {
+     "label": "2 lb (0.9 kg)",
+     "price": null,
+     "weight_kg": 0.91,
+     "coming_soon": true
+    }
+   }
+  },
+  "karanja-cake": {
+   "name": "Karanja Cake 4-2-1",
+   "img": "/img/karanja-front.webp",
+   "sizes": {
+    "2lb": {
+     "label": "2 lb (0.9 kg)",
+     "price": null,
+     "weight_kg": 0.91,
+     "coming_soon": true
+    }
+   }
+  },
   "super-starter-pack": {
    "name": "Super Starter Pack",
    "img": "/img/starter-kit.webp",
