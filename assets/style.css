@@ -664,3 +664,6 @@ header .brand{order:1}header .cartlink{order:3}header .btn.solid{order:4}header 
 :is(.perks,.gl,.stores,.kitrows)>:nth-child(4n+4){border-color:var(--c4)}
 .kitrows>*>a{border-width:3px}
 .chip{border-width:3px}
+
+/* Keep page content above the fading plants. */
+body>header,body>main,body>footer,body>.topbar,.topbar,main,footer{position:relative;z-index:1}
