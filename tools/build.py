@@ -229,7 +229,7 @@ def sync_prices():
 _PRICES = None
 
 
-def price_rows(slug):
+def price_rows(slug, kg=False):
     """Effective list prices from api/prices.json: [(short label, price)]. 10 and 20 lb are packs of the 5 lb bag."""
     global _PRICES
     if _PRICES is None:
@@ -244,7 +244,7 @@ def price_rows(slug):
             base = sizes.get(z["pack_from"], {}).get("price")
             pr = round(base * z["pack_of"], 2) if base else None
         if pr:
-            out.append((z["label"].split(" (")[0], pr))
+            out.append((z["label"].split(" =")[0] if kg else z["label"].split(" (")[0], pr))
     return out
 
 
@@ -273,7 +273,7 @@ def soon_note(slug):
 
 
 def price_line(p):
-    rows = price_rows(p["slug"])
+    rows = price_rows(p["slug"], kg=True)
     soon = soon_labels(p["slug"])
     if not rows:
         txt = " · ".join(soon) + ": coming soon" if soon else "Price coming soon"
@@ -961,7 +961,7 @@ def build_prices():
     for k, l in CATS:
         for p in PRODUCTS:
             if p.get("cat") != k: continue
-            pr = price_rows(p["slug"]); soon = soon_labels(p["slug"])
+            pr = price_rows(p["slug"], kg=True); soon = soon_labels(p["slug"])
             cells = " &middot; ".join([f"{esc(a)}: <strong>${v:,.2f}</strong>" for a, v in pr] + [f"{esc(s)}: coming soon" for s in soon]) or "Price coming soon"
             rows += f'<tr><td><a href="/products/{p["slug"]}/">{esc(full_name(p))}</a></td><td>{esc(l)}</td><td>{cells}</td></tr>\n'
     ld = [{"@context": "https://schema.org", "@type": "ItemList", "name": "Mario's Super Soil prices (CAD)", "itemListElement": [
