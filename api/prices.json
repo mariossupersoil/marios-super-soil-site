@@ -646,16 +646,10 @@
    "name": "Karanja Cake 4-2-1",
    "img": "/img/karanja-front.webp",
    "sizes": {
-    "2lb": {
-     "label": "2 lb (0.9 kg)",
+    "1lb": {
+     "label": "1 lb (0.45 kg)",
      "price": 19.99,
-     "weight_kg": 0.91
-    },
-    "5lb": {
-     "label": "5 lb (2.3 kg)",
-     "price": 36.99,
-     "weight_kg": 2.27,
-     "coming_soon": true
+     "weight_kg": 0.45
     }
    }
   },
