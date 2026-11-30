@@ -24,16 +24,16 @@ Key facts:
 - [Basalt Rock Dust](https://mariossupersoil.ca/products/basalt-rock-dust/): Trace minerals and silica for strong stems. Sizes: 2 lb, 5 lb, 10 lb, 20 lb.
 - [Worm Castings](https://mariossupersoil.ca/products/worm-castings/): Live biology for any soil. Sizes: 1 L, 1 gallon, 2 gallons, 4 gallons.
 - [Compost Blend](https://mariossupersoil.ca/products/compost-blend/): Organic matter that builds humus. Sizes: 1 L, 1 gallon, 2 gallons, 4 gallons.
-- [Glacial Rock Dust](https://mariossupersoil.ca/products/glacial-rock-dust/): Trace minerals and silica from glacial rock. Sizes: 2 lb.
-- [Humic Acid](https://mariossupersoil.ca/products/humic-acid/): Organic carbon that helps nutrients reach roots. Sizes: 2 lb.
-- [Malted Barley Flour 1.5-0.4-0.5](https://mariossupersoil.ca/products/malted-barley-flour/): Natural enzymes that feed soil biology. Sizes: 2 lb.
-- [Biochar Charged](https://mariossupersoil.ca/products/biochar/): Carbon that holds water and nutrients. Sizes: 2 lb.
+- [Glacial Rock Dust](https://mariossupersoil.ca/products/glacial-rock-dust/): Trace minerals and silica from glacial rock. Sizes: 2 lb, 5 lb, 10 lb, 20 lb.
+- [Humic Acid](https://mariossupersoil.ca/products/humic-acid/): Organic carbon that helps nutrients reach roots. Sizes: 2 lb, 5 lb, 10 lb, 20 lb.
+- [Malted Barley Flour 1.5-0.4-0.5](https://mariossupersoil.ca/products/malted-barley-flour/): Natural enzymes that feed soil biology. Sizes: 2 lb, 5 lb, 10 lb, 20 lb.
+- [Biochar Charged](https://mariossupersoil.ca/products/biochar/): Carbon that holds water and nutrients. Sizes: 2 lb, 5 lb, 10 lb, 20 lb.
 - [Fish Compost 1.5-1-1](https://mariossupersoil.ca/products/fish-compost/): Fish-based organic matter for soil mixes and teas. Sizes: 1 L, 1 gallon.
 - [Azomite](https://mariossupersoil.ca/products/azomite/): Volcanic trace minerals for soil mixes and beds. Sizes: 2 lb, 5 lb, 10 lb, 20 lb.
 - [KMS 0-0-21.5 0-0-21.5](https://mariossupersoil.ca/products/kms/): Potassium, magnesium and sulfur in one. Sizes: 2 lb, 5 lb, 10 lb, 20 lb.
 - [Cover Crop](https://mariossupersoil.ca/products/cover-crop/): Seed blend that covers and feeds bare beds. Sizes: 1 lb.
 - [Yucca Powder](https://mariossupersoil.ca/products/yucca-powder/): Plant-based wetting agent for soil and water. Sizes: 1 lb.
-- [Insect Frass 3-1-3](https://mariossupersoil.ca/products/insect-frass/): Gentle natural NPK with chitin. Sizes: 2 lb, 5 lb.
+- [Insect Frass 3-1-3](https://mariossupersoil.ca/products/insect-frass/): Gentle natural NPK with chitin. Sizes: 2 lb, 5 lb, 10 lb, 20 lb.
 - [Karanja Cake 4-2-1](https://mariossupersoil.ca/products/karanja-cake/): Slow-release natural NPK seed meal. Sizes: 1 lb.
 
 ## Guides and tools
