@@ -59,7 +59,7 @@ function catalog(bool $admin = false): array {
             $pack = (int)($s['pack_of'] ?? 0); $from = (string)($s['pack_from'] ?? '');
             $price = $s['price'] ?? null;
             if (isset($st['prices'][$slug]) && array_key_exists($k, $st['prices'][$slug])) $price = $st['prices'][$slug][$k];
-            if ($pack > 1 && $from !== '') {   // packed as several smaller bags: derived from the base size
+            if ($pack > 1 && $from !== '' && !(is_numeric($price) && $price > 0)) {   // packed as several smaller bags: derived from the base size
                 $bp = $p['sizes'][$from]['price'] ?? null;
                 if (isset($st['prices'][$slug]) && array_key_exists($from, $st['prices'][$slug])) $bp = $st['prices'][$slug][$from];
                 $price = (is_numeric($bp) && $bp > 0) ? round((float)$bp * $pack, 2) : null;

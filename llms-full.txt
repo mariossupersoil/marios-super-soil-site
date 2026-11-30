@@ -24,16 +24,16 @@ Key facts:
 - [Basalt Rock Dust](https://mariossupersoil.ca/products/basalt-rock-dust/): Trace minerals and silica for strong stems. Sizes: 2 lb, 5 lb, 10 lb, 20 lb.
 - [Worm Castings](https://mariossupersoil.ca/products/worm-castings/): Live biology for any soil. Sizes: 1 L, 1 gallon, 2 gallons, 4 gallons.
 - [Compost Blend](https://mariossupersoil.ca/products/compost-blend/): Organic matter that builds humus. Sizes: 1 L, 1 gallon, 2 gallons, 4 gallons.
-- [Glacial Rock Dust](https://mariossupersoil.ca/products/glacial-rock-dust/): Trace minerals and silica from glacial rock. Sizes: 2 lb.
-- [Humic Acid](https://mariossupersoil.ca/products/humic-acid/): Organic carbon that helps nutrients reach roots. Sizes: 2 lb.
-- [Malted Barley Flour 1.5-0.4-0.5](https://mariossupersoil.ca/products/malted-barley-flour/): Natural enzymes that feed soil biology. Sizes: 2 lb.
-- [Biochar Charged](https://mariossupersoil.ca/products/biochar/): Carbon that holds water and nutrients. Sizes: 2 lb.
+- [Glacial Rock Dust](https://mariossupersoil.ca/products/glacial-rock-dust/): Trace minerals and silica from glacial rock. Sizes: 2 lb, 5 lb, 10 lb, 20 lb.
+- [Humic Acid](https://mariossupersoil.ca/products/humic-acid/): Organic carbon that helps nutrients reach roots. Sizes: 2 lb, 5 lb, 10 lb, 20 lb.
+- [Malted Barley Flour 1.5-0.4-0.5](https://mariossupersoil.ca/products/malted-barley-flour/): Natural enzymes that feed soil biology. Sizes: 2 lb, 5 lb, 10 lb, 20 lb.
+- [Biochar Charged](https://mariossupersoil.ca/products/biochar/): Carbon that holds water and nutrients. Sizes: 2 lb, 5 lb, 10 lb, 20 lb.
 - [Fish Compost 1.5-1-1](https://mariossupersoil.ca/products/fish-compost/): Fish-based organic matter for soil mixes and teas. Sizes: 1 L, 1 gallon.
 - [Azomite](https://mariossupersoil.ca/products/azomite/): Volcanic trace minerals for soil mixes and beds. Sizes: 2 lb, 5 lb, 10 lb, 20 lb.
 - [KMS 0-0-21.5 0-0-21.5](https://mariossupersoil.ca/products/kms/): Potassium, magnesium and sulfur in one. Sizes: 2 lb, 5 lb, 10 lb, 20 lb.
 - [Cover Crop](https://mariossupersoil.ca/products/cover-crop/): Seed blend that covers and feeds bare beds. Sizes: 1 lb.
 - [Yucca Powder](https://mariossupersoil.ca/products/yucca-powder/): Plant-based wetting agent for soil and water. Sizes: 1 lb.
-- [Insect Frass 3-1-3](https://mariossupersoil.ca/products/insect-frass/): Gentle natural NPK with chitin. Sizes: 2 lb, 5 lb.
+- [Insect Frass 3-1-3](https://mariossupersoil.ca/products/insect-frass/): Gentle natural NPK with chitin. Sizes: 2 lb, 5 lb, 10 lb, 20 lb.
 - [Karanja Cake 4-2-1](https://mariossupersoil.ca/products/karanja-cake/): Slow-release natural NPK seed meal. Sizes: 1 lb.
 
 ## Guides and tools
@@ -182,7 +182,7 @@ NPK: Soil amendment
 Best for: Trace minerals and silica from glacial rock
 Glacial Rock Dust is a natural mineral amendment formed by glacial action over thousands of years, containing diverse trace minerals. It gradually releases essential nutrients, supporting strong roots and healthier growth in trees, lawns, roses, vegetables, and garden soil throughout growing seasons.
 How to use: Mix 8 tbsp per gallon of soil for transplanting. Apply 4 tbsp per gallon for top dressing, monthly or as needed. For composting, mix directly into the compost.
-Sizes: 2 lb (0.9 kg)
+Sizes: 2 lb (0.9 kg); 5 lb (2.3 kg); 10 lb (4.5 kg) = 2 x 5 lb bags; 20 lb (9.1 kg) = 4 x 5 lb bags
 
 ### Humic Acid
 URL: https://mariossupersoil.ca/products/humic-acid/
@@ -190,7 +190,7 @@ NPK: Soil amendment
 Best for: Organic carbon that helps nutrients reach roots
 Humic acid is a natural substance formed from decomposed plant and animal matter, commonly found in soils and water systems. It improves soil quality, enhances fertilizer effectiveness, and promotes beneficial microbial activity, supporting nutrient availability and healthier plant growth.
 How to use: Apply 1–2 lb per 100 sq. ft. of garden or 3–10 lb per 1,000 sq. ft. of lawn. For potted plants, mix 2 tbsp per cubic foot of soil or add 2 tsp per gallon of water every 6–8 weeks.
-Sizes: 2 lb (0.9 kg)
+Sizes: 2 lb (0.9 kg); 5 lb (2.3 kg); 10 lb (4.5 kg) = 2 x 5 lb bags; 20 lb (9.1 kg) = 4 x 5 lb bags
 
 ### Malted Barley Flour 1.5-0.4-0.5
 URL: https://mariossupersoil.ca/products/malted-barley-flour/
@@ -198,7 +198,7 @@ NPK: 1.5 - 0.4 - 0.5
 Best for: Natural enzymes that feed soil biology
 Malted barley flour is made from germinated barley that is dried, hulled, ground, and sifted into a fine powder. It contains 98% plant-derived starch, protein, and natural enzymes that support microbial activity, nutrient availability, and healthy plant growth.
 How to use: Use 1 tsp when planting cuttings and 1 tbsp around roots when potting. For root drenching, mix 1 tbsp in 1 litre of water & aerate for 3–5 hours.
-Sizes: 2 lb (0.9 kg)
+Sizes: 2 lb (0.9 kg); 5 lb (2.3 kg); 10 lb (4.5 kg) = 2 x 5 lb bags; 20 lb (9.1 kg) = 4 x 5 lb bags
 
 ### Biochar Charged
 URL: https://mariossupersoil.ca/products/biochar/
@@ -206,7 +206,7 @@ NPK: Soil amendment
 Best for: Carbon that holds water and nutrients
 Biochar is a lightweight, porous, carbon-rich material containing essential minerals that help improve soil structure and overall health. It improves soil fertility, retains moisture, supports beneficial microbes, and holds essential nutrients while helping raise soil pH for healthier plant growth.
 How to use: For transplanting, add 1–2 handfuls to the planting hole. For garden beds, apply 1 L per m² and mix into the top 4–6 inches of soil. For potting mix, combine 1 cup per 10 cups of soil. For composting, add at a 1:10 ratio.
-Sizes: 2 lb (0.9 kg)
+Sizes: 2 lb (0.9 kg); 5 lb (2.3 kg); 10 lb (4.5 kg) = 2 x 5 lb bags; 20 lb (9.1 kg) = 4 x 5 lb bags
 
 ### Fish Compost 1.5-1-1
 URL: https://mariossupersoil.ca/products/fish-compost/
@@ -254,7 +254,7 @@ NPK: 3 - 1 - 3
 Best for: Gentle natural NPK with chitin
 Insect frass is a natural fertilizer made from digested plant matter, providing essential nutrients that improve soil fertility and support healthy plant growth. With an NPK ratio of 3-1-3, it provides chitin and supports beneficial insects in your garden.
 How to use: Apply 1–3 tablespoons per gallon of soil. For gardens, mix into the soil and water thoroughly. Reapply every few weeks during the growing season.
-Sizes: 2 lb (0.9 kg); 5 lb (2.3 kg)
+Sizes: 2 lb (0.9 kg); 5 lb (2.3 kg); 10 lb (4.5 kg) = 2 x 5 lb bags; 20 lb (9.1 kg) = 4 x 5 lb bags
 
 ### Karanja Cake 4-2-1
 URL: https://mariossupersoil.ca/products/karanja-cake/

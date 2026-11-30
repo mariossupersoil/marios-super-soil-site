@@ -211,8 +211,8 @@ def sync_prices():
             sizes[k] = {"label": lab, "price": o.get("price"), "weight_kg": o.get("weight_kg", default_kg(lab))}
             if o.get("coming_soon"): sizes[k]["coming_soon"] = True
             m = re.match(r"(\d+) lb \(.*= (\d+) x 5 lb", lab)
-            if m:  # packed as several 5 lb bags: price and stock come from the 5lb size
-                sizes[k]["pack_of"] = int(m.group(2)); sizes[k]["pack_from"] = "5lb"; sizes[k]["price"] = None
+            if m:  # packed as several 5 lb bags: stock comes from the 5lb size; the price is set by hand (bulk discount)
+                sizes[k]["pack_of"] = int(m.group(2)); sizes[k]["pack_from"] = "5lb"
         prods[p["slug"]] = {"name": full_name(p), "img": f"/img/{p['f']}-front.webp", "sizes": sizes}
     kit = next((b for b in SITE["blends"] if b["id"] == "starter-pack"), None)
     if kit and kit.get("kit_sizes"):
@@ -240,7 +240,7 @@ def price_rows(slug, kg=False):
         if z.get("coming_soon") or sizes.get(z.get("pack_from"), {}).get("coming_soon"):
             continue
         pr = z.get("price")
-        if z.get("pack_of") and z.get("pack_from"):
+        if z.get("pack_of") and z.get("pack_from") and not pr:
             base = sizes.get(z["pack_from"], {}).get("price")
             pr = round(base * z["pack_of"], 2) if base else None
         if pr:
