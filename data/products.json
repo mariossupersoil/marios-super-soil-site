@@ -736,7 +736,7 @@
   ],
   "accent": "#e0ab9c",
   "title": "Worm Castings Natural Soil Amendment | Mario's Super Soil",
-  "meta": "Natural worm castings packed with live microbes. Improves water retention, never burns, activates dry amendments. For soil, coco and teas. Sizes: 1 L to 4 gallons.",
+  "meta": "Natural worm castings packed with live microbes. Improves water retention, never burns, activates dry amendments. For soil, coco and teas. Sizes: 1 L to 20 L.",
   "desc": [
    "Worm castings are a natural soil amendment produced by earthworms, also known as vermicast. These castings consist of earthworm waste.",
    "As worms consume compost materials, their nutrient-rich waste creates a superior soil amendment that supports healthier plant growth."
@@ -788,9 +788,10 @@
    "1 L",
    "1 gallon",
    "2 gallons",
-   "4 gallons"
+   "4 gallons",
+   "20 L (5 gallons)"
   ],
-  "size_note": "Worm castings and compost are sold in litres and gallons, not by weight, because the weight changes with moisture. Roughly: 1 L is about 1 to 1.3 lb, 1 gallon about 4 to 5 lb, 2 gallons about 8 to 10 lb and 4 gallons about 15 to 20 lb.",
+  "size_note": "Worm castings and compost are sold in litres and gallons, not by weight, because the weight changes with moisture. Roughly: 1 L is about 1 to 1.3 lb, 1 gallon about 4 to 5 lb, 2 gallons about 8 to 10 lb, 4 gallons about 15 to 20 lb and the 20 L bag (5 gallons) about 20 to 26 lb.",
   "cat": "soil",
   "use": "Live biology for any soil",
   "npk_label": "Soil builder"
@@ -807,7 +808,7 @@
   ],
   "accent": "#b07a45",
   "title": "Compost Blend Natural Soil Builder | Mario's Super Soil",
-  "meta": "Premium compost blend that enriches organic matter, improves water retention and builds healthy humus. Sold by the litre and gallon.",
+  "meta": "Premium compost blend that enriches organic matter, improves water retention and builds healthy humus. Sold by the litre, gallon and 20 L bag.",
   "desc": [
    "Compost is a carefully balanced mixture of organic materials utilized as a plant fertilizer, improving the physical, chemical, and biological properties of soil.",
    "It is typically produced by decomposing plant matter, food waste recycling organic materials, and various types of manure."
@@ -834,9 +835,10 @@
    "1 L",
    "1 gallon",
    "2 gallons",
-   "4 gallons"
+   "4 gallons",
+   "20 L (5 gallons)"
   ],
-  "size_note": "Worm castings and compost are sold in litres and gallons, not by weight, because the weight changes with moisture. Roughly: 1 L is about 1 to 1.3 lb, 1 gallon about 4 to 5 lb, 2 gallons about 8 to 10 lb and 4 gallons about 15 to 20 lb.",
+  "size_note": "Worm castings and compost are sold in litres and gallons, not by weight, because the weight changes with moisture. Roughly: 1 L is about 1 to 1.3 lb, 1 gallon about 4 to 5 lb, 2 gallons about 8 to 10 lb, 4 gallons about 15 to 20 lb and the 20 L bag (5 gallons) about 20 to 26 lb.",
   "cat": "soil",
   "use": "Organic matter that builds humus",
   "npk_label": "Soil builder"
