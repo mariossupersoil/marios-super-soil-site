@@ -48,10 +48,10 @@
   "sizes": [
    "2 lb (0.9 kg)",
    "5 lb (2.3 kg)",
-   "10 lb (4.5 kg) = 2 x 5 lb bags",
+   "11 lb (5 kg)",
    "22 lb (10 kg)"
   ],
-  "size_note": "Our 10 lb order is packed as 2 of our 5 lb bags. The 22 lb (10 kg) is one large bag. The more you buy, the less you pay per pound.",
+  "size_note": "The 11 lb (5 kg) and 22 lb (10 kg) are single large bags. The more you buy, the less you pay per pound.",
   "cat": "blends",
   "use": "All-round balanced growth"
  },
@@ -103,10 +103,10 @@
   "sizes": [
    "2 lb (0.9 kg)",
    "5 lb (2.3 kg)",
-   "10 lb (4.5 kg) = 2 x 5 lb bags",
+   "11 lb (5 kg)",
    "22 lb (10 kg)"
   ],
-  "size_note": "Our 10 lb order is packed as 2 of our 5 lb bags. The 22 lb (10 kg) is one large bag. The more you buy, the less you pay per pound.",
+  "size_note": "The 11 lb (5 kg) and 22 lb (10 kg) are single large bags. The more you buy, the less you pay per pound.",
   "cat": "blends",
   "use": "For blooms and bigger yields"
  },
@@ -153,10 +153,10 @@
   "sizes": [
    "2 lb (0.9 kg)",
    "5 lb (2.3 kg)",
-   "10 lb (4.5 kg) = 2 x 5 lb bags",
+   "11 lb (5 kg)",
    "22 lb (10 kg)"
   ],
-  "size_note": "Our 10 lb order is packed as 2 of our 5 lb bags. The 22 lb (10 kg) is one large bag. The more you buy, the less you pay per pound.",
+  "size_note": "The 11 lb (5 kg) and 22 lb (10 kg) are single large bags. The more you buy, the less you pay per pound.",
   "cat": "meals",
   "use": "Chitin and calcium for veggie beds",
   "warn": [
@@ -202,10 +202,10 @@
   "sizes": [
    "2 lb (0.9 kg)",
    "5 lb (2.3 kg)",
-   "10 lb (4.5 kg) = 2 x 5 lb bags",
+   "11 lb (5 kg)",
    "22 lb (10 kg)"
   ],
-  "size_note": "Our 10 lb order is packed as 2 of our 5 lb bags. The 22 lb (10 kg) is one large bag. The more you buy, the less you pay per pound.",
+  "size_note": "The 11 lb (5 kg) and 22 lb (10 kg) are single large bags. The more you buy, the less you pay per pound.",
   "cat": "meals",
   "use": "Fast nitrogen for green growth",
   "warn": [
@@ -251,10 +251,10 @@
   "sizes": [
    "2 lb (0.9 kg)",
    "5 lb (2.3 kg)",
-   "10 lb (4.5 kg) = 2 x 5 lb bags",
+   "11 lb (5 kg)",
    "22 lb (10 kg)"
   ],
-  "size_note": "Our 10 lb order is packed as 2 of our 5 lb bags. The 22 lb (10 kg) is one large bag. The more you buy, the less you pay per pound.",
+  "size_note": "The 11 lb (5 kg) and 22 lb (10 kg) are single large bags. The more you buy, the less you pay per pound.",
   "cat": "meals",
   "use": "Phosphorus for roots, blooms and fruit",
   "derived": [
@@ -334,10 +334,10 @@
   "sizes": [
    "2 lb (0.9 kg)",
    "5 lb (2.3 kg)",
-   "10 lb (4.5 kg) = 2 x 5 lb bags",
+   "11 lb (5 kg)",
    "22 lb (10 kg)"
   ],
-  "size_note": "Our 10 lb order is packed as 2 of our 5 lb bags. The 22 lb (10 kg) is one large bag. The more you buy, the less you pay per pound.",
+  "size_note": "The 11 lb (5 kg) and 22 lb (10 kg) are single large bags. The more you buy, the less you pay per pound.",
   "cat": "meals",
   "use": "Ocean minerals for stress and root growth"
  },
@@ -389,10 +389,10 @@
   "sizes": [
    "2 lb (0.9 kg)",
    "5 lb (2.3 kg)",
-   "10 lb (4.5 kg) = 2 x 5 lb bags",
+   "11 lb (5 kg)",
    "22 lb (10 kg)"
   ],
-  "size_note": "Our 10 lb order is packed as 2 of our 5 lb bags. The 22 lb (10 kg) is one large bag. The more you buy, the less you pay per pound.",
+  "size_note": "The 11 lb (5 kg) and 22 lb (10 kg) are single large bags. The more you buy, the less you pay per pound.",
   "cat": "meals",
   "use": "Gentle nitrogen and a growth boost"
  },
@@ -434,10 +434,10 @@
   "sizes": [
    "2 lb (0.9 kg)",
    "5 lb (2.3 kg)",
-   "10 lb (4.5 kg) = 2 x 5 lb bags",
+   "11 lb (5 kg)",
    "22 lb (10 kg)"
   ],
-  "size_note": "Our 10 lb order is packed as 2 of our 5 lb bags. The 22 lb (10 kg) is one large bag. The more you buy, the less you pay per pound.",
+  "size_note": "The 11 lb (5 kg) and 22 lb (10 kg) are single large bags. The more you buy, the less you pay per pound.",
   "cat": "meals",
   "use": "Slow nitrogen for lush leaves",
   "warn": [
@@ -483,10 +483,10 @@
   "sizes": [
    "2 lb (0.9 kg)",
    "5 lb (2.3 kg)",
-   "10 lb (4.5 kg) = 2 x 5 lb bags",
+   "11 lb (5 kg)",
    "22 lb (10 kg)"
   ],
-  "size_note": "Our 10 lb order is packed as 2 of our 5 lb bags. The 22 lb (10 kg) is one large bag. The more you buy, the less you pay per pound.",
+  "size_note": "The 11 lb (5 kg) and 22 lb (10 kg) are single large bags. The more you buy, the less you pay per pound.",
   "cat": "minerals",
   "use": "Slow phosphorus and calcium"
  },
@@ -535,10 +535,10 @@
   "sizes": [
    "2 lb (0.9 kg)",
    "5 lb (2.3 kg)",
-   "10 lb (4.5 kg) = 2 x 5 lb bags",
+   "11 lb (5 kg)",
    "22 lb (10 kg)"
   ],
-  "size_note": "Our 10 lb order is packed as 2 of our 5 lb bags. The 22 lb (10 kg) is one large bag. The more you buy, the less you pay per pound.",
+  "size_note": "The 11 lb (5 kg) and 22 lb (10 kg) are single large bags. The more you buy, the less you pay per pound.",
   "cat": "minerals",
   "use": "Loosens clay, adds calcium and sulfur"
  },
@@ -582,10 +582,10 @@
   "sizes": [
    "2 lb (0.9 kg)",
    "5 lb (2.3 kg)",
-   "10 lb (4.5 kg) = 2 x 5 lb bags",
+   "11 lb (5 kg)",
    "22 lb (10 kg)"
   ],
-  "size_note": "Our 10 lb order is packed as 2 of our 5 lb bags. The 22 lb (10 kg) is one large bag. The more you buy, the less you pay per pound.",
+  "size_note": "The 11 lb (5 kg) and 22 lb (10 kg) are single large bags. The more you buy, the less you pay per pound.",
   "cat": "minerals",
   "use": "Slow calcium and a steady pH",
   "warn": [
@@ -638,10 +638,10 @@
   "sizes": [
    "2 lb (0.9 kg)",
    "5 lb (2.3 kg)",
-   "10 lb (4.5 kg) = 2 x 5 lb bags",
+   "11 lb (5 kg)",
    "22 lb (10 kg)"
   ],
-  "size_note": "Our 10 lb order is packed as 2 of our 5 lb bags. The 22 lb (10 kg) is one large bag. The more you buy, the less you pay per pound.",
+  "size_note": "The 11 lb (5 kg) and 22 lb (10 kg) are single large bags. The more you buy, the less you pay per pound.",
   "cat": "minerals",
   "use": "Raises pH, adds calcium and magnesium"
  },
@@ -710,10 +710,10 @@
   "sizes": [
    "2 lb (0.9 kg)",
    "5 lb (2.3 kg)",
-   "10 lb (4.5 kg) = 2 x 5 lb bags",
+   "11 lb (5 kg)",
    "22 lb (10 kg)"
   ],
-  "size_note": "Our 10 lb order is packed as 2 of our 5 lb bags. The 22 lb (10 kg) is one large bag. The more you buy, the less you pay per pound.",
+  "size_note": "The 11 lb (5 kg) and 22 lb (10 kg) are single large bags. The more you buy, the less you pay per pound.",
   "cat": "minerals",
   "use": "Trace minerals and silica for strong stems"
  },
@@ -894,10 +894,10 @@
   "sizes": [
    "2 lb (0.9 kg)",
    "5 lb (2.3 kg)",
-   "10 lb (4.5 kg) = 2 x 5 lb bags",
+   "11 lb (5 kg)",
    "22 lb (10 kg)"
   ],
-  "size_note": "Our 10 lb order is packed as 2 of our 5 lb bags. The 22 lb (10 kg) is one large bag. The more you buy, the less you pay per pound.",
+  "size_note": "The 11 lb (5 kg) and 22 lb (10 kg) are single large bags. The more you buy, the less you pay per pound.",
   "cat": "minerals",
   "use": "Trace minerals and silica from glacial rock"
  },
@@ -941,10 +941,10 @@
   "sizes": [
    "2 lb (0.9 kg)",
    "5 lb (2.3 kg)",
-   "10 lb (4.5 kg) = 2 x 5 lb bags",
+   "11 lb (5 kg)",
    "22 lb (10 kg)"
   ],
-  "size_note": "Our 10 lb order is packed as 2 of our 5 lb bags. The 22 lb (10 kg) is one large bag. The more you buy, the less you pay per pound.",
+  "size_note": "The 11 lb (5 kg) and 22 lb (10 kg) are single large bags. The more you buy, the less you pay per pound.",
   "cat": "minerals",
   "use": "Organic carbon that helps nutrients reach roots"
  },
@@ -986,10 +986,10 @@
   "sizes": [
    "2 lb (0.9 kg)",
    "5 lb (2.3 kg)",
-   "10 lb (4.5 kg) = 2 x 5 lb bags",
+   "11 lb (5 kg)",
    "22 lb (10 kg)"
   ],
-  "size_note": "Our 10 lb order is packed as 2 of our 5 lb bags. The 22 lb (10 kg) is one large bag. The more you buy, the less you pay per pound.",
+  "size_note": "The 11 lb (5 kg) and 22 lb (10 kg) are single large bags. The more you buy, the less you pay per pound.",
   "cat": "meals",
   "use": "Natural enzymes that feed soil biology",
   "warn": [
@@ -1037,10 +1037,10 @@
   "sizes": [
    "2 lb (0.9 kg)",
    "5 lb (2.3 kg)",
-   "10 lb (4.5 kg) = 2 x 5 lb bags",
+   "11 lb (5 kg)",
    "22 lb (10 kg)"
   ],
-  "size_note": "Our 10 lb order is packed as 2 of our 5 lb bags. The 22 lb (10 kg) is one large bag. The more you buy, the less you pay per pound.",
+  "size_note": "The 11 lb (5 kg) and 22 lb (10 kg) are single large bags. The more you buy, the less you pay per pound.",
   "cat": "soil",
   "use": "Carbon that holds water and nutrients"
  },
@@ -1177,10 +1177,10 @@
   "sizes": [
    "2 lb (0.9 kg)",
    "5 lb (2.3 kg)",
-   "10 lb (4.5 kg) = 2 x 5 lb bags",
+   "11 lb (5 kg)",
    "22 lb (10 kg)"
   ],
-  "size_note": "Our 10 lb order is packed as 2 of our 5 lb bags. The 22 lb (10 kg) is one large bag. The more you buy, the less you pay per pound.",
+  "size_note": "The 11 lb (5 kg) and 22 lb (10 kg) are single large bags. The more you buy, the less you pay per pound.",
   "cat": "minerals",
   "use": "Volcanic trace minerals for soil mixes and beds"
  },
@@ -1232,10 +1232,10 @@
   "sizes": [
    "2 lb (0.9 kg)",
    "5 lb (2.3 kg)",
-   "10 lb (4.5 kg) = 2 x 5 lb bags",
+   "11 lb (5 kg)",
    "22 lb (10 kg)"
   ],
-  "size_note": "Our 10 lb order is packed as 2 of our 5 lb bags. The 22 lb (10 kg) is one large bag. The more you buy, the less you pay per pound.",
+  "size_note": "The 11 lb (5 kg) and 22 lb (10 kg) are single large bags. The more you buy, the less you pay per pound.",
   "cat": "minerals",
   "use": "Potassium, magnesium and sulfur in one"
  },
@@ -1363,10 +1363,10 @@
   "sizes": [
    "2 lb (0.9 kg)",
    "5 lb (2.3 kg)",
-   "10 lb (4.5 kg) = 2 x 5 lb bags",
+   "11 lb (5 kg)",
    "22 lb (10 kg)"
   ],
-  "size_note": "Our 10 lb order is packed as 2 of our 5 lb bags. The 22 lb (10 kg) is one large bag. The more you buy, the less you pay per pound.",
+  "size_note": "The 11 lb (5 kg) and 22 lb (10 kg) are single large bags. The more you buy, the less you pay per pound.",
   "cat": "meals",
   "use": "Gentle natural NPK with chitin"
  },
