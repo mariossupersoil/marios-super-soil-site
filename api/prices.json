@@ -398,6 +398,11 @@
      "label": "4 gallons",
      "price": 49.99,
      "weight_kg": 9.08
+    },
+    "20l": {
+     "label": "20 L (5 gallons)",
+     "price": 48.99,
+     "weight_kg": 11.0
     }
    }
   },
@@ -424,6 +429,11 @@
      "label": "4 gallons",
      "price": 39.99,
      "weight_kg": 9.08
+    },
+    "20l": {
+     "label": "20 L (5 gallons)",
+     "price": 38.99,
+     "weight_kg": 11.0
     }
    }
   },
