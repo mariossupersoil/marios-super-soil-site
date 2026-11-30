@@ -533,6 +533,16 @@
      "label": "22 lb (10 kg)",
      "price": 106.99,
      "weight_kg": 10.0
+    },
+    "2gallons": {
+     "label": "2 gallons",
+     "price": 24.99,
+     "weight_kg": 1.8
+    },
+    "5gallons": {
+     "label": "5 gallons",
+     "price": 44.99,
+     "weight_kg": 4.5
     }
    }
   },
