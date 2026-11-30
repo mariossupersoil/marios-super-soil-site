@@ -11,29 +11,29 @@ Key facts:
 ## Products
 - [Level Up 3-3-3](https://mariossupersoil.ca/products/level-up/): All-round balanced growth. Sizes: 2 lb, 5 lb, 11 lb, 22 lb, 44 lb.
 - [Flower Power 2-6-4](https://mariossupersoil.ca/products/flower-power/): For blooms and bigger yields. Sizes: 2 lb, 5 lb, 11 lb, 22 lb, 44 lb.
-- [Crab Meal 4-3-0](https://mariossupersoil.ca/products/crab-meal/): Chitin and calcium for veggie beds. Sizes: 2 lb, 5 lb, 11 lb, 22 lb, 44 lb.
-- [Blood Meal 12-0-0](https://mariossupersoil.ca/products/blood-meal/): Fast nitrogen for green growth. Sizes: 2 lb, 5 lb, 11 lb, 22 lb, 44 lb.
-- [Bone Meal 4-10-0](https://mariossupersoil.ca/products/bone-meal/): Phosphorus for roots, blooms and fruit. Sizes: 2 lb, 5 lb, 11 lb, 22 lb, 44 lb.
-- [Kelp Meal 1-0-4](https://mariossupersoil.ca/products/kelp-meal/): Ocean minerals for stress and root growth. Sizes: 2 lb, 5 lb, 11 lb, 22 lb, 44 lb.
-- [Alfalfa Meal 3-0.5-3](https://mariossupersoil.ca/products/alfalfa-meal/): Gentle nitrogen and a growth boost. Sizes: 2 lb, 5 lb, 11 lb, 22 lb, 44 lb.
-- [Feather Meal 11-0-0](https://mariossupersoil.ca/products/feather-meal/): Slow nitrogen for lush leaves. Sizes: 2 lb, 5 lb, 11 lb, 22 lb, 44 lb.
-- [Soft Rock Phosphate 0-3-0](https://mariossupersoil.ca/products/soft-rock-phosphate/): Slow phosphorus and calcium. Sizes: 2 lb, 5 lb, 11 lb, 22 lb, 44 lb.
-- [Gypsum](https://mariossupersoil.ca/products/gypsum/): Loosens clay, adds calcium and sulfur. Sizes: 2 lb, 5 lb, 11 lb, 22 lb, 44 lb.
-- [Oyster Shell Flour](https://mariossupersoil.ca/products/oyster-shell-flour/): Slow calcium and a steady pH. Sizes: 2 lb, 5 lb, 11 lb, 22 lb, 44 lb.
-- [Dolomite Lime](https://mariossupersoil.ca/products/dolomite-lime/): Raises pH, adds calcium and magnesium. Sizes: 2 lb, 5 lb, 11 lb, 22 lb, 44 lb.
-- [Basalt Rock Dust](https://mariossupersoil.ca/products/basalt-rock-dust/): Trace minerals and silica for strong stems. Sizes: 2 lb, 5 lb, 11 lb, 22 lb, 44 lb.
+- [Crab Meal 4-3-0](https://mariossupersoil.ca/products/crab-meal/): Chitin and calcium for veggie beds. Sizes: 2 lb, 5 lb, 11 lb.
+- [Blood Meal 12-0-0](https://mariossupersoil.ca/products/blood-meal/): Fast nitrogen for green growth. Sizes: 2 lb, 5 lb, 11 lb.
+- [Bone Meal 4-10-0](https://mariossupersoil.ca/products/bone-meal/): Phosphorus for roots, blooms and fruit. Sizes: 2 lb, 5 lb, 11 lb.
+- [Kelp Meal 1-0-4](https://mariossupersoil.ca/products/kelp-meal/): Ocean minerals for stress and root growth. Sizes: 2 lb, 5 lb, 11 lb.
+- [Alfalfa Meal 3-0.5-3](https://mariossupersoil.ca/products/alfalfa-meal/): Gentle nitrogen and a growth boost. Sizes: 2 lb, 5 lb, 11 lb.
+- [Feather Meal 11-0-0](https://mariossupersoil.ca/products/feather-meal/): Slow nitrogen for lush leaves. Sizes: 2 lb, 5 lb, 11 lb.
+- [Soft Rock Phosphate 0-3-0](https://mariossupersoil.ca/products/soft-rock-phosphate/): Slow phosphorus and calcium. Sizes: 2 lb, 5 lb, 11 lb.
+- [Gypsum](https://mariossupersoil.ca/products/gypsum/): Loosens clay, adds calcium and sulfur. Sizes: 2 lb, 5 lb, 11 lb.
+- [Oyster Shell Flour](https://mariossupersoil.ca/products/oyster-shell-flour/): Slow calcium and a steady pH. Sizes: 2 lb, 5 lb, 11 lb.
+- [Dolomite Lime](https://mariossupersoil.ca/products/dolomite-lime/): Raises pH, adds calcium and magnesium. Sizes: 2 lb, 5 lb, 11 lb.
+- [Basalt Rock Dust](https://mariossupersoil.ca/products/basalt-rock-dust/): Trace minerals and silica for strong stems. Sizes: 2 lb, 5 lb, 11 lb.
 - [Worm Castings](https://mariossupersoil.ca/products/worm-castings/): Live biology for any soil. Sizes: 1 L, 1 gallon, 2 gallons, 4 gallons.
 - [Compost Blend](https://mariossupersoil.ca/products/compost-blend/): Organic matter that builds humus. Sizes: 1 L, 1 gallon, 2 gallons, 4 gallons.
-- [Glacial Rock Dust](https://mariossupersoil.ca/products/glacial-rock-dust/): Trace minerals and silica from glacial rock. Sizes: 2 lb, 5 lb, 11 lb, 22 lb, 44 lb.
-- [Humic Acid](https://mariossupersoil.ca/products/humic-acid/): Organic carbon that helps nutrients reach roots. Sizes: 2 lb, 5 lb, 11 lb, 22 lb, 44 lb.
-- [Malted Barley Flour 1.5-0.4-0.5](https://mariossupersoil.ca/products/malted-barley-flour/): Natural enzymes that feed soil biology. Sizes: 2 lb, 5 lb, 11 lb, 22 lb, 44 lb.
-- [Biochar Charged](https://mariossupersoil.ca/products/biochar/): Carbon that holds water and nutrients. Sizes: 2 lb, 5 lb, 11 lb, 22 lb, 44 lb.
+- [Glacial Rock Dust](https://mariossupersoil.ca/products/glacial-rock-dust/): Trace minerals and silica from glacial rock. Sizes: 2 lb, 5 lb, 11 lb.
+- [Humic Acid](https://mariossupersoil.ca/products/humic-acid/): Organic carbon that helps nutrients reach roots. Sizes: 2 lb, 5 lb, 11 lb.
+- [Malted Barley Flour 1.5-0.4-0.5](https://mariossupersoil.ca/products/malted-barley-flour/): Natural enzymes that feed soil biology. Sizes: 2 lb, 5 lb, 11 lb.
+- [Biochar Charged](https://mariossupersoil.ca/products/biochar/): Carbon that holds water and nutrients. Sizes: 2 lb, 5 lb, 11 lb.
 - [Fish Compost 1.5-1-1](https://mariossupersoil.ca/products/fish-compost/): Fish-based organic matter for soil mixes and teas. Sizes: 1 L, 1 gallon.
-- [Azomite](https://mariossupersoil.ca/products/azomite/): Volcanic trace minerals for soil mixes and beds. Sizes: 2 lb, 5 lb, 11 lb, 22 lb, 44 lb.
-- [KMS 0-0-21.5 0-0-21.5](https://mariossupersoil.ca/products/kms/): Potassium, magnesium and sulfur in one. Sizes: 2 lb, 5 lb, 11 lb, 22 lb, 44 lb.
+- [Azomite](https://mariossupersoil.ca/products/azomite/): Volcanic trace minerals for soil mixes and beds. Sizes: 2 lb, 5 lb, 11 lb.
+- [KMS 0-0-21.5 0-0-21.5](https://mariossupersoil.ca/products/kms/): Potassium, magnesium and sulfur in one. Sizes: 2 lb, 5 lb, 11 lb.
 - [Cover Crop](https://mariossupersoil.ca/products/cover-crop/): Seed blend that covers and feeds bare beds. Sizes: 1 lb.
 - [Yucca Powder](https://mariossupersoil.ca/products/yucca-powder/): Plant-based wetting agent for soil and water. Sizes: 1 lb.
-- [Insect Frass 3-1-3](https://mariossupersoil.ca/products/insect-frass/): Gentle natural NPK with chitin. Sizes: 2 lb, 5 lb, 11 lb, 22 lb, 44 lb.
+- [Insect Frass 3-1-3](https://mariossupersoil.ca/products/insect-frass/): Gentle natural NPK with chitin. Sizes: 2 lb, 5 lb, 11 lb.
 - [Karanja Cake 4-2-1](https://mariossupersoil.ca/products/karanja-cake/): Slow-release natural NPK seed meal. Sizes: 1 lb.
 
 ## Guides and tools
