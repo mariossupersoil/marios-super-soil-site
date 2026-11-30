@@ -1019,7 +1019,7 @@
   "npk_label": "Soil amendment",
   "macro_note": true,
   "title": "Biochar Charged Soil Amendment | Mario's Super Soil",
-  "meta": "Pre-charged biochar, a lightweight carbon-rich soil amendment that holds moisture and nutrients in garden beds, pots and potting mixes. 2 lb bag.",
+  "meta": "Pre-charged biochar, a lightweight carbon-rich soil amendment that holds moisture and nutrients in beds, pots and mixes. 2 lb to 5 gallons.",
   "desc": [
    "Biochar is a lightweight, porous, carbon-rich material containing essential minerals that help improve soil structure and overall health.",
    "It improves soil fertility, retains moisture, supports beneficial microbes, and holds essential nutrients while helping raise soil pH for healthier plant growth."
@@ -1046,9 +1046,11 @@
    "2 lb (0.9 kg)",
    "5 lb (2.3 kg)",
    "11 lb (5 kg)",
-   "22 lb (10 kg)"
+   "22 lb (10 kg)",
+   "2 gallons",
+   "5 gallons"
   ],
-  "size_note": "The 11 lb (5 kg) and 22 lb (10 kg) are single large bags. The more you buy, the less you pay per pound. Order online and see your shipping in the cart. No quote needed.",
+  "size_note": "The 2 and 5 gallon sizes are sold by volume, like compost. The 11 lb (5 kg) and 22 lb (10 kg) are single large bags. The more you buy, the less you pay per pound. Order online and see your shipping in the cart. No quote needed.",
   "cat": "soil",
   "use": "Carbon that holds water and nutrients"
  },
