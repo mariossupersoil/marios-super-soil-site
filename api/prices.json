@@ -23,12 +23,12 @@
     },
     "22lb": {
      "label": "22 lb (10 kg)",
-     "price": 79.99,
+     "price": 69.99,
      "weight_kg": 10.0
     },
     "44lb": {
      "label": "44 lb (20 kg)",
-     "price": 149.99,
+     "price": 129.99,
      "weight_kg": 20.3
     }
    }
@@ -54,12 +54,12 @@
     },
     "22lb": {
      "label": "22 lb (10 kg)",
-     "price": 79.99,
+     "price": 69.99,
      "weight_kg": 10.0
     },
     "44lb": {
      "label": "44 lb (20 kg)",
-     "price": 149.99,
+     "price": 129.99,
      "weight_kg": 20.3
     }
    }
