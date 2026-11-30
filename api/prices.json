@@ -18,13 +18,18 @@
     },
     "11lb": {
      "label": "11 lb (5 kg)",
-     "price": 68.99,
+     "price": 50.99,
      "weight_kg": 5.0
     },
     "22lb": {
      "label": "22 lb (10 kg)",
-     "price": 130.99,
+     "price": 79.99,
      "weight_kg": 10.0
+    },
+    "44lb": {
+     "label": "44 lb (20 kg)",
+     "price": 149.99,
+     "weight_kg": 20.0
     }
    }
   },
@@ -44,13 +49,18 @@
     },
     "11lb": {
      "label": "11 lb (5 kg)",
-     "price": 68.99,
+     "price": 50.99,
      "weight_kg": 5.0
     },
     "22lb": {
      "label": "22 lb (10 kg)",
-     "price": 130.99,
+     "price": 79.99,
      "weight_kg": 10.0
+    },
+    "44lb": {
+     "label": "44 lb (20 kg)",
+     "price": 149.99,
+     "weight_kg": 20.0
     }
    }
   },
@@ -70,13 +80,8 @@
     },
     "11lb": {
      "label": "11 lb (5 kg)",
-     "price": 72.99,
+     "price": 53.99,
      "weight_kg": 5.0
-    },
-    "22lb": {
-     "label": "22 lb (10 kg)",
-     "price": 138.99,
-     "weight_kg": 10.0
     }
    }
   },
@@ -96,13 +101,8 @@
     },
     "11lb": {
      "label": "11 lb (5 kg)",
-     "price": 55.99,
+     "price": 43.99,
      "weight_kg": 5.0
-    },
-    "22lb": {
-     "label": "22 lb (10 kg)",
-     "price": 106.99,
-     "weight_kg": 10.0
     }
    }
   },
@@ -122,13 +122,8 @@
     },
     "11lb": {
      "label": "11 lb (5 kg)",
-     "price": 43.99,
+     "price": 35.99,
      "weight_kg": 5.0
-    },
-    "22lb": {
-     "label": "22 lb (10 kg)",
-     "price": 81.99,
-     "weight_kg": 10.0
     }
    }
   },
@@ -148,13 +143,8 @@
     },
     "11lb": {
      "label": "11 lb (5 kg)",
-     "price": 68.99,
+     "price": 70.99,
      "weight_kg": 5.0
-    },
-    "22lb": {
-     "label": "22 lb (10 kg)",
-     "price": 130.99,
-     "weight_kg": 10.0
     }
    }
   },
@@ -174,13 +164,8 @@
     },
     "11lb": {
      "label": "11 lb (5 kg)",
-     "price": 50.99,
+     "price": 44.99,
      "weight_kg": 5.0
-    },
-    "22lb": {
-     "label": "22 lb (10 kg)",
-     "price": 94.99,
-     "weight_kg": 10.0
     }
    }
   },
@@ -200,13 +185,8 @@
     },
     "11lb": {
      "label": "11 lb (5 kg)",
-     "price": 51.99,
+     "price": 43.99,
      "weight_kg": 5.0
-    },
-    "22lb": {
-     "label": "22 lb (10 kg)",
-     "price": 98.99,
-     "weight_kg": 10.0
     }
    }
   },
@@ -226,13 +206,8 @@
     },
     "11lb": {
      "label": "11 lb (5 kg)",
-     "price": 45.99,
+     "price": 33.99,
      "weight_kg": 5.0
-    },
-    "22lb": {
-     "label": "22 lb (10 kg)",
-     "price": 86.99,
-     "weight_kg": 10.0
     }
    }
   },
@@ -252,13 +227,8 @@
     },
     "11lb": {
      "label": "11 lb (5 kg)",
-     "price": 43.99,
+     "price": 31.99,
      "weight_kg": 5.0
-    },
-    "22lb": {
-     "label": "22 lb (10 kg)",
-     "price": 81.99,
-     "weight_kg": 10.0
     }
    }
   },
@@ -278,13 +248,8 @@
     },
     "11lb": {
      "label": "11 lb (5 kg)",
-     "price": 43.99,
+     "price": 31.99,
      "weight_kg": 5.0
-    },
-    "22lb": {
-     "label": "22 lb (10 kg)",
-     "price": 81.99,
-     "weight_kg": 10.0
     }
    }
   },
@@ -304,13 +269,8 @@
     },
     "11lb": {
      "label": "11 lb (5 kg)",
-     "price": 39.99,
+     "price": 28.99,
      "weight_kg": 5.0
-    },
-    "22lb": {
-     "label": "22 lb (10 kg)",
-     "price": 74.99,
-     "weight_kg": 10.0
     }
    }
   },
@@ -330,13 +290,8 @@
     },
     "11lb": {
      "label": "11 lb (5 kg)",
-     "price": 45.99,
+     "price": 41.99,
      "weight_kg": 5.0
-    },
-    "22lb": {
-     "label": "22 lb (10 kg)",
-     "price": 86.99,
-     "weight_kg": 10.0
     }
    }
   },
@@ -408,13 +363,8 @@
     },
     "11lb": {
      "label": "11 lb (5 kg)",
-     "price": 39.99,
+     "price": 29.99,
      "weight_kg": 5.0
-    },
-    "22lb": {
-     "label": "22 lb (10 kg)",
-     "price": 74.99,
-     "weight_kg": 10.0
     }
    }
   },
@@ -434,13 +384,8 @@
     },
     "11lb": {
      "label": "11 lb (5 kg)",
-     "price": 45.99,
+     "price": 33.99,
      "weight_kg": 5.0
-    },
-    "22lb": {
-     "label": "22 lb (10 kg)",
-     "price": 86.99,
-     "weight_kg": 10.0
     }
    }
   },
@@ -460,13 +405,8 @@
     },
     "11lb": {
      "label": "11 lb (5 kg)",
-     "price": 83.99,
+     "price": 68.99,
      "weight_kg": 5.0
-    },
-    "22lb": {
-     "label": "22 lb (10 kg)",
-     "price": 157.99,
-     "weight_kg": 10.0
     }
    }
   },
@@ -486,13 +426,8 @@
     },
     "11lb": {
      "label": "11 lb (5 kg)",
-     "price": 76.99,
+     "price": 63.99,
      "weight_kg": 5.0
-    },
-    "22lb": {
-     "label": "22 lb (10 kg)",
-     "price": 145.99,
-     "weight_kg": 10.0
     }
    }
   },
@@ -528,13 +463,8 @@
     },
     "11lb": {
      "label": "11 lb (5 kg)",
-     "price": 43.99,
+     "price": 32.99,
      "weight_kg": 5.0
-    },
-    "22lb": {
-     "label": "22 lb (10 kg)",
-     "price": 81.99,
-     "weight_kg": 10.0
     }
    }
   },
@@ -554,13 +484,8 @@
     },
     "11lb": {
      "label": "11 lb (5 kg)",
-     "price": 45.99,
+     "price": 40.99,
      "weight_kg": 5.0
-    },
-    "22lb": {
-     "label": "22 lb (10 kg)",
-     "price": 86.99,
-     "weight_kg": 10.0
     }
    }
   },
@@ -602,13 +527,8 @@
     },
     "11lb": {
      "label": "11 lb (5 kg)",
-     "price": 83.99,
+     "price": 61.99,
      "weight_kg": 5.0
-    },
-    "22lb": {
-     "label": "22 lb (10 kg)",
-     "price": 157.99,
-     "weight_kg": 10.0
     }
    }
   },
