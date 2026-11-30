@@ -124,7 +124,7 @@
   ],
   "accent": "#f0603a",
   "title": "Crab Meal 4-3-0 Natural Dry Amendment | Mario's Super Soil",
-  "meta": "Natural crab meal (4-3-0) made from crab and lobster shells. Chitin-rich, high in calcium, with slow-release nitrogen for veggies. Sizes: 2 to 11 lb.",
+  "meta": "Natural crab meal (4-3-0) made from crab and lobster shells. Chitin-rich, high in calcium, with slow-release nitrogen for veggies. Sizes: 2 to 44 lb.",
   "desc": [
    "Crab meal is a natural fertilizer made from crab & lobster shells, providing nutrients that support healthy soil & flower and vegetable growth.",
    "The NPK ratio of crab meal is 4-3-0, indicating a high concentration of nitrogen, phosphorus, and magnesium while being particularly rich in chitin."
@@ -155,9 +155,11 @@
   "sizes": [
    "2 lb (0.9 kg)",
    "5 lb (2.3 kg)",
-   "11 lb (5 kg)"
+   "11 lb (5 kg)",
+   "22 lb (10 kg)",
+   "44 lb (20 kg)"
   ],
-  "size_note": "The 11 lb (5 kg) is one large bag, and the more you buy, the less you pay per pound.",
+  "size_note": "The 11 lb (5 kg), 22 lb (10 kg) and 44 lb (20 kg) are single large bags. The more you buy, the less you pay per pound.",
   "cat": "meals",
   "use": "Chitin and calcium for veggie beds",
   "warn": [
@@ -177,7 +179,7 @@
   ],
   "accent": "#d9383a",
   "title": "Blood Meal 12-0-0 Natural Nitrogen | Mario's Super Soil",
-  "meta": "Natural blood meal (12-0-0): fast-release nitrogen for lush green foliage and yellowing leaves. Use 1-2 tsp per gallon of soil. Sizes: 2 to 11 lb.",
+  "meta": "Natural blood meal (12-0-0): fast-release nitrogen for lush green foliage and yellowing leaves. Use 1-2 tsp per gallon of soil. Sizes: 2 to 44 lb.",
   "desc": [
    "Blood meal is a dry powder made from animal blood byproducts, used as a high-nitrogen natural fertilizer and protein-rich animal feed.",
    "Blood Meal has an NPK ratio of 12-0-0, making it nitrogen rich. This fast-release amendment may take a month to show results."
@@ -203,9 +205,11 @@
   "sizes": [
    "2 lb (0.9 kg)",
    "5 lb (2.3 kg)",
-   "11 lb (5 kg)"
+   "11 lb (5 kg)",
+   "22 lb (10 kg)",
+   "44 lb (20 kg)"
   ],
-  "size_note": "The 11 lb (5 kg) is one large bag, and the more you buy, the less you pay per pound.",
+  "size_note": "The 11 lb (5 kg), 22 lb (10 kg) and 44 lb (20 kg) are single large bags. The more you buy, the less you pay per pound.",
   "cat": "meals",
   "use": "Fast nitrogen for green growth",
   "warn": [
@@ -225,7 +229,7 @@
   ],
   "accent": "#d8c98b",
   "title": "Bone Meal 4-10-0 Natural Dry Amendment | Mario's Super Soil",
-  "meta": "Natural bone meal amendment (4-10-0) with high phosphorus for strong roots, bigger blooms and fruit. Sizes: 2 to 11 lb. Packaged in Mississauga, Ontario.",
+  "meta": "Natural bone meal amendment (4-10-0) with high phosphorus for strong roots, bigger blooms and fruit. Sizes: 2 to 44 lb. Packaged in Mississauga, Ontario.",
   "desc": [
    "Bone meal is a natural fertilizer made from ground animal bones, rich in phosphorus to support strong roots & healthy plant growth.",
    "It also provides calcium, iron, magnesium, and zinc, helping promote healthy stems, leaves, flowers, seeds and fruit production."
@@ -251,9 +255,11 @@
   "sizes": [
    "2 lb (0.9 kg)",
    "5 lb (2.3 kg)",
-   "11 lb (5 kg)"
+   "11 lb (5 kg)",
+   "22 lb (10 kg)",
+   "44 lb (20 kg)"
   ],
-  "size_note": "The 11 lb (5 kg) is one large bag, and the more you buy, the less you pay per pound.",
+  "size_note": "The 11 lb (5 kg), 22 lb (10 kg) and 44 lb (20 kg) are single large bags. The more you buy, the less you pay per pound.",
   "cat": "meals",
   "use": "Phosphorus for roots, blooms and fruit",
   "derived": [
@@ -277,7 +283,7 @@
   ],
   "accent": "#3f93e6",
   "title": "Kelp Meal 1-0-4 Natural Potassium | Mario's Super Soil",
-  "meta": "Natural kelp meal (1-0-4) with 70+ ocean minerals. Feeds soil microbes and stimulates strong roots. For soil, coco and teas. Sizes: 2 to 11 lb.",
+  "meta": "Natural kelp meal (1-0-4) with 70+ ocean minerals. Feeds soil microbes and stimulates strong roots. For soil, coco and teas. Sizes: 2 to 22 lb.",
   "desc": [
    "Kelp is a marine algae sourced from nutrient-rich oceans. Often combined with fish products, it promotes healthier plant growth & enhances garden quality.",
    "With an NPK ratio of 1-0-4, kelp meal releases nutrients quickly and provides over 70 vitamins and minerals, including essential micronutrients and macronutrients."
@@ -333,9 +339,10 @@
   "sizes": [
    "2 lb (0.9 kg)",
    "5 lb (2.3 kg)",
-   "11 lb (5 kg)"
+   "11 lb (5 kg)",
+   "22 lb (10 kg)"
   ],
-  "size_note": "The 11 lb (5 kg) is one large bag, and the more you buy, the less you pay per pound.",
+  "size_note": "The 11 lb (5 kg) and 22 lb (10 kg) are single large bags. The more you buy, the less you pay per pound.",
   "cat": "meals",
   "use": "Ocean minerals for stress and root growth"
  },
@@ -387,9 +394,11 @@
   "sizes": [
    "2 lb (0.9 kg)",
    "5 lb (2.3 kg)",
-   "11 lb (5 kg)"
+   "11 lb (5 kg)",
+   "22 lb (10 kg)",
+   "44 lb (20 kg)"
   ],
-  "size_note": "The 11 lb (5 kg) is one large bag, and the more you buy, the less you pay per pound.",
+  "size_note": "The 11 lb (5 kg), 22 lb (10 kg) and 44 lb (20 kg) are single large bags. The more you buy, the less you pay per pound.",
   "cat": "meals",
   "use": "Gentle nitrogen and a growth boost"
  },
@@ -405,7 +414,7 @@
   ],
   "accent": "#d3d7dc",
   "title": "Feather Meal 11-0-0 Natural Nitrogen | Mario's Super Soil",
-  "meta": "Natural feather meal (11-0-0) for lush leaf and stem growth. 2–4 month slow-release nitrogen, ideal for heavy feeders in soil or coco. Sizes: 2 to 11 lb.",
+  "meta": "Natural feather meal (11-0-0) for lush leaf and stem growth. 2–4 month slow-release nitrogen, ideal for heavy feeders in soil or coco. Sizes: 2 to 44 lb.",
   "desc": [
    "Feather meal is a natural fertilizer made from poultry feathers, processed under high heat and pressure, then finely ground into a nutrient-rich powder.",
    "With an NPK ratio of 11-0-0, it provides essential nitrogen for plant development, particularly during the vegetative stage, through both immediate and slow-release nutrition."
@@ -431,9 +440,11 @@
   "sizes": [
    "2 lb (0.9 kg)",
    "5 lb (2.3 kg)",
-   "11 lb (5 kg)"
+   "11 lb (5 kg)",
+   "22 lb (10 kg)",
+   "44 lb (20 kg)"
   ],
-  "size_note": "The 11 lb (5 kg) is one large bag, and the more you buy, the less you pay per pound.",
+  "size_note": "The 11 lb (5 kg), 22 lb (10 kg) and 44 lb (20 kg) are single large bags. The more you buy, the less you pay per pound.",
   "cat": "meals",
   "use": "Slow nitrogen for lush leaves",
   "warn": [
@@ -453,7 +464,7 @@
   ],
   "accent": "#c8703f",
   "title": "Soft Rock Phosphate Natural Dry Amendment | Mario's Super Soil",
-  "meta": "Soft rock phosphate (0-3-0) with slow-release phosphorus, calcium and trace minerals for roots, blooms and fruit. Sizes: 2 to 11 lb.",
+  "meta": "Soft rock phosphate (0-3-0) with slow-release phosphorus, calcium and trace minerals for roots, blooms and fruit. Sizes: 2 to 44 lb.",
   "desc": [
    "Soft Rock Phosphate is a natural mineral fertilizer derived from fossilized marine organisms formed millions of years ago.",
    "It provides slow-release phosphorus, silicon, boron, and trace minerals, improving soil fertility and retaining calcium around plant roots for healthier growth."
@@ -479,9 +490,11 @@
   "sizes": [
    "2 lb (0.9 kg)",
    "5 lb (2.3 kg)",
-   "11 lb (5 kg)"
+   "11 lb (5 kg)",
+   "22 lb (10 kg)",
+   "44 lb (20 kg)"
   ],
-  "size_note": "The 11 lb (5 kg) is one large bag, and the more you buy, the less you pay per pound.",
+  "size_note": "The 11 lb (5 kg), 22 lb (10 kg) and 44 lb (20 kg) are single large bags. The more you buy, the less you pay per pound.",
   "cat": "minerals",
   "use": "Slow phosphorus and calcium"
  },
@@ -530,9 +543,10 @@
   "sizes": [
    "2 lb (0.9 kg)",
    "5 lb (2.3 kg)",
-   "11 lb (5 kg)"
+   "11 lb (5 kg)",
+   "22 lb (10 kg)"
   ],
-  "size_note": "The 11 lb (5 kg) is one large bag, and the more you buy, the less you pay per pound.",
+  "size_note": "The 11 lb (5 kg) and 22 lb (10 kg) are single large bags. The more you buy, the less you pay per pound.",
   "cat": "minerals",
   "use": "Loosens clay, adds calcium and sulfur"
  },
@@ -550,7 +564,7 @@
   "npk_label": "Soil amendment",
   "macro_note": true,
   "title": "Oyster Shell Flour Calcium Amendment | Mario's Super Soil",
-  "meta": "Ultra-fine oyster shell flour, 96% calcium carbonate, a slow-release calcium source and long-term pH buffer. Sizes: 2 to 11 lb.",
+  "meta": "Ultra-fine oyster shell flour, 96% calcium carbonate, a slow-release calcium source and long-term pH buffer. Sizes: 2 to 22 lb.",
   "desc": [
    "Oyster Shell Flour contains 96% calcium carbonate and micronutrients, providing slow-release nutrition while helping maintain balanced soil pH levels.",
    "Its gradual breakdown provides lasting calcium, reducing the risk of nutrient lockout and supporting consistent nutrient availability for healthier plant growth."
@@ -576,9 +590,10 @@
   "sizes": [
    "2 lb (0.9 kg)",
    "5 lb (2.3 kg)",
-   "11 lb (5 kg)"
+   "11 lb (5 kg)",
+   "22 lb (10 kg)"
   ],
-  "size_note": "The 11 lb (5 kg) is one large bag, and the more you buy, the less you pay per pound.",
+  "size_note": "The 11 lb (5 kg) and 22 lb (10 kg) are single large bags. The more you buy, the less you pay per pound.",
   "cat": "minerals",
   "use": "Slow calcium and a steady pH",
   "warn": [
@@ -651,7 +666,7 @@
   "npk_label": "Soil amendment",
   "macro_note": true,
   "title": "Basalt Rock Dust Volcanic Remineralizer | Mario's Super Soil",
-  "meta": "Basalt rock dust, a silica-rich volcanic remineralizer for soil mixes and compost with 50+ trace minerals. Sizes: 2 to 11 lb. Packaged in Mississauga, Ontario.",
+  "meta": "Basalt rock dust, a silica-rich volcanic remineralizer for soil mixes and compost with 50+ trace minerals. Sizes: 2 to 22 lb. Packaged in Mississauga, Ontario.",
   "desc": [
    "Basalt Rock Dust is a natural soil amendment made from finely ground volcanic rock, commonly found around the world.",
    "It breaks down easily in soil, releasing essential minerals that help replenish nutrients, improve soil health, and support stronger plant growth."
@@ -702,9 +717,10 @@
   "sizes": [
    "2 lb (0.9 kg)",
    "5 lb (2.3 kg)",
-   "11 lb (5 kg)"
+   "11 lb (5 kg)",
+   "22 lb (10 kg)"
   ],
-  "size_note": "The 11 lb (5 kg) is one large bag, and the more you buy, the less you pay per pound.",
+  "size_note": "The 11 lb (5 kg) and 22 lb (10 kg) are single large bags. The more you buy, the less you pay per pound.",
   "cat": "minerals",
   "use": "Trace minerals and silica for strong stems"
  },
@@ -885,9 +901,11 @@
   "sizes": [
    "2 lb (0.9 kg)",
    "5 lb (2.3 kg)",
-   "11 lb (5 kg)"
+   "11 lb (5 kg)",
+   "22 lb (10 kg)",
+   "44 lb (20 kg)"
   ],
-  "size_note": "The 11 lb (5 kg) is one large bag, and the more you buy, the less you pay per pound.",
+  "size_note": "The 11 lb (5 kg), 22 lb (10 kg) and 44 lb (20 kg) are single large bags. The more you buy, the less you pay per pound.",
   "cat": "minerals",
   "use": "Trace minerals and silica from glacial rock"
  },
@@ -931,9 +949,10 @@
   "sizes": [
    "2 lb (0.9 kg)",
    "5 lb (2.3 kg)",
-   "11 lb (5 kg)"
+   "11 lb (5 kg)",
+   "22 lb (10 kg)"
   ],
-  "size_note": "The 11 lb (5 kg) is one large bag, and the more you buy, the less you pay per pound.",
+  "size_note": "The 11 lb (5 kg) and 22 lb (10 kg) are single large bags. The more you buy, the less you pay per pound.",
   "cat": "minerals",
   "use": "Organic carbon that helps nutrients reach roots"
  },
@@ -975,9 +994,10 @@
   "sizes": [
    "2 lb (0.9 kg)",
    "5 lb (2.3 kg)",
-   "11 lb (5 kg)"
+   "11 lb (5 kg)",
+   "22 lb (10 kg)"
   ],
-  "size_note": "The 11 lb (5 kg) is one large bag, and the more you buy, the less you pay per pound.",
+  "size_note": "The 11 lb (5 kg) and 22 lb (10 kg) are single large bags. The more you buy, the less you pay per pound.",
   "cat": "meals",
   "use": "Natural enzymes that feed soil biology",
   "warn": [
@@ -1025,9 +1045,10 @@
   "sizes": [
    "2 lb (0.9 kg)",
    "5 lb (2.3 kg)",
-   "11 lb (5 kg)"
+   "11 lb (5 kg)",
+   "22 lb (10 kg)"
   ],
-  "size_note": "The 11 lb (5 kg) is one large bag, and the more you buy, the less you pay per pound.",
+  "size_note": "The 11 lb (5 kg) and 22 lb (10 kg) are single large bags. The more you buy, the less you pay per pound.",
   "cat": "soil",
   "use": "Carbon that holds water and nutrients"
  },
@@ -1103,7 +1124,7 @@
   "macro_note": true,
   "accent": "#b0906c",
   "title": "Azomite Volcanic Trace Minerals | Mario's Super Soil",
-  "meta": "Azomite natural volcanic rock dust with 70+ trace minerals for soil mixes, pots and garden beds. Sizes: 2 to 11 lb. Packaged in Mississauga, Ontario.",
+  "meta": "Azomite natural volcanic rock dust with 70+ trace minerals for soil mixes, pots and garden beds. Sizes: 2 to 44 lb. Packaged in Mississauga, Ontario.",
   "desc": [
    "Azomite is a natural rock dust mined in Utah, formed from ancient volcanic activity and used in various agricultural applications.",
    "Rich in 70 minerals and micronutrients, it supports nutrient availability, supplements soil fertility, and helps maintain balanced soil pH for healthier plants."
@@ -1164,9 +1185,11 @@
   "sizes": [
    "2 lb (0.9 kg)",
    "5 lb (2.3 kg)",
-   "11 lb (5 kg)"
+   "11 lb (5 kg)",
+   "22 lb (10 kg)",
+   "44 lb (20 kg)"
   ],
-  "size_note": "The 11 lb (5 kg) is one large bag, and the more you buy, the less you pay per pound.",
+  "size_note": "The 11 lb (5 kg), 22 lb (10 kg) and 44 lb (20 kg) are single large bags. The more you buy, the less you pay per pound.",
   "cat": "minerals",
   "use": "Volcanic trace minerals for soil mixes and beds"
  },
@@ -1182,7 +1205,7 @@
   ],
   "accent": "#e6c845",
   "title": "KMS 0-0-21.5 Potash-Magnesia | Mario's Super Soil",
-  "meta": "KMS 0-0-21.5 (sulfate of potash-magnesia) gives potassium, magnesium and sulfur for soil mixes, lawns and beds. Sizes: 2 to 11 lb. Packaged in Mississauga, Ontario.",
+  "meta": "KMS 0-0-21.5 (sulfate of potash-magnesia) gives potassium, magnesium and sulfur for soil mixes, lawns and beds. Sizes: 2 to 22 lb. Packaged in Mississauga, Ontario.",
   "desc": [
    "Boost plant health with KMS, a high-performance mineral fertilizer (Sulfate of Potash-Magnesia) featuring a refined 0-0-21.5 formula.",
    "Rich in potassium, magnesium, and sulfur, it supports strong roots, healthy growth, and improved soil resilience while helping prevent chemical burning."
@@ -1218,9 +1241,10 @@
   "sizes": [
    "2 lb (0.9 kg)",
    "5 lb (2.3 kg)",
-   "11 lb (5 kg)"
+   "11 lb (5 kg)",
+   "22 lb (10 kg)"
   ],
-  "size_note": "The 11 lb (5 kg) is one large bag, and the more you buy, the less you pay per pound.",
+  "size_note": "The 11 lb (5 kg) and 22 lb (10 kg) are single large bags. The more you buy, the less you pay per pound.",
   "cat": "minerals",
   "use": "Potassium, magnesium and sulfur in one"
  },
@@ -1348,9 +1372,10 @@
   "sizes": [
    "2 lb (0.9 kg)",
    "5 lb (2.3 kg)",
-   "11 lb (5 kg)"
+   "11 lb (5 kg)",
+   "22 lb (10 kg)"
   ],
-  "size_note": "The 11 lb (5 kg) is one large bag, and the more you buy, the less you pay per pound.",
+  "size_note": "The 11 lb (5 kg) and 22 lb (10 kg) are single large bags. The more you buy, the less you pay per pound.",
   "cat": "meals",
   "use": "Gentle natural NPK with chitin"
  },
