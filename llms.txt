@@ -20,7 +20,7 @@ Key facts:
 - [Soft Rock Phosphate 0-3-0](https://mariossupersoil.ca/products/soft-rock-phosphate/): Slow phosphorus and calcium. Sizes: 2 lb, 5 lb, 11 lb, 22 lb, 44 lb.
 - [Gypsum](https://mariossupersoil.ca/products/gypsum/): Loosens clay, adds calcium and sulfur. Sizes: 2 lb, 5 lb, 11 lb, 22 lb, 44 lb.
 - [Oyster Shell Flour](https://mariossupersoil.ca/products/oyster-shell-flour/): Slow calcium and a steady pH. Sizes: 2 lb, 5 lb, 11 lb, 22 lb, 44 lb.
-- [Dolomite Lime](https://mariossupersoil.ca/products/dolomite-lime/): Raises pH, adds calcium and magnesium. Sizes: 2 lb, 5 lb, 11 lb, 22 lb, 44 lb.
+- [Dolomite Lime](https://mariossupersoil.ca/products/dolomite-lime/): Raises pH, adds calcium and magnesium. Sizes: 2 lb, 5 lb, 11 lb.
 - [Basalt Rock Dust](https://mariossupersoil.ca/products/basalt-rock-dust/): Trace minerals and silica for strong stems. Sizes: 2 lb, 5 lb, 11 lb, 22 lb, 44 lb.
 - [Worm Castings](https://mariossupersoil.ca/products/worm-castings/): Live biology for any soil. Sizes: 1 L, 1 gallon, 2 gallons, 4 gallons.
 - [Compost Blend](https://mariossupersoil.ca/products/compost-blend/): Organic matter that builds humus. Sizes: 1 L, 1 gallon, 2 gallons, 4 gallons.

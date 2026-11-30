@@ -361,16 +361,6 @@
      "label": "11 lb (5 kg)",
      "price": 19.99,
      "weight_kg": 5.0
-    },
-    "22lb": {
-     "label": "22 lb (10 kg)",
-     "price": 20.99,
-     "weight_kg": 10.0
-    },
-    "44lb": {
-     "label": "44 lb (20 kg)",
-     "price": 37.99,
-     "weight_kg": 20.0
     }
    }
   },

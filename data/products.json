@@ -618,7 +618,7 @@
   "npk_label": "Soil amendment",
   "macro_note": true,
   "title": "Dolomite Lime Soil Amendment | Mario's Super Soil",
-  "meta": "Dolomite lime with calcium and magnesium to balance soil pH and reduce acidity. Sizes: 2 to 44 lb. Packaged in Mississauga, Ontario.",
+  "meta": "Dolomite lime with calcium and magnesium to balance soil pH and reduce acidity. Sizes: 2 to 11 lb. Packaged in Mississauga, Ontario.",
   "desc": [
    "Dolomite Lime is a natural mineral amendment containing calcium and magnesium, essential nutrients that support healthy soil and plant growth.",
    "Rich in calcium and magnesium carbonates, it helps balance soil pH, reduce acidity, and improve nutrient availability for healthier plants and gardens."
@@ -649,11 +649,9 @@
   "sizes": [
    "2 lb (0.9 kg)",
    "5 lb (2.3 kg)",
-   "11 lb (5 kg)",
-   "22 lb (10 kg)",
-   "44 lb (20 kg)"
+   "11 lb (5 kg)"
   ],
-  "size_note": "The 11 lb (5 kg), 22 lb (10 kg) and 44 lb (20 kg) are single large bags. The more you buy, the less you pay per pound.",
+  "size_note": "The 11 lb (5 kg) is one large bag, and the more you buy, the less you pay per pound.",
   "cat": "minerals",
   "use": "Raises pH, adds calcium and magnesium"
  },
