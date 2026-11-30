@@ -18,14 +18,14 @@
     },
     "10lb": {
      "label": "10 lb (4.5 kg) = 2 x 5 lb bags",
-     "price": null,
+     "price": 62.99,
      "weight_kg": 4.54,
      "pack_of": 2,
      "pack_from": "5lb"
     },
     "20lb": {
      "label": "20 lb (9.1 kg) = 4 x 5 lb bags",
-     "price": null,
+     "price": 118.99,
      "weight_kg": 9.07,
      "pack_of": 4,
      "pack_from": "5lb"
@@ -48,14 +48,14 @@
     },
     "10lb": {
      "label": "10 lb (4.5 kg) = 2 x 5 lb bags",
-     "price": null,
+     "price": 62.99,
      "weight_kg": 4.54,
      "pack_of": 2,
      "pack_from": "5lb"
     },
     "20lb": {
      "label": "20 lb (9.1 kg) = 4 x 5 lb bags",
-     "price": null,
+     "price": 118.99,
      "weight_kg": 9.07,
      "pack_of": 4,
      "pack_from": "5lb"
@@ -78,14 +78,14 @@
     },
     "10lb": {
      "label": "10 lb (4.5 kg) = 2 x 5 lb bags",
-     "price": null,
+     "price": 65.99,
      "weight_kg": 4.54,
      "pack_of": 2,
      "pack_from": "5lb"
     },
     "20lb": {
      "label": "20 lb (9.1 kg) = 4 x 5 lb bags",
-     "price": null,
+     "price": 125.99,
      "weight_kg": 9.07,
      "pack_of": 4,
      "pack_from": "5lb"
@@ -108,14 +108,14 @@
     },
     "10lb": {
      "label": "10 lb (4.5 kg) = 2 x 5 lb bags",
-     "price": null,
+     "price": 50.99,
      "weight_kg": 4.54,
      "pack_of": 2,
      "pack_from": "5lb"
     },
     "20lb": {
      "label": "20 lb (9.1 kg) = 4 x 5 lb bags",
-     "price": null,
+     "price": 96.99,
      "weight_kg": 9.07,
      "pack_of": 4,
      "pack_from": "5lb"
@@ -138,14 +138,14 @@
     },
     "10lb": {
      "label": "10 lb (4.5 kg) = 2 x 5 lb bags",
-     "price": null,
+     "price": 39.99,
      "weight_kg": 4.54,
      "pack_of": 2,
      "pack_from": "5lb"
     },
     "20lb": {
      "label": "20 lb (9.1 kg) = 4 x 5 lb bags",
-     "price": null,
+     "price": 74.99,
      "weight_kg": 9.07,
      "pack_of": 4,
      "pack_from": "5lb"
@@ -168,14 +168,14 @@
     },
     "10lb": {
      "label": "10 lb (4.5 kg) = 2 x 5 lb bags",
-     "price": null,
+     "price": 62.99,
      "weight_kg": 4.54,
      "pack_of": 2,
      "pack_from": "5lb"
     },
     "20lb": {
      "label": "20 lb (9.1 kg) = 4 x 5 lb bags",
-     "price": null,
+     "price": 118.99,
      "weight_kg": 9.07,
      "pack_of": 4,
      "pack_from": "5lb"
@@ -198,14 +198,14 @@
     },
     "10lb": {
      "label": "10 lb (4.5 kg) = 2 x 5 lb bags",
-     "price": null,
+     "price": 45.99,
      "weight_kg": 4.54,
      "pack_of": 2,
      "pack_from": "5lb"
     },
     "20lb": {
      "label": "20 lb (9.1 kg) = 4 x 5 lb bags",
-     "price": null,
+     "price": 85.99,
      "weight_kg": 9.07,
      "pack_of": 4,
      "pack_from": "5lb"
@@ -228,14 +228,14 @@
     },
     "10lb": {
      "label": "10 lb (4.5 kg) = 2 x 5 lb bags",
-     "price": null,
+     "price": 46.99,
      "weight_kg": 4.54,
      "pack_of": 2,
      "pack_from": "5lb"
     },
     "20lb": {
      "label": "20 lb (9.1 kg) = 4 x 5 lb bags",
-     "price": null,
+     "price": 89.99,
      "weight_kg": 9.07,
      "pack_of": 4,
      "pack_from": "5lb"
@@ -258,14 +258,14 @@
     },
     "10lb": {
      "label": "10 lb (4.5 kg) = 2 x 5 lb bags",
-     "price": null,
+     "price": 41.99,
      "weight_kg": 4.54,
      "pack_of": 2,
      "pack_from": "5lb"
     },
     "20lb": {
      "label": "20 lb (9.1 kg) = 4 x 5 lb bags",
-     "price": null,
+     "price": 78.99,
      "weight_kg": 9.07,
      "pack_of": 4,
      "pack_from": "5lb"
@@ -288,14 +288,14 @@
     },
     "10lb": {
      "label": "10 lb (4.5 kg) = 2 x 5 lb bags",
-     "price": null,
+     "price": 39.99,
      "weight_kg": 4.54,
      "pack_of": 2,
      "pack_from": "5lb"
     },
     "20lb": {
      "label": "20 lb (9.1 kg) = 4 x 5 lb bags",
-     "price": null,
+     "price": 74.99,
      "weight_kg": 9.07,
      "pack_of": 4,
      "pack_from": "5lb"
@@ -318,14 +318,14 @@
     },
     "10lb": {
      "label": "10 lb (4.5 kg) = 2 x 5 lb bags",
-     "price": null,
+     "price": 39.99,
      "weight_kg": 4.54,
      "pack_of": 2,
      "pack_from": "5lb"
     },
     "20lb": {
      "label": "20 lb (9.1 kg) = 4 x 5 lb bags",
-     "price": null,
+     "price": 74.99,
      "weight_kg": 9.07,
      "pack_of": 4,
      "pack_from": "5lb"
@@ -348,14 +348,14 @@
     },
     "10lb": {
      "label": "10 lb (4.5 kg) = 2 x 5 lb bags",
-     "price": null,
+     "price": 35.99,
      "weight_kg": 4.54,
      "pack_of": 2,
      "pack_from": "5lb"
     },
     "20lb": {
      "label": "20 lb (9.1 kg) = 4 x 5 lb bags",
-     "price": null,
+     "price": 67.99,
      "weight_kg": 9.07,
      "pack_of": 4,
      "pack_from": "5lb"
@@ -378,14 +378,14 @@
     },
     "10lb": {
      "label": "10 lb (4.5 kg) = 2 x 5 lb bags",
-     "price": null,
+     "price": 41.99,
      "weight_kg": 4.54,
      "pack_of": 2,
      "pack_from": "5lb"
     },
     "20lb": {
      "label": "20 lb (9.1 kg) = 4 x 5 lb bags",
-     "price": null,
+     "price": 78.99,
      "weight_kg": 9.07,
      "pack_of": 4,
      "pack_from": "5lb"
@@ -460,14 +460,14 @@
     },
     "10lb": {
      "label": "10 lb (4.5 kg) = 2 x 5 lb bags",
-     "price": null,
+     "price": 35.99,
      "weight_kg": 4.54,
      "pack_of": 2,
      "pack_from": "5lb"
     },
     "20lb": {
      "label": "20 lb (9.1 kg) = 4 x 5 lb bags",
-     "price": null,
+     "price": 67.99,
      "weight_kg": 9.07,
      "pack_of": 4,
      "pack_from": "5lb"
@@ -490,14 +490,14 @@
     },
     "10lb": {
      "label": "10 lb (4.5 kg) = 2 x 5 lb bags",
-     "price": null,
+     "price": 41.99,
      "weight_kg": 4.54,
      "pack_of": 2,
      "pack_from": "5lb"
     },
     "20lb": {
      "label": "20 lb (9.1 kg) = 4 x 5 lb bags",
-     "price": null,
+     "price": 78.99,
      "weight_kg": 9.07,
      "pack_of": 4,
      "pack_from": "5lb"
@@ -520,14 +520,14 @@
     },
     "10lb": {
      "label": "10 lb (4.5 kg) = 2 x 5 lb bags",
-     "price": null,
+     "price": 75.99,
      "weight_kg": 4.54,
      "pack_of": 2,
      "pack_from": "5lb"
     },
     "20lb": {
      "label": "20 lb (9.1 kg) = 4 x 5 lb bags",
-     "price": null,
+     "price": 143.99,
      "weight_kg": 9.07,
      "pack_of": 4,
      "pack_from": "5lb"
@@ -550,14 +550,14 @@
     },
     "10lb": {
      "label": "10 lb (4.5 kg) = 2 x 5 lb bags",
-     "price": null,
+     "price": 69.99,
      "weight_kg": 4.54,
      "pack_of": 2,
      "pack_from": "5lb"
     },
     "20lb": {
      "label": "20 lb (9.1 kg) = 4 x 5 lb bags",
-     "price": null,
+     "price": 132.99,
      "weight_kg": 9.07,
      "pack_of": 4,
      "pack_from": "5lb"
@@ -596,14 +596,14 @@
     },
     "10lb": {
      "label": "10 lb (4.5 kg) = 2 x 5 lb bags",
-     "price": null,
+     "price": 39.99,
      "weight_kg": 4.54,
      "pack_of": 2,
      "pack_from": "5lb"
     },
     "20lb": {
      "label": "20 lb (9.1 kg) = 4 x 5 lb bags",
-     "price": null,
+     "price": 74.99,
      "weight_kg": 9.07,
      "pack_of": 4,
      "pack_from": "5lb"
@@ -626,14 +626,14 @@
     },
     "10lb": {
      "label": "10 lb (4.5 kg) = 2 x 5 lb bags",
-     "price": null,
+     "price": 41.99,
      "weight_kg": 4.54,
      "pack_of": 2,
      "pack_from": "5lb"
     },
     "20lb": {
      "label": "20 lb (9.1 kg) = 4 x 5 lb bags",
-     "price": null,
+     "price": 78.99,
      "weight_kg": 9.07,
      "pack_of": 4,
      "pack_from": "5lb"
@@ -678,14 +678,14 @@
     },
     "10lb": {
      "label": "10 lb (4.5 kg) = 2 x 5 lb bags",
-     "price": null,
+     "price": 75.99,
      "weight_kg": 4.54,
      "pack_of": 2,
      "pack_from": "5lb"
     },
     "20lb": {
      "label": "20 lb (9.1 kg) = 4 x 5 lb bags",
-     "price": null,
+     "price": 143.99,
      "weight_kg": 9.07,
      "pack_of": 4,
      "pack_from": "5lb"
