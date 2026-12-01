@@ -24,12 +24,14 @@
     "22lb": {
      "label": "22 lb (10 kg)",
      "price": 69.99,
-     "weight_kg": 10.0
+     "weight_kg": 10.0,
+     "coming_soon": true
     },
     "44lb": {
      "label": "44 lb (20 kg)",
      "price": 129.99,
-     "weight_kg": 20.3
+     "weight_kg": 20.3,
+     "coming_soon": true
     }
    }
   },
@@ -55,12 +57,14 @@
     "22lb": {
      "label": "22 lb (10 kg)",
      "price": 69.99,
-     "weight_kg": 10.0
+     "weight_kg": 10.0,
+     "coming_soon": true
     },
     "44lb": {
      "label": "44 lb (20 kg)",
      "price": 129.99,
-     "weight_kg": 20.3
+     "weight_kg": 20.3,
+     "coming_soon": true
     }
    }
   },
@@ -86,12 +90,14 @@
     "22lb": {
      "label": "22 lb (10 kg)",
      "price": 62.99,
-     "weight_kg": 10.0
+     "weight_kg": 10.0,
+     "coming_soon": true
     },
     "44lb": {
      "label": "44 lb (20 kg)",
      "price": 124.99,
-     "weight_kg": 20.3
+     "weight_kg": 20.3,
+     "coming_soon": true
     }
    }
   },
@@ -117,12 +123,14 @@
     "22lb": {
      "label": "22 lb (10 kg)",
      "price": 73.99,
-     "weight_kg": 10.0
+     "weight_kg": 10.0,
+     "coming_soon": true
     },
     "44lb": {
      "label": "44 lb (20 kg)",
      "price": 145.99,
-     "weight_kg": 20.3
+     "weight_kg": 20.3,
+     "coming_soon": true
     }
    }
   },
@@ -148,12 +156,14 @@
     "22lb": {
      "label": "22 lb (10 kg)",
      "price": 59.99,
-     "weight_kg": 10.0
+     "weight_kg": 10.0,
+     "coming_soon": true
     },
     "44lb": {
      "label": "44 lb (20 kg)",
      "price": 118.99,
-     "weight_kg": 20.3
+     "weight_kg": 20.3,
+     "coming_soon": true
     }
    }
   },
@@ -179,7 +189,8 @@
     "22lb": {
      "label": "22 lb (10 kg)",
      "price": 125.99,
-     "weight_kg": 10.0
+     "weight_kg": 10.0,
+     "coming_soon": true
     }
    }
   },
@@ -205,12 +216,14 @@
     "22lb": {
      "label": "22 lb (10 kg)",
      "price": 74.99,
-     "weight_kg": 10.0
+     "weight_kg": 10.0,
+     "coming_soon": true
     },
     "44lb": {
      "label": "44 lb (20 kg)",
      "price": 147.99,
-     "weight_kg": 20.3
+     "weight_kg": 20.3,
+     "coming_soon": true
     }
    }
   },
@@ -236,12 +249,14 @@
     "22lb": {
      "label": "22 lb (10 kg)",
      "price": 72.99,
-     "weight_kg": 10.0
+     "weight_kg": 10.0,
+     "coming_soon": true
     },
     "44lb": {
      "label": "44 lb (20 kg)",
      "price": 144.99,
-     "weight_kg": 20.3
+     "weight_kg": 20.3,
+     "coming_soon": true
     }
    }
   },
@@ -267,12 +282,14 @@
     "22lb": {
      "label": "22 lb (10 kg)",
      "price": 46.99,
-     "weight_kg": 10.0
+     "weight_kg": 10.0,
+     "coming_soon": true
     },
     "44lb": {
      "label": "44 lb (20 kg)",
      "price": 84.99,
-     "weight_kg": 20.3
+     "weight_kg": 20.3,
+     "coming_soon": true
     }
    }
   },
@@ -298,7 +315,8 @@
     "22lb": {
      "label": "22 lb (10 kg)",
      "price": 31.99,
-     "weight_kg": 10.0
+     "weight_kg": 10.0,
+     "coming_soon": true
     }
    }
   },
@@ -324,7 +342,8 @@
     "22lb": {
      "label": "22 lb (10 kg)",
      "price": 39.99,
-     "weight_kg": 10.0
+     "weight_kg": 10.0,
+     "coming_soon": true
     }
    }
   },
@@ -371,7 +390,8 @@
     "22lb": {
      "label": "22 lb (10 kg)",
      "price": 70.99,
-     "weight_kg": 10.0
+     "weight_kg": 10.0,
+     "coming_soon": true
     }
    }
   },
@@ -459,12 +479,14 @@
     "22lb": {
      "label": "22 lb (10 kg)",
      "price": 52.99,
-     "weight_kg": 10.0
+     "weight_kg": 10.0,
+     "coming_soon": true
     },
     "44lb": {
      "label": "44 lb (20 kg)",
      "price": 98.99,
-     "weight_kg": 20.3
+     "weight_kg": 20.3,
+     "coming_soon": true
     }
    }
   },
@@ -490,7 +512,8 @@
     "22lb": {
      "label": "22 lb (10 kg)",
      "price": 57.99,
-     "weight_kg": 10.0
+     "weight_kg": 10.0,
+     "coming_soon": true
     }
    }
   },
@@ -516,7 +539,8 @@
     "22lb": {
      "label": "22 lb (10 kg)",
      "price": 114.99,
-     "weight_kg": 10.0
+     "weight_kg": 10.0,
+     "coming_soon": true
     }
    }
   },
@@ -542,7 +566,8 @@
     "22lb": {
      "label": "22 lb (10 kg)",
      "price": 106.99,
-     "weight_kg": 10.0
+     "weight_kg": 10.0,
+     "coming_soon": true
     },
     "2gallons": {
      "label": "2 gallons",
@@ -594,12 +619,14 @@
     "22lb": {
      "label": "22 lb (10 kg)",
      "price": 55.99,
-     "weight_kg": 10.0
+     "weight_kg": 10.0,
+     "coming_soon": true
     },
     "44lb": {
      "label": "44 lb (20 kg)",
      "price": 107.99,
-     "weight_kg": 20.3
+     "weight_kg": 20.3,
+     "coming_soon": true
     }
    }
   },
@@ -625,7 +652,8 @@
     "22lb": {
      "label": "22 lb (10 kg)",
      "price": 67.99,
-     "weight_kg": 10.0
+     "weight_kg": 10.0,
+     "coming_soon": true
     }
    }
   },
@@ -673,7 +701,8 @@
     "22lb": {
      "label": "22 lb (10 kg)",
      "price": 99.99,
-     "weight_kg": 10.0
+     "weight_kg": 10.0,
+     "coming_soon": true
     }
    }
   },
