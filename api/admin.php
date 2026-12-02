@@ -101,8 +101,10 @@ if ($action === 'save_discounts') {
         if ($val < 0 || ($type === 'percent' && $val > 100)) fail(400, "Code $code has an invalid amount.");
         if ($val == 0 && !$free) fail(400, "Code $code needs an amount or free shipping.");
         $exp = (string)($r['expires'] ?? ''); if ($exp !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $exp)) fail(400, "Code $code has a bad expiry date.");
+        $start = (string)($r['starts'] ?? ''); if ($start !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $start)) fail(400, "Code $code has a bad start date.");
+        if ($start !== '' && $exp !== '' && $start > $exp) fail(400, "Code $code starts after it expires. Check the dates.");
         $new[] = ['code' => $code, 'type' => $type, 'value' => $val, 'free_shipping' => $free,
-            'min_subtotal' => max(0, (float)($r['min_subtotal'] ?? 0)), 'expires' => $exp,
+            'min_subtotal' => max(0, (float)($r['min_subtotal'] ?? 0)), 'starts' => $start, 'expires' => $exp,
             'max_uses' => ((int)($r['max_uses'] ?? 0)) > 0 ? (int)$r['max_uses'] : null,
             'uses' => (int)($old[$code]['uses'] ?? 0), 'active' => !empty($r['active']), 'note' => mb_substr((string)($r['note'] ?? ''), 0, 120)];
     }

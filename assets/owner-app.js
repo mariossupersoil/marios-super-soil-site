@@ -74,22 +74,22 @@
 
   function discountsCard(){
     var card=el('div','own-card'); card.appendChild(el('h2',null,'Discount codes'));
-    card.appendChild(el('p','hint','Customers type the code in their cart. A percent code takes that % off the products. A dollar code takes that amount off the products. Neither changes shipping unless "Free shipping" is ticked. The "Used" count goes up when a paid order uses the code.'));
+    card.appendChild(el('p','hint','Customers type the code in their cart. A percent code takes that % off the products. A dollar code takes that amount off the products. Neither changes shipping unless "Free shipping" is ticked. Set a Starts date to prepare a code ahead of time: it switches on that morning and off after the Expires date (Toronto time), as long as Active is ticked. The "Used" count goes up when a paid order uses the code.'));
     var list=el('div','codes');
     function addRow(d){
-      d=d||{type:'percent',active:true,value:'',min_subtotal:'',expires:'',max_uses:'',uses:0,free_shipping:false,code:''};
+      d=d||{type:'percent',active:true,value:'',min_subtotal:'',starts:'',expires:'',max_uses:'',uses:0,free_shipping:false,code:''};
       var r=el('div','row'), code=inp('text',d.code,{maxlength:30,autocapitalize:'characters',placeholder:'SPRING10'}), type=el('select'), val=inp('number',d.value,{min:0,step:'0.01',inputmode:'decimal'});
       [['percent','Percent off (%)'],['fixed','Dollars off ($)']].forEach(function(o){var op=el('option',null,o[1]);op.value=o[0];type.appendChild(op);}); type.value=d.type;
-      var min=inp('number',d.min_subtotal||'',{min:0,step:'0.01',inputmode:'decimal',placeholder:'none'}), exp=inp('date',d.expires||''), mx=inp('number',d.max_uses||'',{min:1,step:'1',inputmode:'numeric',placeholder:'unlimited'});
+      var min=inp('number',d.min_subtotal||'',{min:0,step:'0.01',inputmode:'decimal',placeholder:'none'}), st=inp('date',d.starts||''), exp=inp('date',d.expires||''), mx=inp('number',d.max_uses||'',{min:1,step:'1',inputmode:'numeric',placeholder:'unlimited'});
       var act=chk('Active',d.active), fs=chk('Free shipping',d.free_shipping), x=el('button','x','Delete'); x.type='button'; x.addEventListener('click',function(){r.remove();});
-      r.appendChild(field('Code',code)); r.appendChild(field('Type',type)); r.appendChild(field('Amount',val)); r.appendChild(field('Minimum order ($)',min)); r.appendChild(field('Expires',exp)); r.appendChild(field('Max uses',mx));
+      r.appendChild(field('Code',code)); r.appendChild(field('Type',type)); r.appendChild(field('Amount',val)); r.appendChild(field('Minimum order ($)',min)); r.appendChild(field('Starts (blank = now)',st)); r.appendChild(field('Expires (last day)',exp)); r.appendChild(field('Max uses',mx));
       r.appendChild(act); r.appendChild(fs); r.appendChild(el('span','used','Used: '+(d.uses||0))); r.appendChild(x);
-      r.f={code:code,type:type,val:val,min:min,exp:exp,mx:mx,act:act,fs:fs}; list.appendChild(r);
+      r.f={code:code,type:type,val:val,min:min,st:st,exp:exp,mx:mx,act:act,fs:fs}; list.appendChild(r);
     }
     S.discounts.forEach(addRow); card.appendChild(list);
     var add=el('button','btn','Add a code'); add.type='button'; add.addEventListener('click',function(){addRow(null);});
     var b=el('button','btn solid','Save discount codes'); b.type='button'; var m=msgBox(), bar=el('div','bar'); bar.appendChild(add); bar.appendChild(b); bar.appendChild(m); card.appendChild(bar);
-    saver(b,m,function(){return call('save_discounts',{discounts:Array.prototype.map.call(list.children,function(r){var f=r.f;return{code:f.code.value,type:f.type.value,value:f.val.value,min_subtotal:f.min.value,expires:f.exp.value,max_uses:f.mx.value,active:f.act.cb.checked,free_shipping:f.fs.cb.checked};})});});
+    saver(b,m,function(){return call('save_discounts',{discounts:Array.prototype.map.call(list.children,function(r){var f=r.f;return{code:f.code.value,type:f.type.value,value:f.val.value,min_subtotal:f.min.value,starts:f.st.value,expires:f.exp.value,max_uses:f.mx.value,active:f.act.cb.checked,free_shipping:f.fs.cb.checked};})});});
     return card;
   }
 
