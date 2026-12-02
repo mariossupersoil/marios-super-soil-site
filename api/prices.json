@@ -8,12 +8,12 @@
    "sizes": {
     "2lb": {
      "label": "2 lb (0.9 kg)",
-     "price": 17.99,
+     "price": 18.99,
      "weight_kg": 0.91
     },
     "5lb": {
      "label": "5 lb (2.3 kg)",
-     "price": 32.98,
+     "price": 34.99,
      "weight_kg": 2.27
     },
     "11lb": {
@@ -29,12 +29,12 @@
    "sizes": {
     "2lb": {
      "label": "2 lb (0.9 kg)",
-     "price": 17.99,
+     "price": 18.99,
      "weight_kg": 0.91
     },
     "5lb": {
      "label": "5 lb (2.3 kg)",
-     "price": 32.98,
+     "price": 34.99,
      "weight_kg": 2.27
     },
     "11lb": {
@@ -71,12 +71,12 @@
    "sizes": {
     "2lb": {
      "label": "2 lb (0.9 kg)",
-     "price": 14.99,
+     "price": 13.99,
      "weight_kg": 0.91
     },
     "5lb": {
      "label": "5 lb (2.3 kg)",
-     "price": 26.99,
+     "price": 25.99,
      "weight_kg": 2.27
     },
     "11lb": {
@@ -92,12 +92,12 @@
    "sizes": {
     "2lb": {
      "label": "2 lb (0.9 kg)",
-     "price": 11.49,
+     "price": 11.99,
      "weight_kg": 0.91
     },
     "5lb": {
      "label": "5 lb (2.3 kg)",
-     "price": 20.89,
+     "price": 21.99,
      "weight_kg": 2.27
     },
     "11lb": {
@@ -113,12 +113,12 @@
    "sizes": {
     "2lb": {
      "label": "2 lb (0.9 kg)",
-     "price": 15.99,
+     "price": 21.99,
      "weight_kg": 0.91
     },
     "5lb": {
      "label": "5 lb (2.3 kg)",
-     "price": 32.99,
+     "price": 39.99,
      "weight_kg": 2.27
     },
     "11lb": {
@@ -134,12 +134,12 @@
    "sizes": {
     "2lb": {
      "label": "2 lb (0.9 kg)",
-     "price": 12.99,
+     "price": 13.99,
      "weight_kg": 0.91
     },
     "5lb": {
      "label": "5 lb (2.3 kg)",
-     "price": 23.99,
+     "price": 25.99,
      "weight_kg": 2.27
     },
     "11lb": {
@@ -155,12 +155,12 @@
    "sizes": {
     "2lb": {
      "label": "2 lb (0.9 kg)",
-     "price": 13.49,
+     "price": 13.99,
      "weight_kg": 0.91
     },
     "5lb": {
      "label": "5 lb (2.3 kg)",
-     "price": 24.99,
+     "price": 25.99,
      "weight_kg": 2.27
     },
     "11lb": {
@@ -176,12 +176,12 @@
    "sizes": {
     "2lb": {
      "label": "2 lb (0.9 kg)",
-     "price": 11.99,
+     "price": 11.49,
      "weight_kg": 0.91
     },
     "5lb": {
      "label": "5 lb (2.3 kg)",
-     "price": 21.99,
+     "price": 20.89,
      "weight_kg": 2.27
     },
     "11lb": {
@@ -197,12 +197,12 @@
    "sizes": {
     "2lb": {
      "label": "2 lb (0.9 kg)",
-     "price": 11.49,
+     "price": 10.49,
      "weight_kg": 0.91
     },
     "5lb": {
      "label": "5 lb (2.3 kg)",
-     "price": 15.99,
+     "price": 18.99,
      "weight_kg": 2.27
     },
     "11lb": {
@@ -218,12 +218,12 @@
    "sizes": {
     "2lb": {
      "label": "2 lb (0.9 kg)",
-     "price": 11.49,
+     "price": 10.49,
      "weight_kg": 0.91
     },
     "5lb": {
      "label": "5 lb (2.3 kg)",
-     "price": 15.99,
+     "price": 18.99,
      "weight_kg": 2.27
     },
     "11lb": {
@@ -244,7 +244,7 @@
     },
     "5lb": {
      "label": "5 lb (2.3 kg)",
-     "price": 15.99,
+     "price": 18.99,
      "weight_kg": 2.27
     },
     "11lb": {
@@ -260,12 +260,12 @@
    "sizes": {
     "2lb": {
      "label": "2 lb (0.9 kg)",
-     "price": 11.99,
+     "price": 13.99,
      "weight_kg": 0.91
     },
     "5lb": {
      "label": "5 lb (2.3 kg)",
-     "price": 21.99,
+     "price": 25.99,
      "weight_kg": 2.27
     },
     "11lb": {
@@ -343,12 +343,12 @@
    "sizes": {
     "2lb": {
      "label": "2 lb (0.9 kg)",
-     "price": 10.49,
+     "price": 11.49,
      "weight_kg": 0.91
     },
     "5lb": {
      "label": "5 lb (2.3 kg)",
-     "price": 18.99,
+     "price": 20.89,
      "weight_kg": 2.27
     },
     "11lb": {
@@ -406,12 +406,12 @@
    "sizes": {
     "2lb": {
      "label": "2 lb (0.9 kg)",
-     "price": 19.99,
+     "price": 21.99,
      "weight_kg": 0.91
     },
     "5lb": {
      "label": "5 lb (2.3 kg)",
-     "price": 36.99,
+     "price": 39.99,
      "weight_kg": 2.27
     },
     "11lb": {
@@ -453,12 +453,12 @@
    "sizes": {
     "2lb": {
      "label": "2 lb (0.9 kg)",
-     "price": 11.49,
+     "price": 11.99,
      "weight_kg": 0.91
     },
     "5lb": {
      "label": "5 lb (2.3 kg)",
-     "price": 20.89,
+     "price": 21.99,
      "weight_kg": 2.27
     },
     "11lb": {
@@ -474,12 +474,12 @@
    "sizes": {
     "2lb": {
      "label": "2 lb (0.9 kg)",
-     "price": 11.99,
+     "price": 13.99,
      "weight_kg": 0.91
     },
     "5lb": {
      "label": "5 lb (2.3 kg)",
-     "price": 21.99,
+     "price": 25.99,
      "weight_kg": 2.27
     },
     "11lb": {
