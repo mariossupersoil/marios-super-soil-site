@@ -87,7 +87,7 @@
         ],
         [
           "Bag sizes",
-          "2 lb (0.9 kg) and 5 lb (2.3 kg) bags. The 11 lb (5 kg), 22 lb (10 kg) and 44 lb (20 kg) are single large bags."
+          "2 lb (0.9 kg) and 5 lb (2.3 kg) bags. The 11 lb (5 kg) is a single large bag."
         ]
       ],
       "from": 17.99
@@ -110,7 +110,7 @@
         ],
         [
           "Bag sizes",
-          "2 lb (0.9 kg) and 5 lb (2.3 kg) bags. The 11 lb (5 kg), 22 lb (10 kg) and 44 lb (20 kg) are single large bags."
+          "2 lb (0.9 kg) and 5 lb (2.3 kg) bags. The 11 lb (5 kg) is a single large bag."
         ]
       ]
     },
@@ -447,7 +447,7 @@
   "coming_soon": {
     "label": "More on the way",
     "title": "More products coming soon",
-    "text": "Every product from our original shop is being added to this site. Bigger sizes and more of the range are coming soon. We're aiming to have them listed by the end of the week. Check back, or sign up for emails to hear first.",
+    "text": "Every product from our original shop is being added to this site. More of the range is coming soon. We're aiming to have them listed by the end of the week. Check back, or sign up for emails to hear first.",
     "chat": "COMING SOON: a few more products from the original shop will be listed on this site soon. There is no firm date or price yet; do not guess either. Suggest signing up for emails or asking Mario directly."
   },
   "google_reviews": {
