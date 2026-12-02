@@ -30,7 +30,7 @@ return [
     // 'n8n_order_url' => 'https://n8n.srv1111261.hstgr.cloud/webhook/new-order',
     // Optional: when someone unsubscribes on the website, also mark them Unsubscribed in the bot's Google Sheet (the Thursday bot's unsubscribe webhook).
     // 'n8n_unsubscribe_url' => 'https://n8n.srv1111261.hstgr.cloud/webhook/unsubscribe',
-    'mail_from' => 'orders@mariossupersoil.ca',   // an address on your own domain sends best
+    // Emails are sent From the owner_email address above. (The old mail_from setting is no longer used.)
     'site_url' => 'https://mariossupersoil.ca',   // used in email links
     'cron_key' => 'PASTE-A-RANDOM-KEY-OF-20-OR-MORE-CHARACTERS-HERE', // for the daily job (see README)
 
