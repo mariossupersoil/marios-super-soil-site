@@ -129,6 +129,7 @@ function apply_code(string $raw, int $subtotalCents): array {
     foreach (store()['discounts'] ?? [] as $x) { if (norm_code((string)($x['code'] ?? '')) === $code && $code !== '') { $d = $x; break; } }
     if (!$d || empty($d['active'])) fail(400, 'That discount code is not valid.');
     $today = (new DateTime('now', new DateTimeZone('America/Toronto')))->format('Y-m-d');
+    if (!empty($d['starts']) && $today < $d['starts']) fail(400, 'That discount code is not active yet.');
     if (!empty($d['expires']) && $today > $d['expires']) fail(400, 'That discount code has expired.');
     if (!empty($d['max_uses']) && (int)($d['uses'] ?? 0) >= (int)$d['max_uses']) fail(400, 'That discount code has been fully used.');
     $min = (float)($d['min_subtotal'] ?? 0);
@@ -336,7 +337,7 @@ function active_promo(): ?array {
     $p = settings()['promo']; if (empty($p['enabled']) || trim((string)$p['code']) === '') return null;
     if (!empty($p['ends']) && today_toronto() > $p['ends']) return null;
     $code = norm_code((string)$p['code']); $live = false;
-    foreach (store()['discounts'] ?? [] as $x) { if (norm_code((string)($x['code'] ?? '')) === $code && !empty($x['active'])) { $live = true; break; } }
+    foreach (store()['discounts'] ?? [] as $x) { if (norm_code((string)($x['code'] ?? '')) === $code && !empty($x['active']) && (empty($x['starts']) || today_toronto() >= $x['starts']) && (empty($x['expires']) || today_toronto() <= $x['expires'])) { $live = true; break; } }
     return $live ? ['title' => $p['title'], 'text' => $p['text'], 'code' => (string)$p['code'], 'ends' => (string)$p['ends']] : null;
 }
 
