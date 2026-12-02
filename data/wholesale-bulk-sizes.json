@@ -1,0 +1,188 @@
+{
+ "note": "Wholesale-only sizes (10 kg = 22 lb, 20 kg = 44 lb). Not sold on the website. MSRP in CAD; wholesale tiers are 30%, 32.5% and 35% off MSRP. Source for the wholesale price lists.",
+ "products": {
+  "level-up": {
+   "22lb": {
+    "label": "22 lb (10 kg)",
+    "msrp": 69.99,
+    "weight_kg": 10.0
+   },
+   "44lb": {
+    "label": "44 lb (20 kg)",
+    "msrp": 129.99,
+    "weight_kg": 20.3
+   }
+  },
+  "flower-power": {
+   "22lb": {
+    "label": "22 lb (10 kg)",
+    "msrp": 69.99,
+    "weight_kg": 10.0
+   },
+   "44lb": {
+    "label": "44 lb (20 kg)",
+    "msrp": 129.99,
+    "weight_kg": 20.3
+   }
+  },
+  "crab-meal": {
+   "22lb": {
+    "label": "22 lb (10 kg)",
+    "msrp": 62.99,
+    "weight_kg": 10.0
+   },
+   "44lb": {
+    "label": "44 lb (20 kg)",
+    "msrp": 124.99,
+    "weight_kg": 20.3
+   }
+  },
+  "blood-meal": {
+   "22lb": {
+    "label": "22 lb (10 kg)",
+    "msrp": 73.99,
+    "weight_kg": 10.0
+   },
+   "44lb": {
+    "label": "44 lb (20 kg)",
+    "msrp": 145.99,
+    "weight_kg": 20.3
+   }
+  },
+  "bone-meal": {
+   "22lb": {
+    "label": "22 lb (10 kg)",
+    "msrp": 59.99,
+    "weight_kg": 10.0
+   },
+   "44lb": {
+    "label": "44 lb (20 kg)",
+    "msrp": 118.99,
+    "weight_kg": 20.3
+   }
+  },
+  "kelp-meal": {
+   "22lb": {
+    "label": "22 lb (10 kg)",
+    "msrp": 125.99,
+    "weight_kg": 10.0
+   }
+  },
+  "alfalfa-meal": {
+   "22lb": {
+    "label": "22 lb (10 kg)",
+    "msrp": 74.99,
+    "weight_kg": 10.0
+   },
+   "44lb": {
+    "label": "44 lb (20 kg)",
+    "msrp": 147.99,
+    "weight_kg": 20.3
+   }
+  },
+  "feather-meal": {
+   "22lb": {
+    "label": "22 lb (10 kg)",
+    "msrp": 72.99,
+    "weight_kg": 10.0
+   },
+   "44lb": {
+    "label": "44 lb (20 kg)",
+    "msrp": 144.99,
+    "weight_kg": 20.3
+   }
+  },
+  "soft-rock-phosphate": {
+   "22lb": {
+    "label": "22 lb (10 kg)",
+    "msrp": 46.99,
+    "weight_kg": 10.0
+   },
+   "44lb": {
+    "label": "44 lb (20 kg)",
+    "msrp": 84.99,
+    "weight_kg": 20.3
+   }
+  },
+  "gypsum": {
+   "22lb": {
+    "label": "22 lb (10 kg)",
+    "msrp": 31.99,
+    "weight_kg": 10.0
+   }
+  },
+  "oyster-shell-flour": {
+   "22lb": {
+    "label": "22 lb (10 kg)",
+    "msrp": 39.99,
+    "weight_kg": 10.0
+   }
+  },
+  "basalt-rock-dust": {
+   "22lb": {
+    "label": "22 lb (10 kg)",
+    "msrp": 70.99,
+    "weight_kg": 10.0
+   }
+  },
+  "glacial-rock-dust": {
+   "22lb": {
+    "label": "22 lb (10 kg)",
+    "msrp": 52.99,
+    "weight_kg": 10.0
+   },
+   "44lb": {
+    "label": "44 lb (20 kg)",
+    "msrp": 98.99,
+    "weight_kg": 20.3
+   }
+  },
+  "humic-acid": {
+   "22lb": {
+    "label": "22 lb (10 kg)",
+    "msrp": 57.99,
+    "weight_kg": 10.0
+   }
+  },
+  "malted-barley-flour": {
+   "22lb": {
+    "label": "22 lb (10 kg)",
+    "msrp": 114.99,
+    "weight_kg": 10.0
+   }
+  },
+  "biochar": {
+   "22lb": {
+    "label": "22 lb (10 kg)",
+    "msrp": 106.99,
+    "weight_kg": 10.0
+   }
+  },
+  "azomite": {
+   "22lb": {
+    "label": "22 lb (10 kg)",
+    "msrp": 55.99,
+    "weight_kg": 10.0
+   },
+   "44lb": {
+    "label": "44 lb (20 kg)",
+    "msrp": 107.99,
+    "weight_kg": 20.3
+   }
+  },
+  "kms": {
+   "22lb": {
+    "label": "22 lb (10 kg)",
+    "msrp": 67.99,
+    "weight_kg": 10.0
+   }
+  },
+  "insect-frass": {
+   "22lb": {
+    "label": "22 lb (10 kg)",
+    "msrp": 99.99,
+    "weight_kg": 10.0
+   }
+  }
+ }
+}
