@@ -269,11 +269,11 @@ function rate_ok(string $name, int $max, int $window = 3600): bool {
 function valid_email(string $e): bool { return strlen($e) <= 120 && filter_var($e, FILTER_VALIDATE_EMAIL) !== false && !preg_match('/[\r\n]/', $e); }
 function clean_line(string $s, int $max): string { return mb_substr(trim(preg_replace('/[\r\n\t]+/', ' ', $s)), 0, $max); }
 
-/** Plain-text email (optionally with one attachment). Uses PHP mail(): fine on Hostinger; set mail_from in config.php. */
+/** Plain-text email (optionally with one attachment). Always sends From owner_email() (mario@mariossupersoil.ca). Uses PHP mail() unless smtp_* is set in config.php. */
 function send_mail(string $to, string $subject, string $body, ?array $attach = null, ?string $replyTo = null): bool {
     if (!valid_email($to)) return false;
     $host = parse_url(site_url(), PHP_URL_HOST) ?: 'localhost';
-    $from = (string)(cfg()['mail_from'] ?? ('noreply@' . preg_replace('/^www\./', '', $host)));
+    $from = owner_email();
     $h = ['From: ' . "Mario's Super Soil <$from>", 'MIME-Version: 1.0'];
     if ($replyTo && valid_email($replyTo)) $h[] = 'Reply-To: ' . $replyTo;
     $subj = '=?UTF-8?B?' . base64_encode($subject) . '?=';
