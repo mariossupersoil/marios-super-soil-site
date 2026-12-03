@@ -125,8 +125,8 @@ function price_cart(array $items, array $cat, string $giftChoice = ''): array {
 // ---- Customer accounts and the loyalty reward --------------------------------------------------
 const ACCT_COOKIE = 'msa_session';
 // Member tiers by lifetime spend on goods (shipping, tax and refunds do not count). The percent applies to every order.
-const LOYALTY_TIERS = [['name' => 'Seedling', 'at' => 0, 'percent' => 0], ['name' => 'Sprout', 'at' => 200, 'percent' => 15],
-                       ['name' => 'Grower', 'at' => 500, 'percent' => 20], ['name' => 'Master Grower', 'at' => 1000, 'percent' => 30]];
+const LOYALTY_TIERS = [['name' => 'Seedling', 'at' => 0, 'percent' => 0], ['name' => 'Sprout', 'at' => 200, 'percent' => 10],
+                       ['name' => 'Grower', 'at' => 500, 'percent' => 15], ['name' => 'Master Grower', 'at' => 1000, 'percent' => 20]];
 
 function acct_email(string $e): string { return strtolower(trim($e)); }
 function acct_hash(string $s): string { return hash('sha256', $s); }
