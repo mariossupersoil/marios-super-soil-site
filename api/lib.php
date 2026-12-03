@@ -141,10 +141,13 @@ function acct_session_email(): string {
     return '';
 }
 
+/** What an order really cost the customer: the amount paid minus anything refunded. */
+function order_net(array $o): float { return max(0.0, (float)($o['total'] ?? 0) - (float)($o['refunded'] ?? 0)); }
+
 /** Reward status for an email: total spent on past orders, and whether the member discount is earned. */
 function loyalty_status(string $email): array {
     $spent = 0.0;
-    if ($email !== '') foreach (store()['orders'] ?? [] as $o) { if (acct_email((string)($o['email'] ?? '')) === $email) $spent += (float)($o['total'] ?? 0); }
+    if ($email !== '') foreach (store()['orders'] ?? [] as $o) { if (acct_email((string)($o['email'] ?? '')) === $email) $spent += order_net($o); }
     $spent = round($spent, 2);
     $ok = $spent >= LOYALTY_SPEND;
     return ['percent' => LOYALTY_PERCENT, 'threshold' => LOYALTY_SPEND, 'spent' => $spent, 'eligible' => $ok, 'remaining' => $ok ? 0.0 : round(LOYALTY_SPEND - $spent, 2)];
@@ -240,7 +243,7 @@ function record_paid_session(array $s): void {
         'items' => $oitems, 'gift' => $gname, 'code' => $code,
         'total' => round(((int)($s['amount_total'] ?? 0)) / 100, 2), 'discount' => round(((int)($td['amount_discount'] ?? 0)) / 100, 2),
         'shipping' => round(((int)($td['amount_shipping'] ?? 0)) / 100, 2), 'tax' => round(((int)($td['amount_tax'] ?? 0)) / 100, 2),
-        'status' => 'new', 'carrier' => '', 'tracking' => '', 'shipped_at' => '', 'notified' => false];
+        'status' => 'new', 'carrier' => '', 'tracking' => '', 'shipped_at' => '', 'notified' => false, 'refunded' => 0.0, 'pi' => (string)($s['payment_intent'] ?? '')];
     store_update(function (array $st) use ($sid, $code, $items, $cd, $gift, $giftId, &$new, $orderRec) {
         $done = $st['processed_sessions'] ?? [];
         if (in_array($sid, $done, true)) return $st;

@@ -1,5 +1,5 @@
 <?php
-// Stripe webhook: checkout.session.completed -> take stock off and count discount codes (signature checked).
+// Stripe webhook: checkout.session.completed -> take stock off; charge.refunded -> record the refund; and count discount codes (signature checked).
 require __DIR__ . '/lib.php';
 $secret = (string)(cfg()['stripe_webhook_secret'] ?? '');
 if ($secret === '' || str_contains($secret, 'PASTE')) fail(503, 'Webhook not set up.');
@@ -13,5 +13,12 @@ if (!$ok || $t === '' || abs(time() - (int)$t) > 600) fail(400, 'Bad signature.'
 $ev = json_decode($payload, true);
 if (is_array($ev) && in_array($ev['type'] ?? '', ['checkout.session.completed', 'checkout.session.async_payment_succeeded'], true)) {
     record_paid_session($ev['data']['object'] ?? []);
+}
+if (is_array($ev) && ($ev['type'] ?? '') === 'charge.refunded') {
+    // keep the order's refunded amount in step with Stripe so refunds stop counting toward the member reward
+    $ch = $ev['data']['object'] ?? []; $pi = (string)($ch['payment_intent'] ?? ''); $amt = round(((int)($ch['amount_refunded'] ?? 0)) / 100, 2);
+    if ($pi !== '') store_update(function (array $st) use ($pi, $amt) {
+        foreach ($st['orders'] ?? [] as $i => $o) { if (($o['pi'] ?? '') === $pi) $st['orders'][$i]['refunded'] = min($amt, (float)($o['total'] ?? 0)); }
+        return $st; });
 }
 out_json(['received' => true]);

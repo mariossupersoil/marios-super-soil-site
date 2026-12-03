@@ -29,7 +29,7 @@
       o.items.forEach(function(i){ul.appendChild(el('li','',i.qty+' x '+i.name+' - '+i.label));});
       if(o.gift) ul.appendChild(el('li','','Free gift: '+o.gift));
       c.appendChild(ul);
-      var t=money(o.total)+' paid';
+      var t=money(o.total)+' paid'+(o.refunded>0?', '+money(o.refunded)+' refunded':'');
       var parts=[]; if(o.discount>0) parts.push('discount -'+money(o.discount)+(o.code?' with code '+o.code:'')); if(o.shipping>0) parts.push('shipping '+money(o.shipping)); if(o.tax>0) parts.push('tax '+money(o.tax));
       c.appendChild(el('p','acct-total',t+(parts.length?' ('+parts.join(', ')+')':'')));
       if(o.carrier&&o.carrier!=='Other') c.appendChild(el('p','acct-track','Courier: '+o.carrier));

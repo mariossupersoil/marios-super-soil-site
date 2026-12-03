@@ -156,6 +156,15 @@ if ($action === 'save_promo') {
     }
     store_update(function ($st) use ($on, $title, $text, $code, $ends) { $st['settings']['promo'] = ['enabled' => $on, 'title' => $title, 'text' => $text, 'code' => $code, 'ends' => $ends]; return $st; }) ? out_json(['ok' => true]) : fail(500, 'Could not save.');
 }
+if ($action === 'order_refund') {
+    // Records a refund you already made in Stripe (this does not move money). 0 clears it. Refunded money stops counting toward the member reward.
+    $id = (string)($in['id'] ?? ''); $amt = round(max(0.0, (float)($in['amount'] ?? 0)), 2); $found = false;
+    store_update(function ($st) use ($id, $amt, &$found) {
+        foreach ($st['orders'] ?? [] as $i => $o) { if (($o['id'] ?? '') === $id) { $st['orders'][$i]['refunded'] = min($amt, (float)($o['total'] ?? 0)); $found = true; } }
+        return $st; });
+    if (!$found) fail(404, 'Order not found.');
+    out_json(['ok' => true]);
+}
 if ($action === 'order_ship' || $action === 'order_unship') {
     $id = (string)($in['id'] ?? ''); $found = null; $notify = !empty($in['notify']);
     $carrier = clean_line((string)($in['carrier'] ?? ''), 30); $tracking = preg_replace('/[^A-Za-z0-9 -]/', '', (string)($in['tracking'] ?? '')); $tracking = substr(trim($tracking), 0, 40);

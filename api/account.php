@@ -77,7 +77,7 @@ if ($action === 'orders') {
     foreach (array_reverse($st['orders'] ?? []) as $o) {
         if (acct_email((string)($o['email'] ?? '')) !== $email) continue;
         if ($name === '') $name = (string)($o['name'] ?? '');
-        $spent += (float)($o['total'] ?? 0);
+        $spent += order_net($o);
         $carrier = (string)($o['carrier'] ?? ''); $trk = (string)($o['tracking'] ?? '');
         $rows[] = [
             'number' => (int)($o['number'] ?? 0), 'date' => (string)($o['date'] ?? ''), 'status' => (string)($o['status'] ?? 'new'),
@@ -85,7 +85,7 @@ if ($action === 'orders') {
             'tracking_url' => $trk !== '' ? tracking_url($carrier, $trk) : '',
             'items' => array_map(fn($i) => ['name' => (string)($i['name'] ?? ''), 'label' => (string)($i['label'] ?? ''), 'qty' => (int)($i['qty'] ?? 1)], (array)($o['items'] ?? [])),
             'gift' => (string)($o['gift'] ?? ''), 'code' => (string)($o['code'] ?? ''),
-            'total' => (float)($o['total'] ?? 0), 'discount' => (float)($o['discount'] ?? 0), 'shipping' => (float)($o['shipping'] ?? 0), 'tax' => (float)($o['tax'] ?? 0),
+            'total' => (float)($o['total'] ?? 0), 'refunded' => round((float)($o['refunded'] ?? 0), 2), 'discount' => (float)($o['discount'] ?? 0), 'shipping' => (float)($o['shipping'] ?? 0), 'tax' => (float)($o['tax'] ?? 0),
         ];   // the address, phone and Stripe id are never sent
     }
     out_json(['email' => $email, 'name' => $name, 'count' => count($rows), 'spent' => round($spent, 2), 'loyalty' => loyalty_status($email), 'orders' => $rows]);
