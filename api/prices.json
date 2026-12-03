@@ -286,8 +286,8 @@
     },
     "2.2l": {
      "label": "2.2 L (about 3.5-4 lb)",
-     "price": null,
-     "weight_kg": 1.32
+     "price": 9.99,
+     "weight_kg": 1.7
     },
     "20l": {
      "label": "20 L (5 gallons)",
@@ -307,8 +307,8 @@
     },
     "2.2l": {
      "label": "2.2 L (about 3.5-4 lb)",
-     "price": null,
-     "weight_kg": 1.32
+     "price": 9.99,
+     "weight_kg": 1.7
     },
     "20l": {
      "label": "20 L (5 gallons)",
@@ -422,8 +422,8 @@
     },
     "2.2l": {
      "label": "2.2 L (about 3.5-4 lb)",
-     "price": null,
-     "weight_kg": 1.32
+     "price": 9.99,
+     "weight_kg": 1.7
     }
    }
   },
