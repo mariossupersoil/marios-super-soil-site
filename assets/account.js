@@ -30,9 +30,10 @@
       var t=money(o.total)+' paid';
       var parts=[]; if(o.discount>0) parts.push('discount -'+money(o.discount)+(o.code?' with code '+o.code:'')); if(o.shipping>0) parts.push('shipping '+money(o.shipping)); if(o.tax>0) parts.push('tax '+money(o.tax));
       c.appendChild(el('p','acct-total',t+(parts.length?' ('+parts.join(', ')+')':'')));
+      if(o.carrier&&o.carrier!=='Other') c.appendChild(el('p','acct-track','Courier: '+o.carrier));
       if(o.tracking){
-        var p=el('p','acct-track','Tracking number: '+o.tracking+(o.carrier?' ('+o.carrier+')':'')+' ');
-        if(o.tracking_url){var a=el('a','','Track it');a.href=o.tracking_url;a.target='_blank';a.rel='noopener';p.appendChild(a);}
+        var p=el('p','acct-track','Tracking number: '+o.tracking+' ');
+        if(o.tracking_url){var a=el('a','','Track your package');a.href=o.tracking_url;a.target='_blank';a.rel='noopener';p.appendChild(a);}
         c.appendChild(p);
       }
       list.appendChild(c);

@@ -934,7 +934,7 @@ def build_account():
     <p class="ws-msg" id="acct-msg" role="status"></p>
     <p style="margin-top:18px">Questions about an order? Email <a href="mailto:__EMAIL__">__EMAIL__</a> or call __PHONE__.</p>
   </div></section>
-<script src="/assets/account.js?v=1" defer></script>
+<script src="/assets/account.js?v=2" defer></script>
 """.replace("__EMAIL__", SITE["email"]).replace("__PHONE__", SITE["phone"])
     out += footer()
     return out
