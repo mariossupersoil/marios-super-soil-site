@@ -94,7 +94,7 @@ def header(accent=None, cycle=False):
         tb = f'<div class="topbar" data-colors="{",".join(cols)}" data-fgs="{",".join(bar_fg(c) for c in cols)}">'
     else:
         tb = '<div class="topbar">'
-    return f"""{tb}<div class="wrap"><span>Free 2 lb Level Up or Flower Power on orders over $120</span><a href="/wholesale/">Wholesale</a>{gl}<a class="tb-s" href="#signup">&#9993; Sign up for deals</a></div></div>
+    return f"""{tb}<div class="wrap"><span>Free 2 lb Level Up or Flower Power on orders over $120</span><a href="/wholesale/">Wholesale</a><a href="/account/">My account</a>{gl}<a class="tb-s" href="#signup">&#9993; Sign up for deals</a></div></div>
 <header>
   <div class="wrap">
     <a class="brand" href="/"><img src="/img/logo.png?v=3" width="54" height="54" alt="Mario's Super Soil logo"><span>Mario's Super Soil</span></a>
@@ -156,6 +156,7 @@ def footer():
       <a href="/guides/">Guides</a>
       <a href="/wholesale/">Wholesale</a>
       <a href="/contact/">Contact</a>
+      <a href="/account/">My account</a>
       <a href="/prices/">Prices</a>
       <a href="/shipping-returns/">Shipping &amp; returns</a>
 {GR_FOOT}      <a href="/blog/">Blog</a>
@@ -907,6 +908,38 @@ def build_order_complete():
     return out
 
 
+def build_account():
+    out = head("My account | Mario's Super Soil", "Log in to see your past Mario's Super Soil orders.", "/account/", noindex=True)
+    out += header()
+    out += """  <section class="sec"><div class="wrap">
+    <h1 class="nm" style="font-size:clamp(40px,7vw,88px)"><b>My</b> <i>account</i></h1>
+    <style>.acct-order{border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:14px 0;max-width:720px}.acct-head{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center}.acct-pill{font:500 13px/1 var(--text);letter-spacing:.06em;text-transform:uppercase;padding:6px 10px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}.acct-pill.ok{color:var(--leaf);border-color:var(--leaf)}.acct-items{margin:12px 0 8px;padding-left:20px}.acct-total,.acct-track{margin:6px 0}#acct-list{margin-top:18px}.acct-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}</style>
+    <div id="acct-login">
+      <p class="lede">See your past orders and tracking. There is no password: we email you a 6-digit code. Your account is created automatically when you place an order, so use the same email you ordered with.</p>
+      <form class="wsform" id="acct-form-email">
+        <div><label for="acct-email">Email you ordered with</label><input id="acct-email" type="email" maxlength="120" required autocomplete="email"></div>
+        <div><button class="btn solid" type="submit">Email me a code</button></div>
+      </form>
+      <form class="wsform" id="acct-form-code" hidden>
+        <div><label for="acct-code">6-digit code from your email</label><input id="acct-code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="one-time-code"></div>
+        <div class="acct-links"><button class="btn solid" type="submit">Log in</button><button class="btn" type="button" id="acct-resend">Send a new code</button><button class="btn" type="button" id="acct-change">Use a different email</button></div>
+      </form>
+    </div>
+    <div id="acct-orders" hidden>
+      <p class="lede" id="acct-hello"></p>
+      <p id="acct-count"></p>
+      <div id="acct-list"></div>
+      <p class="ctas" style="margin-top:24px"><button class="btn" type="button" id="acct-logout">Log out</button> <a class="btn solid" href="/#products">Shop again</a></p>
+    </div>
+    <p class="ws-msg" id="acct-msg" role="status"></p>
+    <p style="margin-top:18px">Questions about an order? Email <a href="mailto:__EMAIL__">__EMAIL__</a> or call __PHONE__.</p>
+  </div></section>
+<script src="/assets/account.js?v=2" defer></script>
+""".replace("__EMAIL__", SITE["email"]).replace("__PHONE__", SITE["phone"])
+    out += footer()
+    return out
+
+
 def build_admin():
     out = head("Owner admin | Mario's Super Soil", "Owner admin page.", "/admin/", noindex=True).replace('<link rel="stylesheet" href="/assets/style.css?v=66">', '<link rel="stylesheet" href="/assets/style.css?v=18">\n<link rel="stylesheet" href="/assets/owner.css?v=1">')
     out = out.replace('<meta name="robots" content="noindex, nofollow">\n', '').replace('<meta name="viewport"', '<meta name="robots" content="noindex, nofollow">\n<meta name="viewport"', 1) if 'noindex' not in out else out
@@ -1002,6 +1035,7 @@ def build_privacy():
       <li><strong>When you sign up for emails</strong> (the sign-up box or pop-up): your email address. We use it to send you deals, planting tips and restock news, only because you asked us to.</li>
       <li><strong>After you order:</strong> we send one restock reminder email about two months later, suggesting you reorder what you bought. Every one of these emails has an unsubscribe link.</li>
       <li><strong>When you leave a review:</strong> the name, rating and comment you submit, and your email if you give it. Reviews are checked by us before they appear on the site.</li>
+      <li><strong>When you log in to see your orders:</strong> your email address. We email you a one-time 6-digit code (valid for 10 minutes) and keep a login cookie in your browser for up to 14 days so you stay logged in. Your orders page shows the items, totals and shipping status of orders placed with that email. It never shows your full address. Log out any time on that page.</li>
       <li><strong>When you apply for wholesale:</strong> your business name, contact name, email, phone and the details you give about your business. We use it to reply to you and set up an account.</li>
       <li><strong>When you use Plant Dr. Mario:</strong> the plant photos and the notes you send. They are sent to an AI service to produce the diagnosis you see on screen. We do not save your photos on our website.</li>
       <li><strong>When you contact us:</strong> whatever you send us by email or phone, so we can answer you.</li>
@@ -1756,7 +1790,7 @@ def chat_kb():
 
 def main():
     sync_prices()
-    pages = {"index.html": build_home(), "404.html": build_404(), "soil-calculator/index.html": build_calculator(), "plant-drmario/index.html": build_drmario(), "cart/index.html": build_cart(), "order-complete/index.html": build_order_complete(), "admin/index.html": build_admin(), "wholesale/index.html": build_wholesale(), "shipping-returns/index.html": build_policy(), "privacy/index.html": build_privacy(), "contact/index.html": build_contact(), "prices/index.html": build_prices()}
+    pages = {"index.html": build_home(), "404.html": build_404(), "soil-calculator/index.html": build_calculator(), "plant-drmario/index.html": build_drmario(), "cart/index.html": build_cart(), "order-complete/index.html": build_order_complete(), "account/index.html": build_account(), "admin/index.html": build_admin(), "wholesale/index.html": build_wholesale(), "shipping-returns/index.html": build_policy(), "privacy/index.html": build_privacy(), "contact/index.html": build_contact(), "prices/index.html": build_prices()}
     for p in PRODUCTS:
         pages[f"products/{p['slug']}/index.html"] = build_product(p)
     G = guides()
@@ -1793,8 +1827,8 @@ def main():
     if SITE["staging"]:
         robots = "User-agent: *\nDisallow: /\n"
     else:
-        robots = f"User-agent: *\nContent-Signal: search=yes, ai-input=yes, ai-train=yes\nAllow: /\nDisallow: /data/\nDisallow: /tools/\nDisallow: /admin/\nDisallow: /api/\nDisallow: /cart/\n\nSitemap: {BASE}/sitemap.xml\n"
-        robots += "\n# AI assistants and search engines are welcome to read and recommend this site.\n" + "".join(f"User-agent: {b}\nAllow: /\nDisallow: /api/\nDisallow: /admin/\nDisallow: /cart/\n\n" for b in AI_BOTS)
+        robots = f"User-agent: *\nContent-Signal: search=yes, ai-input=yes, ai-train=yes\nAllow: /\nDisallow: /data/\nDisallow: /tools/\nDisallow: /admin/\nDisallow: /api/\nDisallow: /cart/\nDisallow: /account/\n\nSitemap: {BASE}/sitemap.xml\n"
+        robots += "\n# AI assistants and search engines are welcome to read and recommend this site.\n" + "".join(f"User-agent: {b}\nAllow: /\nDisallow: /api/\nDisallow: /admin/\nDisallow: /cart/\nDisallow: /account/\n\n" for b in AI_BOTS)
     (ROOT / "robots.txt").write_text(robots)
     (ROOT / "llms.txt").write_text(llms_txt())
     (ROOT / "home.md").write_text(llms_txt())

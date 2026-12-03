@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en-CA">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My account | Mario&#x27;s Super Soil</title>
+<meta name="description" content="Log in to see your past Mario&#x27;s Super Soil orders.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="canonical" href="https://mariossupersoil.ca/account/">
+<meta name="theme-color" content="#0e0e0f">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mario&#x27;s Super Soil">
+<meta property="og:title" content="My account | Mario&#x27;s Super Soil">
+<meta property="og:description" content="Log in to see your past Mario&#x27;s Super Soil orders.">
+<meta property="og:url" content="https://mariossupersoil.ca/account/">
+<meta property="og:image" content="https://mariossupersoil.ca/img/og-image.jpg?v=3">
+<meta property="og:locale" content="en_CA">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png?v=3">
+<link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=3">
+<link rel="preload" href="/assets/fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/oswald-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/style.css?v=66">
+</head>
+<body id="top">
+<div class="topbar"><div class="wrap"><span>Free 2 lb Level Up or Flower Power on orders over $120</span><a href="/wholesale/">Wholesale</a><a href="/account/">My account</a><a class="tb-g" href="https://g.page/r/CecEG2eLNfmfEAE/review" target="_blank" rel="noopener">&#9733; Review us on Google</a><a class="tb-s" href="#signup">&#9993; Sign up for deals</a></div></div>
+<header>
+  <div class="wrap">
+    <a class="brand" href="/"><img src="/img/logo.png?v=3" width="54" height="54" alt="Mario's Super Soil logo"><span>Mario's Super Soil</span></a>
+    <form class="hsearch" role="search" action="/#products" autocomplete="off">
+      <label class="sr" for="hs-q">Search products</label>
+      <input id="hs-q" type="search" placeholder="Search products, e.g. bone meal, calcium, tomatoes" maxlength="60" role="combobox" aria-expanded="false" aria-controls="hs-list" aria-autocomplete="list">
+      <button type="submit" aria-label="Search"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+      <ul id="hs-list" class="hs-list" role="listbox" hidden></ul>
+    </form>
+    <nav aria-label="Main">
+      <a href="/#products">Products</a>
+      <a href="/#buy">Where to buy</a>
+      <a href="/plant-drmario/">Plant Dr. Mario</a>
+      <a href="/soil-calculator/">Calculator</a>
+      <a href="/guides/">Guides</a>
+      <a href="/wholesale/">Wholesale</a>
+      <a href="/#faq">FAQ</a>
+      <a href="/#mission">About</a>
+      <a href="/#contact">Contact</a>
+    </nav>
+    <a class="cartlink" href="/cart/" aria-label="Shopping cart">Cart <span id="cart-n" class="cartn">0</span></a>
+    <a class="btn solid" href="/#products">Shop online</a>
+  </div>
+</header>
+<main>
+  <section class="sec"><div class="wrap">
+    <h1 class="nm" style="font-size:clamp(40px,7vw,88px)"><b>My</b> <i>account</i></h1>
+    <style>.acct-order{border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:14px 0;max-width:720px}.acct-head{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center}.acct-pill{font:500 13px/1 var(--text);letter-spacing:.06em;text-transform:uppercase;padding:6px 10px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}.acct-pill.ok{color:var(--leaf);border-color:var(--leaf)}.acct-items{margin:12px 0 8px;padding-left:20px}.acct-total,.acct-track{margin:6px 0}#acct-list{margin-top:18px}.acct-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}</style>
+    <div id="acct-login">
+      <p class="lede">See your past orders and tracking. There is no password: we email you a 6-digit code. Your account is created automatically when you place an order, so use the same email you ordered with.</p>
+      <form class="wsform" id="acct-form-email">
+        <div><label for="acct-email">Email you ordered with</label><input id="acct-email" type="email" maxlength="120" required autocomplete="email"></div>
+        <div><button class="btn solid" type="submit">Email me a code</button></div>
+      </form>
+      <form class="wsform" id="acct-form-code" hidden>
+        <div><label for="acct-code">6-digit code from your email</label><input id="acct-code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="one-time-code"></div>
+        <div class="acct-links"><button class="btn solid" type="submit">Log in</button><button class="btn" type="button" id="acct-resend">Send a new code</button><button class="btn" type="button" id="acct-change">Use a different email</button></div>
+      </form>
+    </div>
+    <div id="acct-orders" hidden>
+      <p class="lede" id="acct-hello"></p>
+      <p id="acct-count"></p>
+      <div id="acct-list"></div>
+      <p class="ctas" style="margin-top:24px"><button class="btn" type="button" id="acct-logout">Log out</button> <a class="btn solid" href="/#products">Shop again</a></p>
+    </div>
+    <p class="ws-msg" id="acct-msg" role="status"></p>
+    <p style="margin-top:18px">Questions about an order? Email <a href="mailto:mario@mariossupersoil.ca">mario@mariossupersoil.ca</a> or call 647-839-7645.</p>
+  </div></section>
+<script src="/assets/account.js?v=2" defer></script>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="sigbox" id="signup">
+      <h2>Get deals and restock reminders</h2>
+      <p>Sale alerts, planting tips and restock reminders from Mario&rsquo;s Super Soil. No spam, and you can unsubscribe any time.</p>
+      <form class="pop-form" id="sigform" novalidate>
+        <label class="sr" for="sig-email">Email address</label>
+        <input type="email" id="sig-email" placeholder="you@example.com" autocomplete="email" required maxlength="120">
+        <input type="text" id="sig-hp" class="pop-hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button class="btn solid" type="submit">Sign me up</button>
+      </form>
+      <p class="pop-msg" id="sig-msg" role="status"></p>
+    </div>
+    <strong>A Canadian company, Mississauga, Ontario</strong>
+    <p>Store in a cool, dry place, away from moisture. <span lang="fr">Conserver dans un endroit frais et sec, à l'abri de l'humidité.</span></p>
+    <p>Dust hazard. Wear an appropriate dust mask when handling.</p>
+    <nav class="flinks" aria-label="More from Mario's Super Soil">
+      <a href="#signup">Sign up for deals</a>
+      <a href="/guides/">Guides</a>
+      <a href="/wholesale/">Wholesale</a>
+      <a href="/contact/">Contact</a>
+      <a href="/account/">My account</a>
+      <a href="/prices/">Prices</a>
+      <a href="/shipping-returns/">Shipping &amp; returns</a>
+      <a href="https://g.page/r/CecEG2eLNfmfEAE/review" target="_blank" rel="noopener">Review us on Google</a>
+      <a href="/blog/">Blog</a>
+      <a href="/shipping-returns/">Refund policy</a>
+      <a href="/privacy/">Privacy policy</a>
+    </nav>
+  </div>
+</footer>
+<script src="/assets/app.js" defer></script>
+<script src="/assets/webmcp.js" defer></script>
+<script src="/assets/ring.js?v=8" defer></script>
+<script src="/assets/room.js?v=1" defer></script>
+<script src="/assets/guide.js?v=1" defer></script>
+<script src="/assets/rail.js?v=1" defer></script>
+<script src="/assets/cart.js?v=8" defer></script>
+<script src="/assets/social.js?v=1" defer></script>
+<script src="/assets/signup.js?v=1" defer></script>
+<script src="/assets/plants.js?v=4" defer></script>
+<script src="/assets/promo.js?v=2" defer></script>
+<script src="/assets/popup.js?v=4" defer></script>
+<script src="/assets/chat.js?v=2" defer></script>
+<script src="/assets/search.js?v=2" defer></script>
+</body>
+</html>

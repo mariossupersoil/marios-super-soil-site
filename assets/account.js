@@ -1,0 +1,60 @@
+(function(){
+  'use strict';
+  var $=function(id){return document.getElementById(id);};
+  var login=$('acct-login'); if(!login) return;
+  var fe=$('acct-form-email'), fc=$('acct-form-code'), msg=$('acct-msg'), box=$('acct-orders'), list=$('acct-list'), email='';
+  function say(t,cls){msg.className='ws-msg'+(cls?' '+cls:'');msg.textContent=t||'';}
+  function api(action,data){
+    var body=data||{}; body.action=action;
+    return fetch('/api/account.php',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+      .then(function(r){return r.json().then(function(j){if(!r.ok){var e=new Error(j.error||'Something went wrong.');e.status=r.status;throw e;}return j;});});
+  }
+  function fail(er){say(er.message==='Failed to fetch'?'Could not connect. Please try again.':er.message,'err');}
+  function money(n){return '$'+Number(n||0).toFixed(2);}
+  function day(s){if(!s)return '';var d=new Date(s+'T12:00:00');return isNaN(d)?s:d.toLocaleDateString('en-CA',{year:'numeric',month:'long',day:'numeric'});}
+  function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
+  function render(d){
+    login.hidden=true; box.hidden=false; say('');
+    $('acct-hello').textContent=d.name?('Welcome back, '+d.name.split(' ')[0]+'.'):'Welcome back.';
+    $('acct-count').textContent=d.count===1?'You have 1 order with us.':'You have '+d.count+' orders with us.';
+    list.textContent='';
+    d.orders.forEach(function(o){
+      var c=el('article','acct-order'), h=el('div','acct-head');
+      h.appendChild(el('strong','', (o.number?'Order #'+o.number:'Order')+(o.date?'  ·  '+day(o.date):'')));
+      h.appendChild(el('span','acct-pill'+(o.status==='shipped'?' ok':''), o.status==='shipped'?('Shipped'+(o.shipped_at?' '+day(o.shipped_at):'')):'Being packed'));
+      c.appendChild(h);
+      var ul=el('ul','acct-items');
+      o.items.forEach(function(i){ul.appendChild(el('li','',i.qty+' x '+i.name+' - '+i.label));});
+      if(o.gift) ul.appendChild(el('li','','Free gift: '+o.gift));
+      c.appendChild(ul);
+      var t=money(o.total)+' paid';
+      var parts=[]; if(o.discount>0) parts.push('discount -'+money(o.discount)+(o.code?' with code '+o.code:'')); if(o.shipping>0) parts.push('shipping '+money(o.shipping)); if(o.tax>0) parts.push('tax '+money(o.tax));
+      c.appendChild(el('p','acct-total',t+(parts.length?' ('+parts.join(', ')+')':'')));
+      if(o.carrier&&o.carrier!=='Other') c.appendChild(el('p','acct-track','Courier: '+o.carrier));
+      if(o.tracking){
+        var p=el('p','acct-track','Tracking number: '+o.tracking+' ');
+        if(o.tracking_url){var a=el('a','','Track your package');a.href=o.tracking_url;a.target='_blank';a.rel='noopener';p.appendChild(a);}
+        c.appendChild(p);
+      }
+      list.appendChild(c);
+    });
+    if(!d.orders.length) list.appendChild(el('p','lede','No orders found yet.'));
+  }
+  function showLogin(){box.hidden=true;login.hidden=false;fe.hidden=false;fc.hidden=true;}
+  function sendCode(){
+    say('Sending...');
+    return api('request_code',{email:email}).then(function(){
+      fe.hidden=true; fc.hidden=false; $('acct-code').value=''; $('acct-code').focus();
+      say('If that email has an order with us, a 6-digit code is on its way. It can take a minute. Check your junk folder too.','ok');
+    }).catch(fail);
+  }
+  fe.addEventListener('submit',function(e){e.preventDefault();email=$('acct-email').value.trim().toLowerCase();sendCode();});
+  $('acct-resend').addEventListener('click',sendCode);
+  $('acct-change').addEventListener('click',function(){say('');showLogin();$('acct-email').focus();});
+  fc.addEventListener('submit',function(e){
+    e.preventDefault(); say('Checking...');
+    api('verify_code',{email:email,code:$('acct-code').value}).then(function(){return api('orders');}).then(render).catch(fail);
+  });
+  $('acct-logout').addEventListener('click',function(){api('logout').then(function(){list.textContent='';showLogin();say('You are logged out.','ok');}).catch(fail);});
+  api('orders').then(render).catch(function(){showLogin();});
+})();

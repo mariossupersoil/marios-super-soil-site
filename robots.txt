@@ -6,6 +6,7 @@ Disallow: /tools/
 Disallow: /admin/
 Disallow: /api/
 Disallow: /cart/
+Disallow: /account/
 
 Sitemap: https://mariossupersoil.ca/sitemap.xml
 
@@ -15,70 +16,82 @@ Allow: /
 Disallow: /api/
 Disallow: /admin/
 Disallow: /cart/
+Disallow: /account/
 
 User-agent: OAI-SearchBot
 Allow: /
 Disallow: /api/
 Disallow: /admin/
 Disallow: /cart/
+Disallow: /account/
 
 User-agent: ChatGPT-User
 Allow: /
 Disallow: /api/
 Disallow: /admin/
 Disallow: /cart/
+Disallow: /account/
 
 User-agent: ClaudeBot
 Allow: /
 Disallow: /api/
 Disallow: /admin/
 Disallow: /cart/
+Disallow: /account/
 
 User-agent: Claude-SearchBot
 Allow: /
 Disallow: /api/
 Disallow: /admin/
 Disallow: /cart/
+Disallow: /account/
 
 User-agent: Claude-User
 Allow: /
 Disallow: /api/
 Disallow: /admin/
 Disallow: /cart/
+Disallow: /account/
 
 User-agent: PerplexityBot
 Allow: /
 Disallow: /api/
 Disallow: /admin/
 Disallow: /cart/
+Disallow: /account/
 
 User-agent: Perplexity-User
 Allow: /
 Disallow: /api/
 Disallow: /admin/
 Disallow: /cart/
+Disallow: /account/
 
 User-agent: Google-Extended
 Allow: /
 Disallow: /api/
 Disallow: /admin/
 Disallow: /cart/
+Disallow: /account/
 
 User-agent: Applebot-Extended
 Allow: /
 Disallow: /api/
 Disallow: /admin/
 Disallow: /cart/
+Disallow: /account/
 
 User-agent: Bingbot
 Allow: /
 Disallow: /api/
 Disallow: /admin/
 Disallow: /cart/
+Disallow: /account/
 
 User-agent: Googlebot
 Allow: /
 Disallow: /api/
 Disallow: /admin/
 Disallow: /cart/
+Disallow: /account/
 
