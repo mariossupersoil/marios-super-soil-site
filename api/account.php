@@ -7,7 +7,6 @@
 //   POST {action:"logout"}
 require __DIR__ . '/lib.php';
 
-const ACCT_COOKIE = 'msa_session';
 const ACCT_CODE_MINUTES = 10;
 const ACCT_SESSION_DAYS = 14;
 
@@ -17,20 +16,6 @@ if (stripos((string)($_SERVER['CONTENT_TYPE'] ?? ''), 'application/json') === fa
 $in = json_decode((string)file_get_contents('php://input', false, null, 0, 4096), true);
 if (!is_array($in)) fail(400, 'Bad request.');
 $action = (string)($in['action'] ?? '');
-
-function acct_email(string $e): string { return strtolower(trim($e)); }
-function acct_hash(string $s): string { return hash('sha256', $s); }
-
-/** The email of the logged-in customer, or '' when there is no valid login cookie. */
-function acct_session_email(): string {
-    $tok = (string)($_COOKIE[ACCT_COOKIE] ?? '');
-    if (!preg_match('/^[a-f0-9]{64}$/', $tok)) return '';
-    $h = acct_hash($tok);
-    foreach (store()['sessions'] ?? [] as $s) {
-        if (hash_equals((string)($s['h'] ?? ''), $h) && (int)($s['exp'] ?? 0) > time()) return (string)$s['email'];
-    }
-    return '';
-}
 
 function acct_set_cookie(string $value, int $expires): void {
     setcookie(ACCT_COOKIE, $value, ['expires' => $expires, 'path' => '/api/', 'secure' => !empty($_SERVER['HTTPS']), 'httponly' => true, 'samesite' => 'Lax']);
@@ -103,7 +88,7 @@ if ($action === 'orders') {
             'total' => (float)($o['total'] ?? 0), 'discount' => (float)($o['discount'] ?? 0), 'shipping' => (float)($o['shipping'] ?? 0), 'tax' => (float)($o['tax'] ?? 0),
         ];   // the address, phone and Stripe id are never sent
     }
-    out_json(['email' => $email, 'name' => $name, 'count' => count($rows), 'spent' => round($spent, 2), 'orders' => $rows]);
+    out_json(['email' => $email, 'name' => $name, 'count' => count($rows), 'spent' => round($spent, 2), 'loyalty' => loyalty_status($email), 'orders' => $rows]);
 }
 
 if ($action === 'logout') {

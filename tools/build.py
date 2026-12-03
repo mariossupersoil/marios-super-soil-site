@@ -71,7 +71,7 @@ def head(title, description, path, og_image="/img/og-image.jpg?v=3", jsonld=None
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=3">
 <link rel="preload" href="/assets/fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/oswald-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/style.css?v=66">
+<link rel="stylesheet" href="/assets/style.css?v=67">
 {ld}</head>
 <body id="top">
 """
@@ -171,7 +171,7 @@ def footer():
 <script src="/assets/room.js?v=1" defer></script>
 <script src="/assets/guide.js?v=1" defer></script>
 <script src="/assets/rail.js?v=1" defer></script>
-<script src="/assets/cart.js?v=8" defer></script>
+<script src="/assets/cart.js?v=9" defer></script>
 <script src="/assets/social.js?v=1" defer></script>
 <script src="/assets/signup.js?v=1" defer></script>
 <script src="/assets/plants.js?v=4" defer></script>
@@ -814,7 +814,7 @@ def build_calculator():
           {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
               {"@type": "ListItem", "position": 1, "name": "Home", "item": BASE + "/"},
               {"@type": "ListItem", "position": 2, "name": "Soil amendment calculator", "item": abs_url(path)}]}]
-    out = head(title, desc, path, jsonld=ld).replace('<link rel="stylesheet" href="/assets/style.css?v=66">', '<link rel="stylesheet" href="/assets/style.css?v=18">\n<link rel="stylesheet" href="/assets/calculator.css">')
+    out = head(title, desc, path, jsonld=ld).replace('<link rel="stylesheet" href="/assets/style.css?v=67">', '<link rel="stylesheet" href="/assets/style.css?v=18">\n<link rel="stylesheet" href="/assets/calculator.css">')
     out += header()
     body = (ROOT / "data/calculator-body.inc").read_text()
     out += f"""  <section class="sec"><div class="wrap">
@@ -841,7 +841,7 @@ def build_drmario():
           {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
               {"@type": "ListItem", "position": 1, "name": "Home", "item": BASE + "/"},
               {"@type": "ListItem", "position": 2, "name": "Plant Dr. Mario", "item": abs_url(path)}]}]
-    out = head(title, desc, path, jsonld=ld).replace('<link rel="stylesheet" href="/assets/style.css?v=66">', '<link rel="stylesheet" href="/assets/style.css?v=18">\n<link rel="stylesheet" href="/assets/drmario.css?v=1">')
+    out = head(title, desc, path, jsonld=ld).replace('<link rel="stylesheet" href="/assets/style.css?v=67">', '<link rel="stylesheet" href="/assets/style.css?v=18">\n<link rel="stylesheet" href="/assets/drmario.css?v=1">')
     out += header()
     out += """  <section class="sec"><div class="wrap">
     <h1 class="nm" style="font-size:clamp(40px,7vw,88px)"><b>Plant</b> <i>Dr. Mario</i></h1>
@@ -913,7 +913,7 @@ def build_account():
     out += header()
     out += """  <section class="sec"><div class="wrap">
     <h1 class="nm" style="font-size:clamp(40px,7vw,88px)"><b>My</b> <i>account</i></h1>
-    <style>.acct-order{border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:14px 0;max-width:720px}.acct-head{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center}.acct-pill{font:500 13px/1 var(--text);letter-spacing:.06em;text-transform:uppercase;padding:6px 10px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}.acct-pill.ok{color:var(--leaf);border-color:var(--leaf)}.acct-items{margin:12px 0 8px;padding-left:20px}.acct-total,.acct-track{margin:6px 0}#acct-list{margin-top:18px}.acct-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}</style>
+    <style>.acct-order{border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:14px 0;max-width:720px}.acct-head{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center}.acct-pill{font:500 13px/1 var(--text);letter-spacing:.06em;text-transform:uppercase;padding:6px 10px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}.acct-pill.ok{color:var(--leaf);border-color:var(--leaf)}.acct-items{margin:12px 0 8px;padding-left:20px}.acct-total,.acct-track{margin:6px 0}.acct-reward{max-width:720px;padding:12px 16px;border:1px solid var(--leaf);border-radius:12px}#acct-list{margin-top:18px}.acct-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}</style>
     <div id="acct-login">
       <p class="lede">See your past orders and tracking. There is no password: we email you a 6-digit code. Your account is created automatically when you place an order, so use the same email you ordered with.</p>
       <form class="wsform" id="acct-form-email">
@@ -928,20 +928,21 @@ def build_account():
     <div id="acct-orders" hidden>
       <p class="lede" id="acct-hello"></p>
       <p id="acct-count"></p>
+      <p class="acct-reward" id="acct-reward" hidden></p>
       <div id="acct-list"></div>
       <p class="ctas" style="margin-top:24px"><button class="btn" type="button" id="acct-logout">Log out</button> <a class="btn solid" href="/#products">Shop again</a></p>
     </div>
     <p class="ws-msg" id="acct-msg" role="status"></p>
     <p style="margin-top:18px">Questions about an order? Email <a href="mailto:__EMAIL__">__EMAIL__</a> or call __PHONE__.</p>
   </div></section>
-<script src="/assets/account.js?v=2" defer></script>
+<script src="/assets/account.js?v=3" defer></script>
 """.replace("__EMAIL__", SITE["email"]).replace("__PHONE__", SITE["phone"])
     out += footer()
     return out
 
 
 def build_admin():
-    out = head("Owner admin | Mario's Super Soil", "Owner admin page.", "/admin/", noindex=True).replace('<link rel="stylesheet" href="/assets/style.css?v=66">', '<link rel="stylesheet" href="/assets/style.css?v=18">\n<link rel="stylesheet" href="/assets/owner.css?v=1">')
+    out = head("Owner admin | Mario's Super Soil", "Owner admin page.", "/admin/", noindex=True).replace('<link rel="stylesheet" href="/assets/style.css?v=67">', '<link rel="stylesheet" href="/assets/style.css?v=18">\n<link rel="stylesheet" href="/assets/owner.css?v=1">')
     out = out.replace('<meta name="robots" content="noindex, nofollow">\n', '').replace('<meta name="viewport"', '<meta name="robots" content="noindex, nofollow">\n<meta name="viewport"', 1) if 'noindex' not in out else out
     out += header()
     out += """  <section class="sec"><div class="wrap">

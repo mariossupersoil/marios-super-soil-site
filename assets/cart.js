@@ -1,6 +1,6 @@
 (function(){
   'use strict';
-  var KEY='mss_cart_v1', CODEKEY='mss_code_v1', PRICES=null, SHIP=null, GIFT=null, PROMO=null, GCH='', $=function(id){return document.getElementById(id);};
+  var KEY='mss_cart_v1', CODEKEY='mss_code_v1', PRICES=null, SHIP=null, GIFT=null, PROMO=null, ACCT=null, GCH='', $=function(id){return document.getElementById(id);};
   var mem=[], memCode='';
 
   function load(){try{var a=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(a)?a:[];}catch(e){return mem;}}
@@ -155,17 +155,32 @@
     var cbtn=el('button','btn',disc?'Update':'Apply'); cbtn.type='button';
     cb.appendChild(ci); cb.appendChild(cbtn);
     var cm=el('p','codemsg'); cm.setAttribute('role','status');
-    if(disc) cm.textContent='Code '+disc.code+' applied'+(off>0?': -'+money(off):'')+(disc.free_shipping?' (free shipping)':'')+'.';
+    if(disc&&disc.loyalty) cm.textContent='Member reward applied: '+disc.account.percent+'% off, -'+money(off)+'. It is not combined with codes: you get whichever saves you more.';
+    else if(disc&&disc.code) cm.textContent='Code '+disc.code+' applied'+(off>0?': -'+money(off):'')+(disc.free_shipping?' (free shipping)':'')+'.';
     if(codeMsg){cm.textContent=codeMsg;cm.className='codemsg err';}
     cbtn.addEventListener('click',function(){
       var v=ci.value.trim(); if(!v){setCode('');decline(true);start();return;}
       decline(false);
       cbtn.disabled=true;
-      post('/api/discount.php',{items:load(),code:v}).then(function(d){setCode(d.code);d.code=d.code;renderCart(d);})
+      post('/api/discount.php',{items:load(),code:v}).then(function(d){ACCT=d.account||ACCT;setCode(d.code||v);renderCart((d.code||d.loyalty)?d:null);})
         .catch(function(e){setCode('');renderCart(null,neterr(e));});
     });
     ci.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();cbtn.click();}});
     root.appendChild(cb); root.appendChild(cm);
+    // member reward prompt: 10% off once $200 has been spent, shown to anyone who is not already getting it
+    var ac=disc&&disc.account?disc.account:ACCT;
+    if(ac&&!(disc&&disc.loyalty)){
+      var mp=el('p','memberbox');
+      if(!ac.logged_in){
+        mp.appendChild(document.createTextNode('Spent '+money(ac.threshold)+' with us before? Log in to get '+ac.percent+'% off this order and every one after. '));
+        var ml2=el('a',null,'Log in'); ml2.href='/account/?from=cart'; mp.appendChild(ml2); mp.appendChild(document.createTextNode('.'));
+      }else if(ac.eligible){
+        mp.textContent='Your '+ac.percent+'% member reward is on, but the code you entered saves you more, so it is used instead.';
+      }else{
+        mp.textContent='You have spent '+money(ac.spent)+' with us. Spend '+money(ac.remaining)+' more across orders to unlock '+ac.percent+'% off every order.';
+      }
+      root.appendChild(mp);
+    }
 
     var sum=el('div','carttotal'); sum.appendChild(el('span',null,'Subtotal')); sum.appendChild(el('strong',null,money(total))); root.appendChild(sum);
     var lines=[];
@@ -190,9 +205,9 @@
     var code=getCode(), items=load();
     // the live deal-of-the-month code is applied for everyone who reaches the cart, unless they removed it themselves
     if(!code&&PROMO&&PROMO.code&&!declined()) code=PROMO.code;
-    if(!code||!items.length){renderCart(null);return;}
-    post('/api/discount.php',{items:items,code:code})
-      .then(function(d){if(d&&d.code)setCode(d.code);renderCart(d);})
+    if(!items.length){renderCart(null);return;}
+    post('/api/discount.php',{items:items,code:code||''})
+      .then(function(d){ACCT=d&&d.account||null;if(d&&d.code)setCode(d.code);else if(!code)setCode('');renderCart((d&&(d.code||d.loyalty))?d:null);})
       .catch(function(e){setCode('');renderCart(null,neterr(e));});
   }
   if(root) shop().then(start).catch(function(){root.innerHTML='';root.appendChild(el('p','lede','Your cart could not be loaded. Please refresh the page.'));});

@@ -17,6 +17,8 @@
     login.hidden=true; box.hidden=false; say('');
     $('acct-hello').textContent=d.name?('Welcome back, '+d.name.split(' ')[0]+'.'):'Welcome back.';
     $('acct-count').textContent=d.count===1?'You have 1 order with us.':'You have '+d.count+' orders with us.';
+    var rw=$('acct-reward'), L=d.loyalty;
+    if(rw&&L){rw.textContent=L.eligible?('Member reward: you get '+L.percent+'% off every order, applied automatically at checkout when you are logged in. It is not combined with discount codes: you get whichever saves you more.'):('You have spent '+money(L.spent)+'. Spend '+money(L.remaining)+' more across orders and you get '+L.percent+'% off every order after that.');rw.hidden=false;}
     list.textContent='';
     d.orders.forEach(function(o){
       var c=el('article','acct-order'), h=el('div','acct-head');
@@ -53,8 +55,9 @@
   $('acct-change').addEventListener('click',function(){say('');showLogin();$('acct-email').focus();});
   fc.addEventListener('submit',function(e){
     e.preventDefault(); say('Checking...');
-    api('verify_code',{email:email,code:$('acct-code').value}).then(function(){return api('orders');}).then(render).catch(fail);
+    api('verify_code',{email:email,code:$('acct-code').value}).then(function(){return api('orders');}).then(after).catch(fail);
   });
   $('acct-logout').addEventListener('click',function(){api('logout').then(function(){list.textContent='';showLogin();say('You are logged out.','ok');}).catch(fail);});
-  api('orders').then(render).catch(function(){showLogin();});
+  function after(d){render(d); if(/[?&]from=cart/.test(location.search)&&d.loyalty&&d.loyalty.eligible){location.href='/cart/';}}
+  api('orders').then(after).catch(function(){showLogin();});
 })();
