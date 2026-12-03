@@ -122,6 +122,48 @@ function price_cart(array $items, array $cat, string $giftChoice = ''): array {
     return ['lines' => $lines, 'subtotal_cents' => $sub, 'kg' => round($kg, 2), 'gift' => $gname, 'gift_id' => $gid];
 }
 
+// ---- Customer accounts and the loyalty reward --------------------------------------------------
+const ACCT_COOKIE = 'msa_session';
+const LOYALTY_SPEND = 200.0;    // dollars spent on past orders before the reward turns on
+const LOYALTY_PERCENT = 10;     // percent off every order after that (never stacked with a code: the bigger saving wins)
+
+function acct_email(string $e): string { return strtolower(trim($e)); }
+function acct_hash(string $s): string { return hash('sha256', $s); }
+
+/** The email of the logged-in customer, or '' when there is no valid login cookie. */
+function acct_session_email(): string {
+    $tok = (string)($_COOKIE[ACCT_COOKIE] ?? '');
+    if (!preg_match('/^[a-f0-9]{64}$/', $tok)) return '';
+    $h = acct_hash($tok);
+    foreach (store()['sessions'] ?? [] as $s) {
+        if (hash_equals((string)($s['h'] ?? ''), $h) && (int)($s['exp'] ?? 0) > time()) return (string)$s['email'];
+    }
+    return '';
+}
+
+/** Reward status for an email: total spent on past orders, and whether the member discount is earned. */
+function loyalty_status(string $email): array {
+    $spent = 0.0;
+    if ($email !== '') foreach (store()['orders'] ?? [] as $o) { if (acct_email((string)($o['email'] ?? '')) === $email) $spent += (float)($o['total'] ?? 0); }
+    $spent = round($spent, 2);
+    $ok = $spent >= LOYALTY_SPEND;
+    return ['percent' => LOYALTY_PERCENT, 'threshold' => LOYALTY_SPEND, 'spent' => $spent, 'eligible' => $ok, 'remaining' => $ok ? 0.0 : round(LOYALTY_SPEND - $spent, 2)];
+}
+
+/**
+ * The one discount a cart gets: an entered code and the member reward never stack, the bigger saving wins
+ * (a code with free shipping always wins). Fails (400) only when a code was entered and it is not valid.
+ */
+function best_discount(string $raw, int $subtotalCents): array {
+    $email = acct_session_email();
+    $acct = ['logged_in' => $email !== ''] + ($email !== '' ? loyalty_status($email) : ['percent' => LOYALTY_PERCENT, 'threshold' => LOYALTY_SPEND, 'eligible' => false]);
+    $code = trim($raw) !== '' ? apply_code($raw, $subtotalCents) : null;
+    $mem = !empty($acct['eligible']) ? (int)round($subtotalCents * LOYALTY_PERCENT / 100) : 0;
+    if ($code && ($code['amount_cents'] >= $mem || $code['free_shipping'])) return $code + ['loyalty' => false, 'account' => $acct];
+    if ($mem > 0) return ['code' => '', 'd' => null, 'amount_cents' => $mem, 'free_shipping' => false, 'loyalty' => true, 'account' => $acct];
+    return ['code' => '', 'd' => null, 'amount_cents' => 0, 'free_shipping' => false, 'loyalty' => false, 'account' => $acct];
+}
+
 /** Check a discount code against the store. Returns ['d'=>discount row,'amount_cents'=>int,'free_shipping'=>bool] or fails. */
 function apply_code(string $raw, int $subtotalCents): array {
     $code = norm_code($raw);

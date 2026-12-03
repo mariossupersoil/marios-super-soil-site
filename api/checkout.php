@@ -21,8 +21,8 @@ $base = (($host === 'localhost') ? 'http' : 'https') . '://' . ($_SERVER['HTTP_H
 $in = json_decode((string)file_get_contents('php://input', false, null, 0, 65536), true) ?: [];
 $cart = price_cart(is_array($in['items'] ?? null) ? $in['items'] : [], catalog(), (string)($in['gift_choice'] ?? ''));
 
-$disc = null; $codeRaw = trim((string)($in['code'] ?? ''));
-if ($codeRaw !== '') $disc = apply_code($codeRaw, $cart['subtotal_cents']);
+$disc = best_discount(trim((string)($in['code'] ?? '')), $cart['subtotal_cents']);
+if ($disc['amount_cents'] <= 0 && !$disc['free_shipping'] && $disc['code'] === '') $disc = null;
 
 $shipPrice = ship_price($cart['kg'], $tiers);
 if ($shipPrice === null) fail(400, 'This order is too heavy for online checkout. Please email us to arrange shipping.');
@@ -60,10 +60,12 @@ if ($cart['gift']) {
     $params['metadata']['gift'] = $cart['gift_id'];
 }
 if ($disc) {
-    $params['metadata']['discount_code'] = $disc['code'];
+    if ($disc['code'] !== '') $params['metadata']['discount_code'] = $disc['code'];
+    if ($disc['loyalty']) $params['metadata']['member_reward'] = '1';
     if ($disc['amount_cents'] > 0) {
-        $coupon = ['duration' => 'once', 'name' => $disc['code'], 'max_redemptions' => 1];
-        if (($disc['d']['type'] ?? '') === 'percent') $coupon['percent_off'] = (float)min((float)$disc['d']['value'], 100);
+        $coupon = ['duration' => 'once', 'name' => $disc['loyalty'] ? 'Member ' . LOYALTY_PERCENT . '% off' : $disc['code'], 'max_redemptions' => 1];
+        if ($disc['loyalty']) $coupon['percent_off'] = (float)LOYALTY_PERCENT;
+        elseif (($disc['d']['type'] ?? '') === 'percent') $coupon['percent_off'] = (float)min((float)$disc['d']['value'], 100);
         else { $coupon['amount_off'] = $disc['amount_cents']; $coupon['currency'] = 'cad'; }
         $c = stripe_call('POST', '/v1/coupons', $coupon);
         if (empty($c['id'])) fail(502, 'Could not apply the discount. Please try again.');
