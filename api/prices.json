@@ -280,14 +280,14 @@
    "img": "/img/worm-front.webp",
    "sizes": {
     "1.5l": {
-     "label": "1.5 L",
+     "label": "1.5 L (2 lb)",
      "price": 7.99,
-     "weight_kg": 1.2
+     "weight_kg": 0.91
     },
     "2.5l": {
-     "label": "2.5 L",
+     "label": "2.5 L (3.5 lb)",
      "price": 11.99,
-     "weight_kg": 1.9
+     "weight_kg": 1.59
     },
     "20l": {
      "label": "20 L (5 gallons)",
@@ -301,14 +301,14 @@
    "img": "/img/compost-front.webp",
    "sizes": {
     "1.5l": {
-     "label": "1.5 L",
+     "label": "1.5 L (2 lb)",
      "price": 7.99,
-     "weight_kg": 1.2
+     "weight_kg": 0.91
     },
     "2.5l": {
-     "label": "2.5 L",
+     "label": "2.5 L (3.5 lb)",
      "price": 11.99,
-     "weight_kg": 1.9
+     "weight_kg": 1.59
     },
     "20l": {
      "label": "20 L (5 gallons)",
