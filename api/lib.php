@@ -124,8 +124,9 @@ function price_cart(array $items, array $cat, string $giftChoice = ''): array {
 
 // ---- Customer accounts and the loyalty reward --------------------------------------------------
 const ACCT_COOKIE = 'msa_session';
-const LOYALTY_SPEND = 200.0;    // dollars spent on past orders before the reward turns on
-const LOYALTY_PERCENT = 10;     // percent off every order after that (never stacked with a code: the bigger saving wins)
+// Member tiers by lifetime spend on goods (shipping, tax and refunds do not count). The percent applies to every order.
+const LOYALTY_TIERS = [['name' => 'Seedling', 'at' => 0, 'percent' => 0], ['name' => 'Sprout', 'at' => 200, 'percent' => 10],
+                       ['name' => 'Grower', 'at' => 500, 'percent' => 15], ['name' => 'Master Grower', 'at' => 1000, 'percent' => 20]];
 
 function acct_email(string $e): string { return strtolower(trim($e)); }
 function acct_hash(string $s): string { return hash('sha256', $s); }
@@ -141,16 +142,22 @@ function acct_session_email(): string {
     return '';
 }
 
-/** What an order really cost the customer: the amount paid minus anything refunded. */
-function order_net(array $o): float { return max(0.0, (float)($o['total'] ?? 0) - (float)($o['refunded'] ?? 0)); }
+/** What an order counts toward the tiers: goods only. Shipping and tax are left out, and refunds come off. */
+function order_net(array $o): float {
+    $goods = (float)($o['total'] ?? 0) - (float)($o['shipping'] ?? 0) - (float)($o['tax'] ?? 0);
+    return max(0.0, $goods - (float)($o['refunded'] ?? 0));
+}
 
-/** Reward status for an email: total spent on past orders, and whether the member discount is earned. */
+/** Index in LOYALTY_TIERS for an amount spent. */
+function loyalty_rank(float $spent): int { $r = 0; foreach (LOYALTY_TIERS as $i => $t) { if ($spent + 0.001 >= $t['at']) $r = $i; } return $r; }
+
+/** Tier status for an email: spend on goods, current tier and percent, and the next tier to unlock. */
 function loyalty_status(string $email): array {
     $spent = 0.0;
     if ($email !== '') foreach (store()['orders'] ?? [] as $o) { if (acct_email((string)($o['email'] ?? '')) === $email) $spent += order_net($o); }
-    $spent = round($spent, 2);
-    $ok = $spent >= LOYALTY_SPEND;
-    return ['percent' => LOYALTY_PERCENT, 'threshold' => LOYALTY_SPEND, 'spent' => $spent, 'eligible' => $ok, 'remaining' => $ok ? 0.0 : round(LOYALTY_SPEND - $spent, 2)];
+    $spent = round($spent, 2); $r = loyalty_rank($spent); $t = LOYALTY_TIERS[$r]; $n = LOYALTY_TIERS[$r + 1] ?? null;
+    return ['spent' => $spent, 'tier' => $t['name'], 'percent' => $t['percent'], 'eligible' => $t['percent'] > 0, 'rank' => $r,
+        'next' => $n, 'remaining' => $n ? round($n['at'] - $spent, 2) : 0.0, 'tiers' => LOYALTY_TIERS];
 }
 
 /**
@@ -159,11 +166,11 @@ function loyalty_status(string $email): array {
  */
 function best_discount(string $raw, int $subtotalCents): array {
     $email = acct_session_email();
-    $acct = ['logged_in' => $email !== ''] + ($email !== '' ? loyalty_status($email) : ['percent' => LOYALTY_PERCENT, 'threshold' => LOYALTY_SPEND, 'eligible' => false]);
+    $acct = ['logged_in' => $email !== ''] + ($email !== '' ? loyalty_status($email) : ['percent' => 0, 'eligible' => false, 'tiers' => LOYALTY_TIERS]);
     $code = trim($raw) !== '' ? apply_code($raw, $subtotalCents) : null;
-    $mem = !empty($acct['eligible']) ? (int)round($subtotalCents * LOYALTY_PERCENT / 100) : 0;
+    $mem = !empty($acct['eligible']) ? (int)round($subtotalCents * $acct['percent'] / 100) : 0;
     if ($code && ($code['amount_cents'] >= $mem || $code['free_shipping'])) return $code + ['loyalty' => false, 'account' => $acct];
-    if ($mem > 0) return ['code' => '', 'd' => null, 'amount_cents' => $mem, 'free_shipping' => false, 'loyalty' => true, 'account' => $acct];
+    if ($mem > 0) return ['code' => '', 'd' => null, 'amount_cents' => $mem, 'free_shipping' => false, 'loyalty' => true, 'percent' => $acct['percent'], 'account' => $acct];
     return ['code' => '', 'd' => null, 'amount_cents' => 0, 'free_shipping' => false, 'loyalty' => false, 'account' => $acct];
 }
 
@@ -225,7 +232,7 @@ function record_paid_session(array $s): void {
     }
     $cd = is_array($s['customer_details'] ?? null) ? $s['customer_details'] : [];
     $gift = !empty($md['gift']); $giftId = preg_replace('/[^a-z-]/', '', (string)($md['gift'] ?? ''));
-    $new = false; $summary = [];
+    $new = false; $summary = []; $tierUp = null;
     $cat0 = catalog(true); $oitems = []; $lines = [];
     foreach ($items as [$slug, $key, $qty]) {
         $nm = $cat0[$slug]['name'] ?? $slug; $lb = $cat0[$slug]['sizes'][$key]['label'] ?? $key;
@@ -244,12 +251,19 @@ function record_paid_session(array $s): void {
         'total' => round(((int)($s['amount_total'] ?? 0)) / 100, 2), 'discount' => round(((int)($td['amount_discount'] ?? 0)) / 100, 2),
         'shipping' => round(((int)($td['amount_shipping'] ?? 0)) / 100, 2), 'tax' => round(((int)($td['amount_tax'] ?? 0)) / 100, 2),
         'status' => 'new', 'carrier' => '', 'tracking' => '', 'shipped_at' => '', 'notified' => false, 'refunded' => 0.0, 'pi' => (string)($s['payment_intent'] ?? '')];
-    store_update(function (array $st) use ($sid, $code, $items, $cd, $gift, $giftId, &$new, $orderRec) {
+    store_update(function (array $st) use ($sid, $code, $items, $cd, $gift, $giftId, &$new, &$tierUp, $orderRec) {
         $done = $st['processed_sessions'] ?? [];
         if (in_array($sid, $done, true)) return $st;
         $new = true; $done[] = $sid; $st['processed_sessions'] = array_slice($done, -500);
         $seq = (int)($st['order_seq'] ?? 1000) + 1; $st['order_seq'] = $seq; $orderRec['number'] = $seq;
+        $before = 0.0; foreach ($st['orders'] ?? [] as $po) { if (acct_email((string)($po['email'] ?? '')) === acct_email($orderRec['email'])) $before += order_net($po); }
         $st['orders'] = array_slice(array_merge($st['orders'] ?? [], [$orderRec]), -3000);
+        $em = acct_email($orderRec['email']);
+        if ($em !== '' && valid_email($em)) {   // reached a new tier: remember it so the congratulations email goes out once
+            $rBefore = loyalty_rank($before); $rAfter = loyalty_rank($before + order_net($orderRec)); $seen = (int)($st['tier_notified'][$em] ?? $rBefore);
+            if ($rAfter > $seen) $tierUp = $rAfter;
+            $st['tier_notified'][$em] = max($seen, $rAfter);
+        }
         if ($code !== '' && !empty($st['discounts'])) {
             foreach ($st['discounts'] as &$d) { if (norm_code((string)($d['code'] ?? '')) === $code) $d['uses'] = (int)($d['uses'] ?? 0) + 1; }
             unset($d);
@@ -271,6 +285,7 @@ function record_paid_session(array $s): void {
         }
         return $st;
     });
+    if ($tierUp !== null && $tierUp > 0 && $orderRec['email'] !== '') { try { send_tier_email($orderRec['email'], (string)$orderRec['name'], (int)$tierUp); } catch (Throwable $e) { error_log('tier email error'); } }
     if ($new && $orderRec['email'] !== '') { try { forward_order_to_n8n($orderRec); } catch (Throwable $e) { error_log('n8n order forward error'); } }
     if ($new) {   // tell the owner about the order, including which free gift was picked
         $body = "New paid order" . ($cd['name'] ?? '' ? ' from ' . clean_line((string)$cd['name'], 60) : '') . ".\n\n" . implode("\n", $lines) . "\n"
@@ -401,6 +416,16 @@ function tracking_url(string $carrier, string $num): string {
 }
 
 /** Email the customer that their order has shipped, with the tracking number. */
+/** Congratulate a customer who just reached a member tier. */
+function send_tier_email(string $to, string $name, int $rank): bool {
+    $t = LOYALTY_TIERS[$rank]; $n = LOYALTY_TIERS[$rank + 1] ?? null; $first = trim(explode(' ', trim($name))[0] ?? '');
+    $body = ($first !== '' ? "Hi $first,\n\n" : "Hi,\n\n") . "You just reached " . $t['name'] . " with Mario's Super Soil.\n\n"
+        . "That means " . $t['percent'] . "% off every order from now on. Log in at " . site_url() . "/account/ with this email and it is applied automatically in your cart.\n\n"
+        . ($n ? "Next up: " . $n['name'] . " at $" . number_format($n['at'], 0) . " spent in total (" . $n['percent'] . "% off). Your progress is on the My account page.\n\n" : "That is our top tier. Thank you for growing with us.\n\n")
+        . "The member discount is not combined with discount codes: you get whichever saves you more. Shipping and tax do not count toward tiers.\n\nMario's Super Soil\n";
+    return send_mail($to, "You reached " . $t['name'] . ": " . $t['percent'] . "% off every order", $body);
+}
+
 function send_shipped_email(array $o): bool {
     $lines = []; foreach ($o['items'] as $i) $lines[] = $i['qty'] . ' x ' . $i['name'] . ' - ' . $i['label'];
     if (!empty($o['gift'])) $lines[] = '1 x ' . $o['gift'] . ' (free gift)';

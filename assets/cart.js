@@ -155,7 +155,7 @@
     var cbtn=el('button','btn',disc?'Update':'Apply'); cbtn.type='button';
     cb.appendChild(ci); cb.appendChild(cbtn);
     var cm=el('p','codemsg'); cm.setAttribute('role','status');
-    if(disc&&disc.loyalty) cm.textContent='Member reward applied: '+disc.account.percent+'% off, -'+money(off)+'. It is not combined with codes: you get whichever saves you more.';
+    if(disc&&disc.loyalty) cm.textContent='Member reward applied: '+disc.account.percent+'% off as a '+disc.account.tier+', -'+money(off)+'. It is not combined with codes: you get whichever saves you more.';
     else if(disc&&disc.code) cm.textContent='Code '+disc.code+' applied'+(off>0?': -'+money(off):'')+(disc.free_shipping?' (free shipping)':'')+'.';
     if(codeMsg){cm.textContent=codeMsg;cm.className='codemsg err';}
     cbtn.addEventListener('click',function(){
@@ -171,13 +171,14 @@
     var ac=disc&&disc.account?disc.account:ACCT;
     if(ac&&!(disc&&disc.loyalty)){
       var mp=el('p','memberbox');
+      var T=ac.tiers||[], t1=T[1], tN=T[T.length-1];
       if(!ac.logged_in){
-        mp.appendChild(document.createTextNode('Spent '+money(ac.threshold)+' with us before? Log in to get '+ac.percent+'% off this order and every one after. '));
-        var ml2=el('a',null,'Log in'); ml2.href='/account/?from=cart'; mp.appendChild(ml2); mp.appendChild(document.createTextNode('.'));
+        if(t1) mp.appendChild(document.createTextNode('Members save up to '+tN.percent+'% on every order, starting once you have spent '+money(t1.at)+' on goods. Already a customer? '));
+        var ml2=el('a',null,'Log in'); ml2.href='/account/?from=cart'; mp.appendChild(ml2); mp.appendChild(document.createTextNode(' to see your tier.'));
       }else if(ac.eligible){
-        mp.textContent='Your '+ac.percent+'% member reward is on, but the code you entered saves you more, so it is used instead.';
-      }else{
-        mp.textContent='You have spent '+money(ac.spent)+' with us. Spend '+money(ac.remaining)+' more across orders to unlock '+ac.percent+'% off every order.';
+        mp.textContent='Your '+ac.tier+' reward ('+ac.percent+'% off) is on, but the code you entered saves you more, so it is used instead.';
+      }else if(ac.next){
+        mp.textContent='You are a '+ac.tier+' member. Spend '+money(ac.remaining)+' more on goods to reach '+ac.next.name+' and get '+ac.next.percent+'% off every order.';
       }
       root.appendChild(mp);
     }
