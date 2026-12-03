@@ -22,13 +22,13 @@ Key facts:
 - [Oyster Shell Flour](https://mariossupersoil.ca/products/oyster-shell-flour/): Slow calcium and a steady pH. Sizes: 2 lb, 5 lb, 11 lb.
 - [Dolomite Lime](https://mariossupersoil.ca/products/dolomite-lime/): Raises pH, adds calcium and magnesium. Sizes: 2 lb, 5 lb, 11 lb.
 - [Basalt Rock Dust](https://mariossupersoil.ca/products/basalt-rock-dust/): Trace minerals and silica for strong stems. Sizes: 2 lb, 5 lb, 11 lb.
-- [Worm Castings](https://mariossupersoil.ca/products/worm-castings/): Live biology for any soil. Sizes: 1 L, 1 gallon, 2 gallons, 4 gallons, 20 L.
-- [Compost Blend](https://mariossupersoil.ca/products/compost-blend/): Organic matter that builds humus. Sizes: 1 L, 1 gallon, 2 gallons, 4 gallons, 20 L.
+- [Worm Castings](https://mariossupersoil.ca/products/worm-castings/): Live biology for any soil. Sizes: 1.5 L, 2.5 L, 20 L.
+- [Compost Blend](https://mariossupersoil.ca/products/compost-blend/): Organic matter that builds humus. Sizes: 1.5 L, 2.5 L, 20 L.
 - [Glacial Rock Dust](https://mariossupersoil.ca/products/glacial-rock-dust/): Trace minerals and silica from glacial rock. Sizes: 2 lb, 5 lb, 11 lb.
 - [Humic Acid](https://mariossupersoil.ca/products/humic-acid/): Organic carbon that helps nutrients reach roots. Sizes: 2 lb, 5 lb, 11 lb.
 - [Malted Barley Flour 1.5-0.4-0.5](https://mariossupersoil.ca/products/malted-barley-flour/): Natural enzymes that feed soil biology. Sizes: 2 lb, 5 lb, 11 lb.
 - [Biochar Charged](https://mariossupersoil.ca/products/biochar/): Carbon that holds water and nutrients. Sizes: 2 lb, 5 lb, 11 lb, 2 gallons, 5 gallons.
-- [Fish Compost 1.5-1-1](https://mariossupersoil.ca/products/fish-compost/): Fish-based organic matter for soil mixes and teas. Sizes: 1 L, 1 gallon.
+- [Fish Compost 1.5-1-1](https://mariossupersoil.ca/products/fish-compost/): Fish-based organic matter for soil mixes and teas. Sizes: 1 L, 2.2 L.
 - [Azomite](https://mariossupersoil.ca/products/azomite/): Volcanic trace minerals for soil mixes and beds. Sizes: 2 lb, 5 lb, 11 lb.
 - [KMS 0-0-21.5 0-0-21.5](https://mariossupersoil.ca/products/kms/): Potassium, magnesium and sulfur in one. Sizes: 2 lb, 5 lb, 11 lb.
 - [Cover Crop](https://mariossupersoil.ca/products/cover-crop/): Seed blend that covers and feeds bare beds. Sizes: 1 lb.
@@ -166,7 +166,7 @@ NPK: Soil builder
 Best for: Live biology for any soil
 Worm castings are a natural soil amendment produced by earthworms, also known as vermicast. These castings consist of earthworm waste. As worms consume compost materials, their nutrient-rich waste creates a superior soil amendment that supports healthier plant growth.
 How to use: Mix into potting soil or sprinkle around plants. For established plants, use 1–2 cups. Water thoroughly.
-Sizes: 1 L; 1 gallon; 2 gallons; 4 gallons; 20 L (5 gallons)
+Sizes: 1.5 L; 2.5 L; 20 L (5 gallons)
 
 ### Compost Blend
 URL: https://mariossupersoil.ca/products/compost-blend/
@@ -174,7 +174,7 @@ NPK: Soil builder
 Best for: Organic matter that builds humus
 Compost is a carefully balanced mixture of organic materials utilized as a plant fertilizer, improving the physical, chemical, and biological properties of soil. It is typically produced by decomposing plant matter, food waste recycling organic materials, and various types of manure.
 How to use: Mix 1 part compost with 4 parts soil, or spread on garden beds and lawns. For compost tea, aerate in water for 24–48 hours.
-Sizes: 1 L; 1 gallon; 2 gallons; 4 gallons; 20 L (5 gallons)
+Sizes: 1.5 L; 2.5 L; 20 L (5 gallons)
 
 ### Glacial Rock Dust
 URL: https://mariossupersoil.ca/products/glacial-rock-dust/
@@ -214,7 +214,7 @@ NPK: 1.5 - 1 - 1
 Best for: Fish-based organic matter for soil mixes and teas
 Fish compost is made from freshwater fish farm materials sourced from North Channel waters and blended with natural sawdust. Rich in natural nitrogen, it improves soil fertility, supports healthy plant growth, and provides valuable nutrients through its fish-based composition.
 How to use: Mix 1 tbsp per gallon of water for every 25 sq. ft. of annuals and vegetables, or 2 tbsp for perennials and shrubs. Apply 1–3 inches of compost and mix into the top 3–4 inches of soil. Leave ¼ inch around plant stems.
-Sizes: 1 L; 1 gallon
+Sizes: 1 L; 2.2 L (about 3.5-4 lb)
 
 ### Azomite
 URL: https://mariossupersoil.ca/products/azomite/

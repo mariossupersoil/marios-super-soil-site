@@ -419,7 +419,7 @@ function makeCard(pk,why,gal,sqft,np,dm){
   const p=PRODUCTS[pk]; if(!p)return '';
 
   const bs=p.bagSize||5;
-  const vol=(pk==='wormCast'||pk==='compost'); // sold by volume (1 L, 1 gallon), not weight
+  const vol=(pk==='wormCast'||pk==='compost'); // sold by volume (1.5 L, 2.5 L, 20 L), not weight
   if(gal){
     const tpp=p.tbsp*gal,lpp=tbspToLbs(tpp),tl=lpp*(np||1),ttbsp=tpp*(np||1),tg=Math.round(lbsToGrams(tl)),bags=Math.ceil(tl/bs);
     if(vol){const gl=Math.ceil(ttbsp/256),lit=ttbsp/67.63;
