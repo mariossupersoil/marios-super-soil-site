@@ -22,8 +22,8 @@ Key facts:
 - [Oyster Shell Flour](https://mariossupersoil.ca/products/oyster-shell-flour/): Slow calcium and a steady pH. Sizes: 2 lb, 5 lb, 11 lb.
 - [Dolomite Lime](https://mariossupersoil.ca/products/dolomite-lime/): Raises pH, adds calcium and magnesium. Sizes: 2 lb, 5 lb, 11 lb.
 - [Basalt Rock Dust](https://mariossupersoil.ca/products/basalt-rock-dust/): Trace minerals and silica for strong stems. Sizes: 2 lb, 5 lb, 11 lb.
-- [Worm Castings](https://mariossupersoil.ca/products/worm-castings/): Live biology for any soil. Sizes: 1 L, 2.2 L, 20 L.
-- [Compost Blend](https://mariossupersoil.ca/products/compost-blend/): Organic matter that builds humus. Sizes: 1 L, 2.2 L, 20 L.
+- [Worm Castings](https://mariossupersoil.ca/products/worm-castings/): Live biology for any soil. Sizes: 1.5 L, 2.5 L, 20 L.
+- [Compost Blend](https://mariossupersoil.ca/products/compost-blend/): Organic matter that builds humus. Sizes: 1.5 L, 2.5 L, 20 L.
 - [Glacial Rock Dust](https://mariossupersoil.ca/products/glacial-rock-dust/): Trace minerals and silica from glacial rock. Sizes: 2 lb, 5 lb, 11 lb.
 - [Humic Acid](https://mariossupersoil.ca/products/humic-acid/): Organic carbon that helps nutrients reach roots. Sizes: 2 lb, 5 lb, 11 lb.
 - [Malted Barley Flour 1.5-0.4-0.5](https://mariossupersoil.ca/products/malted-barley-flour/): Natural enzymes that feed soil biology. Sizes: 2 lb, 5 lb, 11 lb.

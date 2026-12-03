@@ -716,7 +716,7 @@
   ],
   "accent": "#e0ab9c",
   "title": "Worm Castings Natural Soil Amendment | Mario's Super Soil",
-  "meta": "Natural worm castings packed with live microbes. Improves water retention, never burns, activates dry amendments. For soil, coco and teas. Sizes: 1, 2.2 and 20 L.",
+  "meta": "Natural worm castings packed with live microbes. Improves water retention, never burns, activates dry amendments. For soil, coco and teas. Sizes: 1.5, 2.5 and 20 L.",
   "desc": [
    "Worm castings are a natural soil amendment produced by earthworms, also known as vermicast. These castings consist of earthworm waste.",
    "As worms consume compost materials, their nutrient-rich waste creates a superior soil amendment that supports healthier plant growth."
@@ -765,11 +765,11 @@
   "how_fr": "Mélangez au terreau ou saupoudrez autour des plantes. Pour les plantes établies, utilisez 1 à 2 tasses. Arrosez abondamment.",
   "when": "Mix into potting soil, or 1–2 cups for established plants.",
   "sizes": [
-   "1 L",
-   "2.2 L (about 3.5-4 lb)",
+   "1.5 L",
+   "2.5 L",
    "20 L (5 gallons)"
   ],
-  "size_note": "Worm castings and compost are sold in litres, not by weight, because the weight changes with moisture. Roughly: 1 L is about 1 to 1.3 lb, the 2.2 L bag about 3.5 to 4 lb and the 20 L bag (5 gallons) about 20 to 26 lb.",
+  "size_note": "Worm castings and compost are sold in litres, not by weight, because the weight changes with moisture. Roughly: the 1.5 L bag is about 2.5 to 3 lb, the 2.5 L bag about 4 to 4.5 lb and the 20 L bag (5 gallons) about 20 to 26 lb.",
   "cat": "soil",
   "use": "Live biology for any soil",
   "npk_label": "Soil builder"
@@ -786,7 +786,7 @@
   ],
   "accent": "#b07a45",
   "title": "Compost Blend Natural Soil Builder | Mario's Super Soil",
-  "meta": "Premium compost blend that enriches organic matter, improves water retention and builds healthy humus. Sold in 1 L, 2.2 L and 20 L bags.",
+  "meta": "Premium compost blend that enriches organic matter, improves water retention and builds healthy humus. Sold in 1.5 L, 2.5 L and 20 L bags.",
   "desc": [
    "Compost is a carefully balanced mixture of organic materials utilized as a plant fertilizer, improving the physical, chemical, and biological properties of soil.",
    "It is typically produced by decomposing plant matter, food waste recycling organic materials, and various types of manure."
@@ -810,11 +810,11 @@
   "how_fr": "Mélangez 1 part de compost avec 4 parts de terre, ou épandez sur les plates-bandes et les pelouses. Pour le thé de compost, aérez dans l’eau pendant 24 à 48 heures.",
   "when": "1 part compost to 4 parts soil, or spread on beds and lawns.",
   "sizes": [
-   "1 L",
-   "2.2 L (about 3.5-4 lb)",
+   "1.5 L",
+   "2.5 L",
    "20 L (5 gallons)"
   ],
-  "size_note": "Worm castings and compost are sold in litres, not by weight, because the weight changes with moisture. Roughly: 1 L is about 1 to 1.3 lb, the 2.2 L bag about 3.5 to 4 lb and the 20 L bag (5 gallons) about 20 to 26 lb.",
+  "size_note": "Worm castings and compost are sold in litres, not by weight, because the weight changes with moisture. Roughly: the 1.5 L bag is about 2.5 to 3 lb, the 2.5 L bag about 4 to 4.5 lb and the 20 L bag (5 gallons) about 20 to 26 lb.",
   "cat": "soil",
   "use": "Organic matter that builds humus",
   "npk_label": "Soil builder"

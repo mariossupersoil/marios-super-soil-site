@@ -279,15 +279,15 @@
    "name": "Worm Castings",
    "img": "/img/worm-front.webp",
    "sizes": {
-    "1l": {
-     "label": "1 L",
-     "price": 6.99,
-     "weight_kg": 0.6
+    "1.5l": {
+     "label": "1.5 L",
+     "price": 7.99,
+     "weight_kg": 1.2
     },
-    "2.2l": {
-     "label": "2.2 L (about 3.5-4 lb)",
-     "price": 9.99,
-     "weight_kg": 1.7
+    "2.5l": {
+     "label": "2.5 L",
+     "price": 11.99,
+     "weight_kg": 1.9
     },
     "20l": {
      "label": "20 L (5 gallons)",
@@ -300,15 +300,15 @@
    "name": "Compost Blend",
    "img": "/img/compost-front.webp",
    "sizes": {
-    "1l": {
-     "label": "1 L",
-     "price": 6.99,
-     "weight_kg": 0.6
+    "1.5l": {
+     "label": "1.5 L",
+     "price": 7.99,
+     "weight_kg": 1.2
     },
-    "2.2l": {
-     "label": "2.2 L (about 3.5-4 lb)",
-     "price": 9.99,
-     "weight_kg": 1.7
+    "2.5l": {
+     "label": "2.5 L",
+     "price": 11.99,
+     "weight_kg": 1.9
     },
     "20l": {
      "label": "20 L (5 gallons)",
