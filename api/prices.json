@@ -284,20 +284,10 @@
      "price": 6.99,
      "weight_kg": 0.6
     },
-    "1gallon": {
-     "label": "1 gallon",
-     "price": 14.99,
-     "weight_kg": 2.27
-    },
-    "2gallons": {
-     "label": "2 gallons",
-     "price": 26.99,
-     "weight_kg": 4.54
-    },
-    "4gallons": {
-     "label": "4 gallons",
-     "price": 49.99,
-     "weight_kg": 9.08
+    "2.2l": {
+     "label": "2.2 L (about 3.5-4 lb)",
+     "price": null,
+     "weight_kg": 1.32
     },
     "20l": {
      "label": "20 L (5 gallons)",
@@ -315,20 +305,10 @@
      "price": 6.99,
      "weight_kg": 0.6
     },
-    "1gallon": {
-     "label": "1 gallon",
-     "price": 12.99,
-     "weight_kg": 2.27
-    },
-    "2gallons": {
-     "label": "2 gallons",
-     "price": 21.99,
-     "weight_kg": 4.54
-    },
-    "4gallons": {
-     "label": "4 gallons",
-     "price": 39.99,
-     "weight_kg": 9.08
+    "2.2l": {
+     "label": "2.2 L (about 3.5-4 lb)",
+     "price": null,
+     "weight_kg": 1.32
     },
     "20l": {
      "label": "20 L (5 gallons)",
@@ -440,10 +420,10 @@
      "price": 6.99,
      "weight_kg": 0.6
     },
-    "1gallon": {
-     "label": "1 gallon",
-     "price": 12.99,
-     "weight_kg": 2.27
+    "2.2l": {
+     "label": "2.2 L (about 3.5-4 lb)",
+     "price": null,
+     "weight_kg": 1.32
     }
    }
   },
