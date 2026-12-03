@@ -18,7 +18,14 @@
     $('acct-hello').textContent=d.name?('Welcome back, '+d.name.split(' ')[0]+'.'):'Welcome back.';
     $('acct-count').textContent=d.count===1?'You have 1 order with us.':'You have '+d.count+' orders with us.';
     var rw=$('acct-reward'), L=d.loyalty;
-    if(rw&&L){rw.textContent=L.eligible?('Member reward: you get '+L.percent+'% off every order, applied automatically at checkout when you are logged in. It is not combined with discount codes: you get whichever saves you more.'):('You have spent '+money(L.spent)+'. Spend '+money(L.remaining)+' more across orders and you get '+L.percent+'% off every order after that.');rw.hidden=false;}
+    if(rw&&L){
+      rw.textContent=''; rw.appendChild(el('strong','','Your tier: '+L.tier+(L.percent?' ('+L.percent+'% off every order)':'')));
+      rw.appendChild(el('p','acct-tiernote',L.next?('You have spent '+money(L.spent)+' on goods. Spend '+money(L.remaining)+' more to reach '+L.next.name+' ('+L.next.percent+'% off).'):'You have reached our top tier. Thank you for growing with us.'));
+      if(L.next){var bar=el('div','acct-bar'),fill=el('span');var prev=L.tiers[L.rank].at,span=L.next.at-prev;fill.style.width=Math.max(4,Math.min(100,Math.round((L.spent-prev)/span*100)))+'%';bar.appendChild(fill);rw.appendChild(bar);}
+      var ul=el('ul','acct-tiers'); L.tiers.forEach(function(t,i){ul.appendChild(el('li',i===L.rank?'on':'',t.name+' - '+(t.at?money(t.at)+' spent':'your account')+' - '+(t.percent?t.percent+'% off':'order history and tracking')));}); rw.appendChild(ul);
+      rw.appendChild(el('p','acct-tiernote','The discount applies automatically in your cart when you are logged in. It is not combined with discount codes: you get whichever saves you more. Shipping and tax do not count, and refunds come off.'));
+      rw.hidden=false;
+    }
     list.textContent='';
     d.orders.forEach(function(o){
       var c=el('article','acct-order'), h=el('div','acct-head');

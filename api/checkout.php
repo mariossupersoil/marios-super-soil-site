@@ -63,8 +63,8 @@ if ($disc) {
     if ($disc['code'] !== '') $params['metadata']['discount_code'] = $disc['code'];
     if ($disc['loyalty']) $params['metadata']['member_reward'] = '1';
     if ($disc['amount_cents'] > 0) {
-        $coupon = ['duration' => 'once', 'name' => $disc['loyalty'] ? 'Member ' . LOYALTY_PERCENT . '% off' : $disc['code'], 'max_redemptions' => 1];
-        if ($disc['loyalty']) $coupon['percent_off'] = (float)LOYALTY_PERCENT;
+        $coupon = ['duration' => 'once', 'name' => $disc['loyalty'] ? 'Member ' . $disc['percent'] . '% off' : $disc['code'], 'max_redemptions' => 1];
+        if ($disc['loyalty']) $coupon['percent_off'] = (float)$disc['percent'];
         elseif (($disc['d']['type'] ?? '') === 'percent') $coupon['percent_off'] = (float)min((float)$disc['d']['value'], 100);
         else { $coupon['amount_off'] = $disc['amount_cents']; $coupon['currency'] = 'cad'; }
         $c = stripe_call('POST', '/v1/coupons', $coupon);

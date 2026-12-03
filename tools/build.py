@@ -171,7 +171,7 @@ def footer():
 <script src="/assets/room.js?v=1" defer></script>
 <script src="/assets/guide.js?v=1" defer></script>
 <script src="/assets/rail.js?v=1" defer></script>
-<script src="/assets/cart.js?v=9" defer></script>
+<script src="/assets/cart.js?v=10" defer></script>
 <script src="/assets/social.js?v=1" defer></script>
 <script src="/assets/signup.js?v=1" defer></script>
 <script src="/assets/plants.js?v=4" defer></script>
@@ -913,7 +913,7 @@ def build_account():
     out += header()
     out += """  <section class="sec"><div class="wrap">
     <h1 class="nm" style="font-size:clamp(40px,7vw,88px)"><b>My</b> <i>account</i></h1>
-    <style>.acct-order{border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:14px 0;max-width:720px}.acct-head{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center}.acct-pill{font:500 13px/1 var(--text);letter-spacing:.06em;text-transform:uppercase;padding:6px 10px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}.acct-pill.ok{color:var(--leaf);border-color:var(--leaf)}.acct-items{margin:12px 0 8px;padding-left:20px}.acct-total,.acct-track{margin:6px 0}.acct-reward{max-width:720px;padding:12px 16px;border:1px solid var(--leaf);border-radius:12px}#acct-list{margin-top:18px}.acct-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}</style>
+    <style>.acct-order{border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:14px 0;max-width:720px}.acct-head{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center}.acct-pill{font:500 13px/1 var(--text);letter-spacing:.06em;text-transform:uppercase;padding:6px 10px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}.acct-pill.ok{color:var(--leaf);border-color:var(--leaf)}.acct-items{margin:12px 0 8px;padding-left:20px}.acct-total,.acct-track{margin:6px 0}.acct-reward{max-width:720px;padding:12px 16px;border:1px solid var(--leaf);border-radius:12px}.acct-tiernote{margin:8px 0}.acct-bar{height:10px;border-radius:99px;border:1px solid var(--line);overflow:hidden;margin:8px 0}.acct-bar span{display:block;height:100%;background:var(--leaf)}.acct-tiers{margin:10px 0;padding-left:20px}.acct-tiers .on{font-weight:700;color:var(--leaf)}#acct-list{margin-top:18px}.acct-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}</style>
     <div id="acct-login">
       <p class="lede">See your past orders and tracking. There is no password: we email you a 6-digit code. Your account is created automatically when you place an order, so use the same email you ordered with.</p>
       <form class="wsform" id="acct-form-email">
@@ -935,7 +935,7 @@ def build_account():
     <p class="ws-msg" id="acct-msg" role="status"></p>
     <p style="margin-top:18px">Questions about an order? Email <a href="mailto:__EMAIL__">__EMAIL__</a> or call __PHONE__.</p>
   </div></section>
-<script src="/assets/account.js?v=4" defer></script>
+<script src="/assets/account.js?v=5" defer></script>
 """.replace("__EMAIL__", SITE["email"]).replace("__PHONE__", SITE["phone"])
     out += footer()
     return out
