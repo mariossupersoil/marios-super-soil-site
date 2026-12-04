@@ -156,6 +156,23 @@ if ($action === 'save_promo') {
     }
     store_update(function ($st) use ($on, $title, $text, $code, $ends) { $st['settings']['promo'] = ['enabled' => $on, 'title' => $title, 'text' => $text, 'code' => $code, 'ends' => $ends]; return $st; }) ? out_json(['ok' => true]) : fail(500, 'Could not save.');
 }
+if ($action === 'order_test_add') {
+    // A $0 test order so you can try the customer login and emails with your own address. It never counts toward tiers or sales.
+    $email = strtolower(trim((string)($in['email'] ?? ''))); if (!valid_email($email)) fail(400, 'Enter a valid email address.');
+    $rec = ['id' => 'test_' . bin2hex(random_bytes(5)), 'created' => date('c'), 'date' => today_toronto(), 'number' => 'TEST', 'name' => 'Test order', 'email' => $email, 'phone' => '',
+        'address' => ['line1' => '', 'line2' => '', 'city' => '', 'state' => '', 'postal_code' => '', 'country' => ''], 'items' => [], 'gift' => '', 'code' => '', 'total' => 0.0, 'discount' => 0.0,
+        'shipping' => 0.0, 'tax' => 0.0, 'status' => 'new', 'carrier' => '', 'tracking' => '', 'shipped_at' => '', 'notified' => false, 'refunded' => 0.0, 'pi' => '', 'pickup' => false, 'test' => true];
+    store_update(function ($st) use ($rec) { $st['orders'] = array_slice(array_merge($st['orders'] ?? [], [$rec]), -3000); return $st; });
+    out_json(['ok' => true]);
+}
+if ($action === 'order_test_delete') {
+    $id = (string)($in['id'] ?? ''); $gone = false;
+    store_update(function ($st) use ($id, &$gone) {
+        foreach ($st['orders'] ?? [] as $i => $o) { if (($o['id'] ?? '') === $id && !empty($o['test'])) { unset($st['orders'][$i]); $gone = true; } }
+        $st['orders'] = array_values($st['orders'] ?? []); return $st; });
+    if (!$gone) fail(404, 'Only test orders can be deleted here.');
+    out_json(['ok' => true]);
+}
 if ($action === 'order_refund') {
     // Records a refund you already made in Stripe (this does not move money). 0 clears it. Refunded money stops counting toward the member reward.
     $id = (string)($in['id'] ?? ''); $amt = round(max(0.0, (float)($in['amount'] ?? 0)), 2); $found = false;
