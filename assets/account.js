@@ -30,7 +30,7 @@
     d.orders.forEach(function(o){
       var c=el('article','acct-order'), h=el('div','acct-head');
       h.appendChild(el('strong','', (o.number?'Order #'+o.number:'Order')+(o.date?'  ·  '+day(o.date):'')));
-      h.appendChild(el('span','acct-pill'+(o.status==='shipped'?' ok':''), o.status==='shipped'?('Shipped'+(o.shipped_at?' '+day(o.shipped_at):'')):'Being packed'));
+      h.appendChild(el('span','acct-pill'+(o.status==='shipped'?' ok':''), o.pickup?(o.status==='shipped'?'Ready for pickup':'Pickup: being prepared'):(o.status==='shipped'?('Shipped'+(o.shipped_at?' '+day(o.shipped_at):'')):'Being packed')));
       c.appendChild(h);
       var ul=el('ul','acct-items');
       o.items.forEach(function(i){ul.appendChild(el('li','',i.qty+' x '+i.name+' - '+i.label));});
@@ -39,8 +39,9 @@
       var t=money(o.total)+' paid'+(o.refunded>0?', '+money(o.refunded)+' refunded':'');
       var parts=[]; if(o.discount>0) parts.push('discount -'+money(o.discount)+(o.code?' with code '+o.code:'')); if(o.shipping>0) parts.push('shipping '+money(o.shipping)); if(o.tax>0) parts.push('tax '+money(o.tax));
       c.appendChild(el('p','acct-total',t+(parts.length?' ('+parts.join(', ')+')':'')));
-      if(o.carrier&&o.carrier!=='Other') c.appendChild(el('p','acct-track','Courier: '+o.carrier));
-      if(o.tracking){
+      if(o.pickup) c.appendChild(el('p','acct-track',o.status==='shipped'?'Local pickup: check your email for the address and times.':'Local pickup in Mississauga. We will email you the address and times when it is ready.'));
+      else if(o.carrier&&o.carrier!=='Other') c.appendChild(el('p','acct-track','Courier: '+o.carrier));
+      if(!o.pickup&&o.tracking){
         var p=el('p','acct-track','Tracking number: '+o.tracking+' ');
         if(o.tracking_url){var a=el('a','','Track your package');a.href=o.tracking_url;a.target='_blank';a.rel='noopener';p.appendChild(a);}
         c.appendChild(p);

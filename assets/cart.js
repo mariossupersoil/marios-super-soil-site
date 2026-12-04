@@ -146,9 +146,11 @@
     }
     root.appendChild(list); kg=Math.round(kg*100)/100;
     if(GIFT){var gb=el('div','giftbar'+(gifted?' on':''));gb.textContent=gifted?'You earned a free 2 lb bag. Pick which one above.':'Add '+money(GIFT.threshold-total)+' more to get a free 2 lb bag of '+((GIFT.choices||[]).map(function(c){return c.name.replace(/ \(.*/,'');}).join(' or ')||GIFT.name)+'.';root.appendChild(gb);}
-    var tier=tierFor(kg), tooHeavy=(SHIP&&SHIP.length&&tier===null);
+    var PK=pickupOn();
+    var tier=tierFor(kg), tooHeavy=!PK&&(SHIP&&SHIP.length&&tier===null);
     var ship=tier?tier.price:null, off=disc?disc.discount:0;
     if(disc&&disc.free_shipping&&tier) ship=0;
+    if(PK) ship=0;
 
     // discount code box
     var cb=el('div','codebox'), ci=el('input'); ci.type='text'; ci.placeholder='Discount code'; ci.value=getCode(); ci.setAttribute('aria-label','Discount code'); ci.autocapitalize='characters'; ci.maxLength=30;
@@ -183,10 +185,18 @@
       root.appendChild(mp);
     }
 
+    var dl=el('fieldset','delivery'); dl.appendChild(el('legend',null,'How would you like to get it?'));
+    [[false,'Ship to me (Canada)'],[true,'Local pickup in Mississauga (free)']].forEach(function(o){
+      var lb=el('label','giftopt'); var rd=el('input'); rd.type='radio'; rd.name='delivery'; rd.checked=(PK===o[0]);
+      rd.addEventListener('change',function(){setPickup(o[0]);renderCart(disc);});
+      lb.appendChild(rd); lb.appendChild(document.createTextNode(' '+o[1])); dl.appendChild(lb);
+    });
+    root.appendChild(dl);
     var sum=el('div','carttotal'); sum.appendChild(el('span',null,'Subtotal')); sum.appendChild(el('strong',null,money(total))); root.appendChild(sum);
     var lines=[];
     if(off>0) lines.push('Discount: -'+money(off)+'.');
-    if(tier) lines.push('Shipping within Canada: '+(ship===0?'free':money(ship))+' ('+kg.toFixed(1)+' kg). Tax is added at checkout.');
+    if(PK) lines.push('Local pickup in Mississauga: free. After you pay, we email you the address and pickup times once your order is ready. Tax is added at checkout.');
+    else if(tier) lines.push('Shipping within Canada: '+(ship===0?'free':money(ship))+' ('+kg.toFixed(1)+' kg). Tax is added at checkout.');
     else if(tooHeavy) lines.push('This order is too heavy for online checkout. Please email us to arrange shipping.');
     else lines.push('Shipping and tax are added at checkout.');
     root.appendChild(el('p','lede',lines.join(' ')));
@@ -194,7 +204,7 @@
     var go=el('button','btn solid','Checkout'); go.type='button'; go.disabled=missing||tooHeavy;
     go.addEventListener('click',function(){
       go.disabled=true; err.textContent=''; go.textContent='Opening secure checkout...';
-      post('/api/checkout.php',{items:load().map(function(i){return{slug:i.slug,size:i.size,qty:i.qty};}),code:disc?disc.code:'',gift_choice:GCH})
+      post('/api/checkout.php',{items:load().map(function(i){return{slug:i.slug,size:i.size,qty:i.qty};}),code:disc?disc.code:'',gift_choice:GCH,pickup:PK})
         .then(function(j){if(!j.url)throw new Error('Could not start checkout. Please try again.');window.location.href=j.url;})
         .catch(function(e){go.disabled=missing||tooHeavy;go.textContent='Checkout';err.textContent=neterr(e);});
     });
@@ -202,6 +212,8 @@
     var more=el('p','lede'); more.style.marginTop='18px'; var ml=el('a',null,'Keep shopping'); ml.href='/#products'; more.appendChild(ml); root.appendChild(more);
     badge();
   }
+  function pickupOn(){try{return sessionStorage.getItem('mss_pickup')==='1';}catch(e){return false;}}
+  function setPickup(v){try{sessionStorage.setItem('mss_pickup',v?'1':'0');}catch(e){}}
   function start(){
     var code=getCode(), items=load();
     // the live deal-of-the-month code is applied for everyone who reaches the cart, unless they removed it themselves

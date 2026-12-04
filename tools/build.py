@@ -71,7 +71,7 @@ def head(title, description, path, og_image="/img/og-image.jpg?v=3", jsonld=None
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=3">
 <link rel="preload" href="/assets/fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/oswald-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/style.css?v=67">
+<link rel="stylesheet" href="/assets/style.css?v=68">
 {ld}</head>
 <body id="top">
 """
@@ -171,7 +171,7 @@ def footer():
 <script src="/assets/room.js?v=1" defer></script>
 <script src="/assets/guide.js?v=1" defer></script>
 <script src="/assets/rail.js?v=1" defer></script>
-<script src="/assets/cart.js?v=10" defer></script>
+<script src="/assets/cart.js?v=11" defer></script>
 <script src="/assets/social.js?v=1" defer></script>
 <script src="/assets/signup.js?v=1" defer></script>
 <script src="/assets/plants.js?v=4" defer></script>
@@ -814,7 +814,7 @@ def build_calculator():
           {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
               {"@type": "ListItem", "position": 1, "name": "Home", "item": BASE + "/"},
               {"@type": "ListItem", "position": 2, "name": "Soil amendment calculator", "item": abs_url(path)}]}]
-    out = head(title, desc, path, jsonld=ld).replace('<link rel="stylesheet" href="/assets/style.css?v=67">', '<link rel="stylesheet" href="/assets/style.css?v=18">\n<link rel="stylesheet" href="/assets/calculator.css">')
+    out = head(title, desc, path, jsonld=ld).replace('<link rel="stylesheet" href="/assets/style.css?v=68">', '<link rel="stylesheet" href="/assets/style.css?v=18">\n<link rel="stylesheet" href="/assets/calculator.css">')
     out += header()
     body = (ROOT / "data/calculator-body.inc").read_text()
     out += f"""  <section class="sec"><div class="wrap">
@@ -903,6 +903,7 @@ def build_order_complete():
     <p class="ctas" style="margin-top:28px"><a class="btn solid" href="/">Back to the home page</a></p>
     __GR__
   </div></section>
+<script>try{if(/[?&]pickup=1/.test(location.search)){var d=document.getElementById('order-done');if(d)d.textContent='Your pickup order has been received. Stripe will email your receipt, and we will email you the pickup address and times when your order is ready. Questions? Call __PHONE__ or email __EMAIL__.';}}catch(e){}</script>
 """.replace("__GR__", google_review()).replace("__EMAIL__", SITE["email"]).replace("__PHONE__", SITE["phone"])
     out += footer()
     return out
@@ -935,7 +936,7 @@ def build_account():
     <p class="ws-msg" id="acct-msg" role="status"></p>
     <p style="margin-top:18px">Questions about an order? Email <a href="mailto:__EMAIL__">__EMAIL__</a> or call __PHONE__.</p>
   </div></section>
-<script src="/assets/account.js?v=5" defer></script>
+<script src="/assets/account.js?v=6" defer></script>
 """.replace("__EMAIL__", SITE["email"]).replace("__PHONE__", SITE["phone"])
     out += footer()
     return out
@@ -957,7 +958,7 @@ def build_admin():
       <p id="own-msg" style="color:#ffb4a8;margin:10px 0 0;font:16px sans-serif"></p>
     </form></div>
   </div></section>
-<script src="/assets/owner-app.js?v=7" defer></script>
+<script src="/assets/owner-app.js?v=8" defer></script>
 """
     out += footer()
     return out

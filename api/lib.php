@@ -250,7 +250,7 @@ function record_paid_session(array $s): void {
         'items' => $oitems, 'gift' => $gname, 'code' => $code,
         'total' => round(((int)($s['amount_total'] ?? 0)) / 100, 2), 'discount' => round(((int)($td['amount_discount'] ?? 0)) / 100, 2),
         'shipping' => round(((int)($td['amount_shipping'] ?? 0)) / 100, 2), 'tax' => round(((int)($td['amount_tax'] ?? 0)) / 100, 2),
-        'status' => 'new', 'carrier' => '', 'tracking' => '', 'shipped_at' => '', 'notified' => false, 'refunded' => 0.0, 'pi' => (string)($s['payment_intent'] ?? '')];
+        'status' => 'new', 'carrier' => '', 'tracking' => '', 'shipped_at' => '', 'notified' => false, 'refunded' => 0.0, 'pi' => (string)($s['payment_intent'] ?? ''), 'pickup' => (($s['metadata']['pickup'] ?? '') === '1')];
     store_update(function (array $st) use ($sid, $code, $items, $cd, $gift, $giftId, &$new, &$tierUp, $orderRec) {
         $done = $st['processed_sessions'] ?? [];
         if (in_array($sid, $done, true)) return $st;
@@ -288,7 +288,7 @@ function record_paid_session(array $s): void {
     if ($tierUp !== null && $tierUp > 0 && $orderRec['email'] !== '') { try { send_tier_email($orderRec['email'], (string)$orderRec['name'], (int)$tierUp); } catch (Throwable $e) { error_log('tier email error'); } }
     if ($new && $orderRec['email'] !== '') { try { forward_order_to_n8n($orderRec); } catch (Throwable $e) { error_log('n8n order forward error'); } }
     if ($new) {   // tell the owner about the order, including which free gift was picked
-        $body = "New paid order" . ($cd['name'] ?? '' ? ' from ' . clean_line((string)$cd['name'], 60) : '') . ".\n\n" . implode("\n", $lines) . "\n"
+        $body = (!empty($orderRec['pickup']) ? "LOCAL PICKUP ORDER (no shipping needed). Email the customer the pickup details from the admin page when it is ready.\n\n" : '') . "New paid order" . ($cd['name'] ?? '' ? ' from ' . clean_line((string)$cd['name'], 60) : '') . ".\n\n" . implode("\n", $lines) . "\n"
             . ($gift ? "\nFREE GIFT TO PACK: " . $gname . "\n" : '') . "\nCustomer email: " . ($cd['email'] ?? '') . "\nStripe order: " . $sid . "\nSee the full order and send the shipping update here: " . site_url() . "/admin/ (Orders section).\n";
         send_mail(owner_email(), ($gift ? 'New order (free gift: ' . $gname . ')' : 'New order'), $body);
     }
@@ -424,6 +424,15 @@ function send_tier_email(string $to, string $name, int $rank): bool {
         . ($n ? "Next up: " . $n['name'] . " at $" . number_format($n['at'], 0) . " spent in total (" . $n['percent'] . "% off). Your progress is on the My account page.\n\n" : "That is our top tier. Thank you for growing with us.\n\n")
         . "The member discount is not combined with discount codes: you get whichever saves you more. Shipping and tax do not count toward tiers.\n\nMario's Super Soil\n";
     return send_mail($to, "You reached " . $t['name'] . ": " . $t['percent'] . "% off every order", $body);
+}
+
+/** Tell a local-pickup customer their order is ready, with the pickup details the owner typed in. */
+function send_pickup_ready_email(array $o, string $note): bool {
+    $lines = []; foreach ($o['items'] as $i) $lines[] = $i['qty'] . ' x ' . $i['name'] . ' - ' . $i['label'];
+    if (!empty($o['gift'])) $lines[] = '1 x ' . $o['gift'] . ' (free gift)';
+    $body = 'Hi' . ($o['name'] !== '' ? ' ' . $o['name'] : '') . ",\n\nYour Mario's Super Soil order #" . $o['number'] . " is ready for local pickup.\n\n" . implode("\n", $lines) . "\n\n"
+        . "Pickup details:\n" . trim($note) . "\n\nPlease bring this email or your order number. If the time does not work, just reply to this email.\n\nThank you for growing with us.\nMario's Super Soil\n";
+    return send_mail($o['email'], "Your Mario's Super Soil order #" . $o['number'] . ' is ready for pickup', $body, null, owner_email());
 }
 
 function send_shipped_email(array $o): bool {
