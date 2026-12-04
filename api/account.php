@@ -81,7 +81,7 @@ if ($action === 'orders') {
         $carrier = (string)($o['carrier'] ?? ''); $trk = (string)($o['tracking'] ?? '');
         $rows[] = [
             'number' => (int)($o['number'] ?? 0), 'date' => (string)($o['date'] ?? ''), 'status' => (string)($o['status'] ?? 'new'),
-            'shipped_at' => substr((string)($o['shipped_at'] ?? ''), 0, 10), 'carrier' => $carrier, 'tracking' => $trk,
+            'pickup' => !empty($o['pickup']), 'shipped_at' => substr((string)($o['shipped_at'] ?? ''), 0, 10), 'carrier' => $carrier, 'tracking' => $trk,
             'tracking_url' => $trk !== '' ? tracking_url($carrier, $trk) : '',
             'items' => array_map(fn($i) => ['name' => (string)($i['name'] ?? ''), 'label' => (string)($i['label'] ?? ''), 'qty' => (int)($i['qty'] ?? 1)], (array)($o['items'] ?? [])),
             'gift' => (string)($o['gift'] ?? ''), 'code' => (string)($o['code'] ?? ''),

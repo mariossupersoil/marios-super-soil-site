@@ -153,11 +153,11 @@
       var d=el('div','ordrow'); d.style.cssText='border:1px solid #3a3a3c;border-radius:12px;padding:14px;margin:12px 0';
       var head=el('div'); head.style.cssText='display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:baseline';
       head.appendChild(el('strong',null,'#'+o.number+' \u00b7 '+(o.name||'(no name)')+' \u00b7 '+money(o.total)+(o.refunded>0?' \u00b7 refunded '+money(o.refunded):'')));
-      var st=el('span',null,o.status==='shipped'?'Shipped '+(o.shipped_at||'').slice(0,10):'To ship \u00b7 '+o.date); st.style.cssText='padding:3px 10px;border-radius:999px;font-size:14px;background:'+(o.status==='shipped'?'#2f5d2f':'#7a5a12')+';color:#fff'; head.appendChild(st); d.appendChild(head);
+      var st=el('span',null,o.pickup?(o.status==='shipped'?'Ready for pickup '+(o.shipped_at||'').slice(0,10):'PICKUP \u00b7 '+o.date):(o.status==='shipped'?'Shipped '+(o.shipped_at||'').slice(0,10):'To ship \u00b7 '+o.date)); st.style.cssText='padding:3px 10px;border-radius:999px;font-size:14px;background:'+(o.status==='shipped'?'#2f5d2f':'#7a5a12')+';color:#fff'; head.appendChild(st); d.appendChild(head);
       var ul=el('ul'); ul.style.margin='8px 0'; (o.items||[]).forEach(function(i){ul.appendChild(el('li',null,i.qty+' x '+i.name+' - '+i.label));});
       if(o.gift){var g=el('li',null,'FREE GIFT TO PACK: '+o.gift); g.style.fontWeight='700'; ul.appendChild(g);} d.appendChild(ul);
       var info=el('p','hint',''); info.style.whiteSpace='pre-line';
-      info.textContent=[o.email+(o.phone?' \u00b7 '+o.phone:''),addr(o.address).join('\n'),'Paid '+money(o.total)+(o.discount?' \u00b7 discount -'+money(o.discount)+(o.code?' ('+o.code+')':''):'')+' \u00b7 shipping '+money(o.shipping)+' \u00b7 tax '+money(o.tax),'Stripe: '+o.id].join('\n');
+      info.textContent=[o.email+(o.phone?' \u00b7 '+o.phone:''),(o.pickup?'LOCAL PICKUP (no shipping address)':addr(o.address).join('\n')),'Paid '+money(o.total)+(o.discount?' \u00b7 discount -'+money(o.discount)+(o.code?' ('+o.code+')':''):'')+' \u00b7 shipping '+money(o.shipping)+' \u00b7 tax '+money(o.tax),'Stripe: '+o.id].join('\n');
       d.appendChild(info);
       var rf=el('div','row'); rf.style.gridTemplateColumns='repeat(auto-fill,minmax(180px,1fr))';
       var ra=inp('number',o.refunded>0?String(o.refunded):'',{min:0,step:'0.01',placeholder:'Amount refunded'});
@@ -167,6 +167,17 @@
       rf.appendChild(field('Refund you gave (record only, refund in Stripe first)',ra)); d.appendChild(rf);
       var rbar=el('div','bar'); rbar.appendChild(rb); rbar.appendChild(fb); rbar.appendChild(rm); d.appendChild(rbar);
       var f=el('div','row'); f.style.gridTemplateColumns='repeat(auto-fill,minmax(180px,1fr))';
+      if(o.pickup){
+        var pf=el('div','row'); var pn=el('textarea'); pn.rows=3; pn.maxLength=600; pn.style.width='100%'; pn.placeholder='Pickup address and times, e.g. 123 Main St, Mississauga. Weekdays 5-8 pm, text 647-839-7645 when you arrive.';
+        try{pn.value=localStorage.getItem('pickup_note')||'';}catch(e){}
+        var pnt=chk('Email the customer',!o.notified); pf.appendChild(field('Pickup details (emailed to the customer)',pn)); pf.appendChild(pnt); d.appendChild(pf);
+        var pb=el('button','btn solid',o.status==='shipped'?'Save and resend email':'Mark ready for pickup'); pb.type='button'; var pm=msgBox(); var pr=el('div','bar'); pr.appendChild(pb);
+        if(o.status==='shipped'){var pu=el('button','btn','Undo ready'); pu.type='button'; pu.addEventListener('click',function(){pu.disabled=true;call('order_unship',{id:o.id}).then(refresh).catch(function(e){pu.disabled=false;flash(pm,false,e.message);});}); pr.appendChild(pu);}
+        pr.appendChild(pm); d.appendChild(pr);
+        pb.addEventListener('click',function(){pb.disabled=true;flash(pm,true,'Saving...');try{localStorage.setItem('pickup_note',pn.value);}catch(e){}
+          call('order_ship',{id:o.id,carrier:'Local pickup',tracking:'',note:pn.value,notify:pnt.cb.checked}).then(function(r){flash(pm,true,r.emailed?'Marked ready. Email sent to '+o.email+'.':'Marked ready.');return refresh();}).catch(function(e){pb.disabled=false;flash(pm,false,e.message);refresh();});});
+        return d;
+      }
       var cs=el('select'); CARR.forEach(function(c){var op=el('option',null,c);op.value=c;cs.appendChild(op);}); cs.value=o.carrier||'Canada Post';
       var tn=inp('text',o.tracking||'',{maxlength:40,placeholder:'Tracking number'});
       var nt=chk('Email the customer',!o.notified);

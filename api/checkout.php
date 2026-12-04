@@ -24,17 +24,17 @@ $cart = price_cart(is_array($in['items'] ?? null) ? $in['items'] : [], catalog()
 $disc = best_discount(trim((string)($in['code'] ?? '')), $cart['subtotal_cents']);
 if ($disc['amount_cents'] <= 0 && !$disc['free_shipping'] && $disc['code'] === '') $disc = null;
 
-$shipPrice = ship_price($cart['kg'], $tiers);
+$pickup = !empty($in['pickup']);   // local pickup in Mississauga: no shipping address, no shipping charge
+$shipPrice = $pickup ? 0.0 : ship_price($cart['kg'], $tiers);
 if ($shipPrice === null) fail(400, 'This order is too heavy for online checkout. Please email us to arrange shipping.');
 if ($disc && $disc['free_shipping']) $shipPrice = 0.0;
 
 $params = [
     'mode' => 'payment',
-    'success_url' => $base . '/order-complete/?session_id={CHECKOUT_SESSION_ID}',
+    'success_url' => $base . '/order-complete/?session_id={CHECKOUT_SESSION_ID}' . ($pickup ? '&pickup=1' : ''),
     'cancel_url' => $base . '/cart/',
-    'shipping_address_collection' => ['allowed_countries' => ['CA']],
     'phone_number_collection' => ['enabled' => 'true'],
-    'billing_address_collection' => 'auto',
+    'billing_address_collection' => ($pickup && $autoTax) ? 'required' : 'auto',
     'line_items' => [],
     'shipping_options' => [[
         'shipping_rate_data' => [
@@ -45,6 +45,8 @@ $params = [
         ],
     ]],
 ];
+if ($pickup) { unset($params['shipping_options']); }
+else $params['shipping_address_collection'] = ['allowed_countries' => ['CA']];
 if ($autoTax) $params['automatic_tax'] = ['enabled' => 'true'];
 foreach ($cart['lines'] as $l) {
     $params['line_items'][] = ['quantity' => $l['qty'], 'price_data' => [
@@ -54,6 +56,7 @@ $chunks = []; $cur = '';
 foreach ($cart['lines'] as $l) { $e = $l['slug'] . ':' . $l['key'] . ':' . $l['qty'] . ';'; if (strlen($cur) + strlen($e) > 450) { $chunks[] = $cur; $cur = ''; } $cur .= $e; }
 if ($cur !== '') $chunks[] = $cur;
 $params['metadata'] = [];
+if ($pickup) $params['metadata']['pickup'] = '1';
 foreach ($chunks as $i => $ch) $params['metadata']['items_' . ($i + 1)] = $ch;
 if ($cart['gift']) {
     $params['line_items'][] = ['quantity' => 1, 'price_data' => ['currency' => 'cad', 'unit_amount' => 0, 'tax_behavior' => 'exclusive', 'product_data' => ['name' => 'FREE GIFT: ' . $cart['gift']]]];

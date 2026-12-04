@@ -171,14 +171,16 @@ if ($action === 'order_ship' || $action === 'order_unship') {
     store_update(function ($st) use ($id, $action, $carrier, $tracking, &$found) {
         if (!isset($st['orders'])) $st['orders'] = []; foreach ($st['orders'] as &$o) { if (($o['id'] ?? '') !== $id) continue;
             if ($action === 'order_unship') { $o['status'] = 'new'; $o['shipped_at'] = ''; }
-            else { $o['status'] = 'shipped'; $o['carrier'] = $carrier; $o['tracking'] = $tracking; if (empty($o['shipped_at'])) $o['shipped_at'] = date('c'); }
+            else { $o['status'] = 'shipped'; $o['carrier'] = !empty($o['pickup']) ? 'Local pickup' : $carrier; $o['tracking'] = $tracking; if (empty($o['shipped_at'])) $o['shipped_at'] = date('c'); }
             $found = $o; break; }
         unset($o); return $st; });
     if (!$found) fail(404, 'Order not found.');
     $sent = null;
     if ($action === 'order_ship' && $notify) {
         if (!valid_email((string)$found['email'])) fail(400, 'Marked as shipped, but this order has no valid customer email, so nothing was sent.');
-        $sent = send_shipped_email($found);
+        $note = trim((string)($in['note'] ?? ''));
+        if (!empty($found['pickup']) && $note === '') fail(400, 'Type the pickup address and times so the customer knows where to go.');
+        $sent = !empty($found['pickup']) ? send_pickup_ready_email($found, mb_substr($note, 0, 600)) : send_shipped_email($found);
         if ($sent) store_update(function ($st) use ($id) { if (!isset($st['orders'])) $st['orders'] = []; foreach ($st['orders'] as &$o) { if (($o['id'] ?? '') === $id) { $o['notified'] = true; $o['notified_at'] = date('c'); } } unset($o); return $st; });
         else fail(500, 'Marked as shipped, but the email could not be sent.' . (!empty($GLOBALS['mail_err']) ? ' Reason: ' . $GLOBALS['mail_err'] : ''));
     }
