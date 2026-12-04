@@ -145,6 +145,9 @@
     var sel=el('select'); [['todo','To ship'],['shipped','Shipped'],['all','All orders']].forEach(function(o){var op=el('option',null,o[1]);op.value=o[0];sel.appendChild(op);});
     var sb=inp('text','',{placeholder:'Name, email or order number'});
     bar.appendChild(field('Show',sel)); bar.appendChild(field('Search',sb)); card.appendChild(bar);
+    var tb=el('div','row'); tb.style.gridTemplateColumns='repeat(auto-fill,minmax(220px,1fr))'; var te=inp('email','',{placeholder:'your@email.com',maxlength:120}); var tbtn=el('button','btn','Add $0 test order'); tbtn.type='button'; var tm=msgBox();
+    tbtn.addEventListener('click',function(){tbtn.disabled=true;call('order_test_add',{email:te.value}).then(function(){flash(tm,true,'Test order added. Now go to /account/ and request a login code with that email.');tbtn.disabled=false;return refresh();}).catch(function(e){tbtn.disabled=false;flash(tm,false,e.message);});});
+    tb.appendChild(field('Try the customer login: add a test order for this email',te)); card.appendChild(tb); var tbar=el('div','bar'); tbar.appendChild(tbtn); tbar.appendChild(tm); card.appendChild(tbar);
     var CARR=['Canada Post','Purolator','Canpar','UPS','FedEx','DHL','Other'];
     function money(n){return '$'+Number(n||0).toFixed(2);}
     function addr(a){a=a||{};var l=[a.line1,a.line2,[a.city,a.state].filter(Boolean).join(', '),a.postal_code,a.country].filter(Boolean);return l;}
@@ -153,7 +156,9 @@
       var d=el('div','ordrow'); d.style.cssText='border:1px solid #3a3a3c;border-radius:12px;padding:14px;margin:12px 0';
       var head=el('div'); head.style.cssText='display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:baseline';
       head.appendChild(el('strong',null,'#'+o.number+' \u00b7 '+(o.name||'(no name)')+' \u00b7 '+money(o.total)+(o.refunded>0?' \u00b7 refunded '+money(o.refunded):'')));
-      var st=el('span',null,o.pickup?(o.status==='shipped'?'Ready for pickup '+(o.shipped_at||'').slice(0,10):'PICKUP \u00b7 '+o.date):(o.status==='shipped'?'Shipped '+(o.shipped_at||'').slice(0,10):'To ship \u00b7 '+o.date)); st.style.cssText='padding:3px 10px;border-radius:999px;font-size:14px;background:'+(o.status==='shipped'?'#2f5d2f':'#7a5a12')+';color:#fff'; head.appendChild(st); d.appendChild(head);
+      var st=el('span',null,o.test?'TEST ORDER \u00b7 '+o.email:o.pickup?(o.status==='shipped'?'Ready for pickup '+(o.shipped_at||'').slice(0,10):'PICKUP \u00b7 '+o.date):(o.status==='shipped'?'Shipped '+(o.shipped_at||'').slice(0,10):'To ship \u00b7 '+o.date)); st.style.cssText='padding:3px 10px;border-radius:999px;font-size:14px;background:'+(o.status==='shipped'?'#2f5d2f':'#7a5a12')+';color:#fff'; head.appendChild(st); d.appendChild(head);
+      if(o.test){var tdel=el('button','btn','Delete this test order'); tdel.type='button'; var tdm=msgBox(); var tr=el('div','bar'); tr.appendChild(tdel); tr.appendChild(tdm); d.appendChild(tr);
+        tdel.addEventListener('click',function(){tdel.disabled=true;call('order_test_delete',{id:o.id}).then(refresh).catch(function(e){tdel.disabled=false;flash(tdm,false,e.message);});}); return d;}
       var ul=el('ul'); ul.style.margin='8px 0'; (o.items||[]).forEach(function(i){ul.appendChild(el('li',null,i.qty+' x '+i.name+' - '+i.label));});
       if(o.gift){var g=el('li',null,'FREE GIFT TO PACK: '+o.gift); g.style.fontWeight='700'; ul.appendChild(g);} d.appendChild(ul);
       var info=el('p','hint',''); info.style.whiteSpace='pre-line';
