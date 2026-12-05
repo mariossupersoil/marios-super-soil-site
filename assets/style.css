@@ -265,7 +265,7 @@ a.pick{display:flex}
 .codebox .btn{min-height:48px;display:inline-flex;align-items:center}
 .codemsg{margin:0 0 8px;min-height:1.2em;color:var(--leaf)}
 .codemsg.err{color:#ffb4a8}
-.delivery{border:1px solid var(--line);border-radius:12px;margin:14px 0;padding:10px 14px}.delivery label{display:block;margin:6px 0}.memberbox{margin:0 0 14px;color:var(--leaf)}.memberbox a{color:inherit;text-decoration:underline}
+.delivery{border:1px solid var(--line);border-radius:12px;margin:14px 0;padding:10px 14px}.delivery label{display:block;margin:6px 0}.memberbox{margin:0 0 14px;color:var(--leaf)}.memberbox a:not(.btn){color:inherit;text-decoration:underline}.memberbox .btn{text-decoration:none}
 .wasprice{color:var(--muted);font:400 22px/1 var(--text);margin-right:6px}
 .salebadge{display:inline-block;background:#c0392b;color:#fff;font:600 13px/1 var(--text);letter-spacing:.1em;text-transform:uppercase;padding:6px 9px;border-radius:6px;vertical-align:middle;margin-left:8px}
 .salebadge.tile{position:absolute;top:8px;left:8px;margin:0}

@@ -176,7 +176,8 @@
       var T=ac.tiers||[], t1=T[1], tN=T[T.length-1];
       if(!ac.logged_in){
         if(t1) mp.appendChild(document.createTextNode('Members save up to '+tN.percent+'% on every order, starting once you have spent '+money(t1.at)+' on goods. Already a customer? '));
-        var ml2=el('a',null,'Log in'); ml2.href='/account/?from=cart'; mp.appendChild(ml2); mp.appendChild(document.createTextNode(' to see your tier.'));
+        mp.appendChild(el('br'));
+        var ml2=el('a','btn','Log in to get more discounts'); ml2.href='/account/?from=cart'; ml2.style.marginTop='10px'; mp.appendChild(ml2);
       }else if(ac.eligible){
         mp.textContent='Your '+ac.tier+' reward ('+ac.percent+'% off) is on, but the code you entered saves you more, so it is used instead.';
       }else if(ac.next){
