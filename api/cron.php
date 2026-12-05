@@ -33,7 +33,7 @@ if (!empty($set['reminders']['enabled'])) {
         $body = 'Hi' . ($first !== '' ? " $first" : '') . ",\n\nIt has been about $days days since your Mario's Super Soil order (" . implode(', ', array_keys($names)) . "). If your plants are ready for another feeding, you can reorder here:\n\n";
         foreach ($links as $n => $u) $body .= "$n: $u\n";
         $body .= "\nNot sure how much to use? The soil amendment calculator works it out for your plants and bed: " . site_url() . "/soil-calculator/\n\nThanks for growing with us.\n\nMario's Super Soil\n$addr\n\nYou are getting this because you bought from us. Unsubscribe any time: " . site_url() . '/api/unsubscribe.php?t=' . $orders[0]['token'] . "\n";
-        if (send_mail($email, "Time to restock your garden?", $body, null, owner_email())) { $sent++; $emails[] = $email; }
+        if (send_mail($email, "Time to restock your garden?", $body, null, reply_email())) { $sent++; $emails[] = $email; }
     }
     if ($emails) store_update(function (array $s) use ($emails) { foreach ($s['customers'] ?? [] as $i => $c) { if (in_array($c['email'], $emails, true) && empty($c['reminded']) && $c['remind_on'] <= today_toronto()) $s['customers'][$i]['reminded'] = true; } return $s; });
     $log[] = "reminders sent: " . ($sent ?? 0);

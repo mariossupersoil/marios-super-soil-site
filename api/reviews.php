@@ -32,5 +32,5 @@ if (preg_match('#https?://|www\.|<a\s#i', $title . ' ' . $text . ' ' . $name)) f
 if ($contact !== '' && !valid_email($contact)) fail(400, 'That email address does not look right.');
 $r = ['id' => bin2hex(random_bytes(5)), 'slug' => $slug, 'name' => $name, 'rating' => $rating, 'title' => $title, 'text' => $text, 'date' => today_toronto(), 'status' => 'pending', 'source' => 'customer', 'contact' => $contact];
 store_update(function (array $st) use ($r) { $st['reviews'][] = $r; $st['reviews'] = array_slice($st['reviews'], -2000); return $st; });
-send_mail(owner_email(), 'New review waiting for approval', "{$r['name']} left {$r['rating']} stars on {$base[$slug]['name']}:\n\n{$r['text']}\n\nApprove or delete it in your admin page: " . site_url() . "/admin/\n");
+send_mail(notify_email(), 'New review waiting for approval', "{$r['name']} left {$r['rating']} stars on {$base[$slug]['name']}:\n\n{$r['text']}\n\nApprove or delete it in your admin page: " . site_url() . "/admin/\n");
 out_json(['ok' => true]);

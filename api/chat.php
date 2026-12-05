@@ -148,6 +148,6 @@ if (is_array($out) && ((($out['unsure'] ?? false) === true) || $hasContact) && b
         $lines[] = 'Ask Mario: ' . $reply;
         $body = "A visitor asked Ask Mario something it could not fully answer.\n\n" . implode("\n\n", $lines)
             . "\n\nIf the visitor typed an email address or phone number above, you can reply to them. Otherwise nobody has been told you will follow up.\n";
-        send_mail(owner_email(), $hasContact ? 'Ask Mario: a visitor left their contact details' : 'Ask Mario: a question needs you', $body);
+        send_mail(notify_email(), $hasContact ? 'Ask Mario: a visitor left their contact details' : 'Ask Mario: a question needs you', $body);
     } catch (Throwable $e) { error_log('askmario mail: ' . $e->getMessage()); }
 }

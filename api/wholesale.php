@@ -18,5 +18,5 @@ if ($f['phone'] === '') fail(400, 'Please enter a phone number.');
 $f['id'] = bin2hex(random_bytes(5)); $f['date'] = today_toronto(); $f['status'] = 'new';
 store_update(function (array $st) use ($f) { $st['wholesale_leads'][] = $f; $st['wholesale_leads'] = array_slice($st['wholesale_leads'], -500); return $st; });
 $body = "New wholesale application\n\nBusiness: {$f['business']}\nContact: {$f['contact']}\nEmail: {$f['email']}\nPhone: {$f['phone']}\nCity: {$f['city']}\nType of store: {$f['type']}\nExpected monthly order: {$f['volume']}\nWebsite: {$f['website_url']}\n\nMessage:\n{$f['message']}\n";
-send_mail(owner_email(), 'Wholesale application: ' . $f['business'], $body, null, $f['email']);
+send_mail(notify_email(), 'Wholesale application: ' . $f['business'], $body, null, $f['email']);
 out_json(['ok' => true]);
