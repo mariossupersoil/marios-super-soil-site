@@ -303,7 +303,7 @@ function record_paid_session(array $s): void {
     if ($new) {   // tell the owner about the order, including which free gift was picked
         $body = (!empty($orderRec['pickup']) ? "LOCAL PICKUP ORDER (no shipping needed). Email the customer the pickup details from the admin page when it is ready.\n\n" : '') . "New paid order" . ($cd['name'] ?? '' ? ' from ' . clean_line((string)$cd['name'], 60) : '') . ".\n\n" . implode("\n", $lines) . "\n"
             . ($gift ? "\nFREE GIFT TO PACK: " . $gname . "\n" : '') . "\nCustomer email: " . ($cd['email'] ?? '') . "\nStripe order: " . $sid . "\nSee the full order and send the shipping update here: " . site_url() . "/admin/ (Orders section).\n";
-        send_mail(owner_email(), ($gift ? 'New order (free gift: ' . $gname . ')' : 'New order'), $body);
+        send_mail(notify_email(), ($gift ? 'New order (free gift: ' . $gname . ')' : 'New order'), $body);
     }
 }
 
@@ -323,6 +323,10 @@ function settings(): array {
 }
 function site_url(): string { return rtrim((string)(cfg()['site_url'] ?? 'https://mariossupersoil.ca'), '/'); }
 function owner_email(): string { return (string)(cfg()['owner_email'] ?? 'mario@mariossupersoil.ca'); }
+/** Where alerts for the owner are delivered. Normally the same as owner_email(); set 'notify_email' in config.php to use another inbox for a while. */
+function notify_email(): string { $e = (string)(cfg()['notify_email'] ?? ''); return valid_email($e) ? $e : owner_email(); }
+/** Where customer replies go. Normally owner_email(); set 'reply_email' in config.php to use another inbox for a while. */
+function reply_email(): string { $e = (string)(cfg()['reply_email'] ?? ''); return valid_email($e) ? $e : owner_email(); }
 
 /** Allow at most $max hits per $window seconds for this key (per visitor). Returns false when over the limit. */
 function rate_ok(string $name, int $max, int $window = 3600): bool {
@@ -399,7 +403,7 @@ function do_backup(bool $email): string {
     $all = glob($dir . '/store-*.json') ?: []; sort($all);
     foreach (array_slice($all, 0, max(0, count($all) - 12)) as $old) @unlink($old);
     if ($email) {
-        $ok = send_mail(owner_email(), "Weekly backup of your shop data ($name)", "Attached is this week's backup of your shop data (prices, stock, sales, discount codes, subscribers, reviews, wholesale leads, customers). Keep it somewhere safe; it contains customer email addresses.\n", ['name' => $name, 'data' => $data]);
+        $ok = send_mail(notify_email(), "Weekly backup of your shop data ($name)", "Attached is this week's backup of your shop data (prices, stock, sales, discount codes, subscribers, reviews, wholesale leads, customers). Keep it somewhere safe; it contains customer email addresses.\n", ['name' => $name, 'data' => $data]);
         return $ok ? "saved $name and emailed it" : "saved $name (email failed)";
     }
     return "saved $name";
@@ -445,7 +449,7 @@ function send_pickup_ready_email(array $o, string $note): bool {
     if (!empty($o['gift'])) $lines[] = '1 x ' . $o['gift'] . ' (free gift)';
     $body = 'Hi' . ($o['name'] !== '' ? ' ' . $o['name'] : '') . ",\n\nYour Mario's Super Soil order #" . $o['number'] . " is ready for local pickup.\n\n" . implode("\n", $lines) . "\n\n"
         . "Pickup details:\n" . trim($note) . "\n\nPlease bring this email or your order number. If the time does not work, just reply to this email.\n\nThank you for growing with us.\nMario's Super Soil\n";
-    return send_mail($o['email'], "Your Mario's Super Soil order #" . $o['number'] . ' is ready for pickup', $body, null, owner_email());
+    return send_mail($o['email'], "Your Mario's Super Soil order #" . $o['number'] . ' is ready for pickup', $body, null, reply_email());
 }
 
 function send_shipped_email(array $o): bool {
@@ -458,5 +462,5 @@ function send_shipped_email(array $o): bool {
     // unsubscribe link (stops restock reminders and sale emails; this shipping notice is only sent once per order)
     $tok = ''; foreach (store()['customers'] ?? [] as $c) { if (strtolower($c['email']) === strtolower((string)$o['email'])) { $tok = (string)$c['token']; break; } }
     if ($tok !== '') $body .= "\nDon't want sale or restock emails from us? Unsubscribe any time: " . site_url() . '/api/unsubscribe.php?t=' . $tok . "\n";
-    return send_mail($o['email'], "Your Mario's Super Soil order #" . $o['number'] . ' has shipped', $body, null, owner_email());
+    return send_mail($o['email'], "Your Mario's Super Soil order #" . $o['number'] . ' has shipped', $body, null, reply_email());
 }

@@ -43,7 +43,7 @@ if ($action === 'request_code') {
     if ($send) {
         $body = "Your Mario's Super Soil login code is: $code\n\nIt works for " . ACCT_CODE_MINUTES . " minutes. Enter it on the My account page to see your past orders.\n\n"
               . "If you did not ask for this code, you can ignore this email. Nobody can see your orders without it.\n\nMario's Super Soil\n";
-        if (!send_mail($email, "Your Mario's Super Soil login code: $code", $body, null, owner_email())) error_log('account login code email failed');
+        if (!send_mail($email, "Your Mario's Super Soil login code: $code", $body, null, reply_email())) error_log('account login code email failed');
     }
     out_json(['ok' => true]);   // same answer whether or not the email has orders
 }
