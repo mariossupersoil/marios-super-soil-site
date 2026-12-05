@@ -192,6 +192,19 @@ function apply_code(string $raw, int $subtotalCents): array {
     return ['d' => $d, 'code' => $code, 'amount_cents' => $amount, 'free_shipping' => !empty($d['free_shipping'])];
 }
 
+const PICKUP_TAX_PERCENT = 13;   // Ontario HST, charged on local pickup orders
+
+/** Stripe tax-rate id for the pickup HST. Created once, then remembered in the store. */
+function pickup_tax_rate_id(): string {
+    $id = (string)(store()['pickup_tax_rate'][PICKUP_TAX_PERCENT] ?? '');
+    if ($id !== '') return $id;
+    $r = stripe_call('POST', '/v1/tax_rates', ['display_name' => 'HST', 'description' => 'Ontario HST (local pickup)', 'jurisdiction' => 'Ontario',
+        'percentage' => (string)PICKUP_TAX_PERCENT, 'inclusive' => 'false', 'country' => 'CA', 'state' => 'ON']);
+    $id = (string)($r['id'] ?? ''); if ($id === '') fail(502, 'Could not set up the pickup tax. Please try again or choose shipping.');
+    store_update(function (array $st) use ($id) { $st['pickup_tax_rate'][PICKUP_TAX_PERCENT] = $id; return $st; });
+    return $id;
+}
+
 function stripe_call(string $method, string $path, array $params = []): array {
     $c = cfg(); $sk = $c['stripe_secret_key'] ?? '';
     $base = $c['stripe_base'] ?? 'https://api.stripe.com';
