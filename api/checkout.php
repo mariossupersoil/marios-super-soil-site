@@ -34,7 +34,7 @@ $params = [
     'success_url' => $base . '/order-complete/?session_id={CHECKOUT_SESSION_ID}' . ($pickup ? '&pickup=1' : ''),
     'cancel_url' => $base . '/cart/',
     'phone_number_collection' => ['enabled' => 'true'],
-    'billing_address_collection' => ($pickup && $autoTax) ? 'required' : 'auto',
+    'billing_address_collection' => 'auto',
     'line_items' => [],
     'shipping_options' => [[
         'shipping_rate_data' => [
@@ -47,10 +47,14 @@ $params = [
 ];
 if ($pickup) { unset($params['shipping_options']); }
 else $params['shipping_address_collection'] = ['allowed_countries' => ['CA']];
-if ($autoTax) $params['automatic_tax'] = ['enabled' => 'true'];
+// Local pickup is always taxed at the Ontario rate, since the sale happens in Mississauga. Shipped orders use Stripe's automatic tax.
+$pickupTax = $pickup ? pickup_tax_rate_id() : '';
+if ($autoTax && !$pickup) $params['automatic_tax'] = ['enabled' => 'true'];
 foreach ($cart['lines'] as $l) {
-    $params['line_items'][] = ['quantity' => $l['qty'], 'price_data' => [
+    $li = ['quantity' => $l['qty'], 'price_data' => [
         'currency' => 'cad', 'unit_amount' => $l['unit_cents'], 'tax_behavior' => 'exclusive', 'product_data' => ['name' => $l['name']]]];
+    if ($pickupTax !== '') $li['tax_rates'] = [$pickupTax];
+    $params['line_items'][] = $li;
 }
 $chunks = []; $cur = '';
 foreach ($cart['lines'] as $l) { $e = $l['slug'] . ':' . $l['key'] . ':' . $l['qty'] . ';'; if (strlen($cur) + strlen($e) > 450) { $chunks[] = $cur; $cur = ''; } $cur .= $e; }
