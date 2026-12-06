@@ -1,0 +1,16 @@
+{
+ "note": "Maps the first words of an ingredient name in the stock sheet to the product on the site. unit is kg (bags sold by weight) or L (bags sold by litre).",
+ "map": {
+  "crab meal": {"slug": "crab-meal", "unit": "kg"},
+  "bone meal": {"slug": "bone-meal", "unit": "kg"},
+  "oyster shell flour": {"slug": "oyster-shell-flour", "unit": "kg"},
+  "blood meal": {"slug": "blood-meal", "unit": "kg"},
+  "kelp meal": {"slug": "kelp-meal", "unit": "kg"},
+  "feather meal": {"slug": "feather-meal", "unit": "kg"},
+  "worm castings": {"slug": "worm-castings", "unit": "L"},
+  "compost trio": {"slug": "compost-blend", "unit": "L"},
+  "karanja cake": {"slug": "karanja-cake", "unit": "kg"},
+  "kms": {"slug": "kms", "unit": "kg"},
+  "humic acid": {"slug": "humic-acid", "unit": "kg"}
+ }
+}

@@ -65,7 +65,7 @@ if ($action === 'save_products') {
             else $v = round((float)$v, 2) ?: null;
             $prices[$slug][$k] = $v;
             if (empty($s['available'])) $unavail[$slug][] = $k;
-            if (!empty($s['stock_changed'])) {
+            if (!empty($s['stock_changed']) && !isset(store()['pool'][$slug])) {
                 $sv = $s['stock'] ?? '';
                 if ($sv === '' || $sv === null) $stockSet[$slug][$k] = null;
                 elseif (!is_numeric($sv) || $sv < 0 || $sv > 1000000 || (int)$sv != $sv) fail(400, "Stock for {$p['name']} {$k} must be a whole number.");

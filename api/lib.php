@@ -50,9 +50,56 @@ function best_sale(array $sales, string $slug, string $key, float $price): ?arra
     return $best;
 }
 
+/** Size of one bag in the stock sheet's unit: kg for weight sizes, litres for sizes like 1.5l / 20l. */
+function pool_unit_size(string $key, array $size, string $unit): float {
+    if ($unit === 'L') return preg_match('/^([0-9.]+)l$/i', $key, $m) ? (float)$m[1] : 0.0;
+    return (float)($size['weight_kg'] ?? 0);
+}
+/** Parse "21.81 kg", "48.1 lb" or "60.0 L" into [amount, unit] (lb is converted to kg), or null. */
+function parse_amount(string $t): ?array {
+    if (!preg_match('/^\s*([0-9]+(?:\.[0-9]+)?)\s*(kg|lb|lbs|l)\b/i', $t, $m)) return null;
+    $u = strtolower($m[2]); $a = (float)$m[1];
+    if ($u === 'lb' || $u === 'lbs') return [round($a * 0.45359237, 3), 'kg'];
+    return [$a, $u === 'l' ? 'L' : 'kg'];
+}
+/** Pull the stock sheet (published as CSV) at most every 5 minutes. A row only replaces the site's figure when the sheet changed since the last pull,
+ *  so bags sold on the site since then stay taken off until Mario updates the sheet. */
+function stock_sync_maybe(bool $force = false): array {
+    $url = trim((string)(cfg()['stock_sheet_csv'] ?? '')); if ($url === '') return ['ok' => false, 'msg' => 'No sheet link set (stock_sheet_csv in config.php).'];
+    $st0 = store();
+    if (!$force && time() - (int)($st0['pool_synced_at'] ?? 0) < 300) return ['ok' => true, 'msg' => 'cached'];
+    $ctx = stream_context_create(['http' => ['timeout' => 8, 'follow_location' => 1, 'user_agent' => 'MariosSite/1'], 'ssl' => ['verify_peer' => true]]);
+    $csv = @file_get_contents($url, false, $ctx); $err = '';
+    $map = jread(__DIR__ . '/stockmap.json')['map'] ?? []; $rows = [];
+    if ($csv === false || stripos($csv, 'ingredient') === false) $err = 'Could not read the sheet. Check that it is published to the web as CSV.';
+    else {
+        $lines = preg_split('/\r\n|\n|\r/', trim($csv)); $hdr = null;
+        foreach ($lines as $ln) {
+            $c = str_getcsv($ln); if ($hdr === null) { $hdr = array_map(fn($x) => strtolower(trim($x)), $c); continue; }
+            $name = strtolower(trim($c[array_search('ingredient', $hdr)] ?? '')); if ($name === '') continue;
+            foreach ($map as $prefix => $m) {
+                if (strpos($name, $prefix) !== 0) continue;
+                $raw = trim($c[array_search('on hand', $hdr)] ?? ''); $pa = parse_amount($raw); if (!$pa || $pa[1] !== $m['unit']) continue 2;
+                $rows[$m['slug']] = ['amt' => $pa[0], 'unit' => $pa[1], 'seen' => $raw . '|' . trim($c[array_search('last updated', $hdr)] ?? '')];
+                continue 2;
+            }
+        }
+        if (!$rows) $err = 'The sheet was read but no ingredients matched.';
+    }
+    store_update(function ($st) use ($rows, $err) {
+        $st['pool_synced_at'] = time(); $st['pool_error'] = $err;
+        foreach ($rows as $slug => $r) {
+            $cur = $st['pool'][$slug] ?? null;
+            if (!$cur || ($cur['seen'] ?? '') !== $r['seen']) $st['pool'][$slug] = $r + ['set_at' => time()];
+        }
+        return $st;
+    });
+    return ['ok' => $err === '', 'msg' => $err ?: 'synced ' . count($rows) . ' ingredients', 'count' => count($rows)];
+}
+
 function catalog(bool $admin = false): array {
     $base = jread(__DIR__ . '/prices.json')['products'] ?? [];
-    $st = store(); $out = []; $sales = $st['sales'] ?? [];
+    $st = store(); $out = []; $sales = $st['sales'] ?? []; $pool = $st['pool'] ?? [];
     foreach ($base as $slug => $p) {
         $sizes = [];
         foreach ($p['sizes'] as $k => $s) {
@@ -70,7 +117,7 @@ function catalog(bool $admin = false): array {
             if (!$admin && !$avail) continue;
             $sale = $price !== null ? best_sale($sales, $slug, $k, $price) : null;
             if ($soon && !$admin) { $price = null; $sale = null; }   // coming soon: shown on the site but cannot be bought
-            $sizes[$k] = ['coming_soon' => $soon, 'label' => $s['label'], 'price' => $price, 'sale_price' => $sale['price'] ?? null, 'sale_label' => $sale['label'] ?? '', 'sale_ends' => $sale['ends'] ?? '', 'weight_kg' => (float)($s['weight_kg'] ?? 0), 'available' => $avail, 'derived' => $pack > 1, 'stock' => ($pack > 1 && $from !== '') ? ((isset($st['stock'][$slug][$from]) && is_int($st['stock'][$slug][$from])) ? intdiv($st['stock'][$slug][$from], $pack) : null) : ((isset($st['stock'][$slug][$k]) && is_int($st['stock'][$slug][$k])) ? $st['stock'][$slug][$k] : null)];
+            $sizes[$k] = ['coming_soon' => $soon, 'label' => $s['label'], 'price' => $price, 'sale_price' => $sale['price'] ?? null, 'sale_label' => $sale['label'] ?? '', 'sale_ends' => $sale['ends'] ?? '', 'weight_kg' => (float)($s['weight_kg'] ?? 0), 'available' => $avail, 'derived' => $pack > 1, 'stock' => isset($pool[$slug]) ? (($us = pool_unit_size($k, $s, $pool[$slug]['unit'])) > 0 ? (int)floor(($pool[$slug]['amt'] + 1e-9) / $us) : null) : (($pack > 1 && $from !== '') ? ((isset($st['stock'][$slug][$from]) && is_int($st['stock'][$slug][$from])) ? intdiv($st['stock'][$slug][$from], $pack) : null) : ((isset($st['stock'][$slug][$k]) && is_int($st['stock'][$slug][$k])) ? $st['stock'][$slug][$k] : null))];
         }
         $out[$slug] = ['name' => $p['name'], 'img' => $p['img'], 'enabled' => !in_array($slug, $st['disabled_products'] ?? [], true), 'sizes' => $sizes];
     }
@@ -94,7 +141,7 @@ function norm_code(string $c): string { return strtoupper(preg_replace('/[^A-Za-
 /** Validate cart items against the catalog. Returns lines + totals, or fails with a message. */
 function price_cart(array $items, array $cat, string $giftChoice = ''): array {
     $items = array_slice($items, 0, 30); if (!$items) fail(400, 'Your cart is empty.');
-    $lines = []; $sub = 0; $kg = 0.0;
+    $lines = []; $sub = 0; $kg = 0.0; $poolNeed = []; $poolNow = store()['pool'] ?? [];
     foreach ($items as $it) {
         $slug = (string)($it['slug'] ?? ''); $key = (string)($it['size'] ?? ''); $qty = (int)($it['qty'] ?? 0);
         $p = $cat[$slug] ?? null; $s = $p['sizes'][$key] ?? null;
@@ -104,6 +151,10 @@ function price_cart(array $items, array $cat, string $giftChoice = ''): array {
         if ($qty < 1 || $qty > 20) fail(400, 'Quantity must be between 1 and 20.');
         if ($s['stock'] !== null && $s['stock'] <= 0) fail(400, $p['name'] . ' (' . $s['label'] . ') is out of stock.');
         if ($s['stock'] !== null && $qty > $s['stock']) fail(400, 'Only ' . $s['stock'] . ' of ' . $p['name'] . ' (' . $s['label'] . ') left. Please lower the quantity.');
+        if (isset($poolNow[$slug])) {   // sold from one shared pile of ingredient: all sizes of it in the cart together must fit
+            $poolNeed[$slug] = ($poolNeed[$slug] ?? 0) + pool_unit_size($key, $s, $poolNow[$slug]['unit']) * $qty;
+            if ($poolNeed[$slug] > $poolNow[$slug]['amt'] + 1e-9) fail(400, 'Sorry, there is not enough ' . $p['name'] . ' in stock for everything in your cart. Please lower the quantity.');
+        }
         $cents = (int)round(($s['sale_price'] ?? $s['price']) * 100);
         $lines[] = ['name' => $p['name'] . ' - ' . $s['label'], 'unit_cents' => $cents, 'qty' => $qty, 'slug' => $slug, 'key' => $key];
         $sub += $cents * $qty; $kg += $s['weight_kg'] * $qty;
@@ -285,6 +336,7 @@ function record_paid_session(array $s): void {
         foreach ($items as [$slug, $key, $qty]) {
             $pk = $baseP[$slug]['sizes'][$key] ?? [];
             if ((int)($pk['pack_of'] ?? 0) > 1 && !empty($pk['pack_from'])) { $key = (string)$pk['pack_from']; $qty *= (int)$pk['pack_of']; }
+            if (isset($st['pool'][$slug])) { $us = pool_unit_size($key, $baseP[$slug]['sizes'][$key] ?? [], $st['pool'][$slug]['unit']); $st['pool'][$slug]['amt'] = max(0, round($st['pool'][$slug]['amt'] - $us * $qty, 3)); continue; }
             if (isset($st['stock'][$slug][$key]) && is_int($st['stock'][$slug][$key])) $st['stock'][$slug][$key] = max(0, $st['stock'][$slug][$key] - $qty);
         }
         if ($gift && isset($st['settings']['gift']['stock']) && is_int($st['settings']['gift']['stock'])) $st['settings']['gift']['stock'] = max(0, $st['settings']['gift']['stock'] - 1);

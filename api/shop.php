@@ -1,6 +1,7 @@
 <?php
 // Public: the catalog (prices, availability) and shipping tiers the cart needs.
 require __DIR__ . '/lib.php';
+stock_sync_maybe();
 header('Cache-Control: no-cache');
 $cat = catalog();
 foreach ($cat as $slug => &$p) { foreach ($p['sizes'] as &$s) {

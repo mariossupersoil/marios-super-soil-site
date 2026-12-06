@@ -19,6 +19,9 @@ return [
     'stripe_webhook_secret' => 'PASTE-YOUR-STRIPE-WEBHOOK-SECRET-HERE', // whsec_... (see README) so stock is counted down even if a customer closes the tab
     'automatic_tax' => true,   // needs Stripe Tax turned on in your Stripe dashboard
 
+    // Stock sheet: Google Sheets > File > Share > Publish to web > choose the Stock tab and CSV > Publish, then paste the link here.
+    // 'stock_sheet_csv' => 'https://docs.google.com/spreadsheets/d/e/....../pub?gid=0&single=true&output=csv',
+
     // Email (reminders, wholesale and review alerts, weekly backup)
     'owner_email' => 'mario@mariossupersoil.ca',
     // Best way to send: a real mailbox. Hostinger: Emails > create a mailbox, then use these (host smtp.hostinger.com, port 465).

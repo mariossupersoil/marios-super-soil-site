@@ -2,6 +2,7 @@
 // Cart -> Stripe Checkout. Everything is priced on the server; the browser is never trusted for prices.
 declare(strict_types=1);
 require __DIR__ . '/lib.php';
+stock_sync_maybe();
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') fail(405, 'Use POST.');
 $cfg = cfg();
 $sk = $cfg['stripe_secret_key'] ?? '';
