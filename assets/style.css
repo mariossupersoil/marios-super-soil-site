@@ -678,3 +678,5 @@ body>header,body>main,body>footer,body>.topbar,.topbar,main,footer{position:rela
 .ringsec .chip[aria-selected="true"]{background:var(--tc);color:#0e0e0f;border-color:var(--tc)}
 .ringsec .chip .chipn{font-size:.7em;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.14)}
 .ringsec .chip[aria-selected="true"] .chipn,.ringsec .chip:hover .chipn{background:rgba(0,0,0,.2)}
+
+.remind{display:block;margin:14px 0 0;font-size:15px;cursor:pointer}.remind input{width:18px;height:18px;vertical-align:-3px;accent-color:var(--leaf,#8fd673)}

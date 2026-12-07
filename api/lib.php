@@ -465,7 +465,7 @@ function send_tier_email(string $to, string $name, int $rank): bool {
 function send_abandoned_email(array $sess): string {
     $email = strtolower(trim((string)($sess['customer_details']['email'] ?? ''))); $url = (string)($sess['after_expiration']['recovery']['url'] ?? '');
     if ($email === '' || $url === '') return 'no email or recovery link';
-    if (($sess['consent']['promotions'] ?? '') !== 'accepted') return 'no consent';
+    if (($sess['metadata']['remind'] ?? '') !== '1') return 'no consent';   // the shopper ticked our own reminder box in the cart
     $id = (string)($sess['id'] ?? ''); $st = store();
     if (isset($st['abandoned_sent'][$id])) return 'already sent';
     foreach ($st['abandoned_sent'] ?? [] as $r) { if (($r['email'] ?? '') === $email && time() - (int)($r['at'] ?? 0) < 7 * 86400) return 'emailed this week'; }
