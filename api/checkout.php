@@ -79,6 +79,16 @@ if ($disc) {
         $params['discounts'] = [['coupon' => $c['id']]];
     }
 }
-$s = stripe_call('POST', '/v1/checkout/sessions', $params);
+// Abandoned-cart reminder: a 1-hour expiry plus Stripe's recovery link, only when the shopper ticked our own "email me a reminder" box.
+// If Stripe ever refuses these extras, fall back to the plain session so checkout never breaks.
+$s = [];
+if (!empty($in['remind'])) {
+    $withRecovery = $params;
+    $withRecovery['expires_at'] = time() + 3600;
+    $withRecovery['after_expiration'] = ['recovery' => ['enabled' => 'true']];
+    $withRecovery['metadata']['remind'] = '1';
+    $s = stripe_call('POST', '/v1/checkout/sessions', $withRecovery);
+}
+if (!$s) $s = stripe_call('POST', '/v1/checkout/sessions', $params);
 if (empty($s['url'])) fail(502, 'Could not start checkout. Please try again, or contact us to order.');
 out_json(['url' => $s['url']]);

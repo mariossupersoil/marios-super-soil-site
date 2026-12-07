@@ -201,11 +201,15 @@
     else if(tooHeavy) lines.push('This order is too heavy for online checkout. Please email us to arrange shipping.');
     else lines.push('Shipping and tax are added at checkout.');
     root.appendChild(el('p','lede',lines.join(' ')));
+    var rem=el('label','remind'); var remCb=el('input'); remCb.type='checkbox'; try{remCb.checked=sessionStorage.getItem('mss_remind')==='1';}catch(e){}
+    remCb.addEventListener('change',function(){try{sessionStorage.setItem('mss_remind',remCb.checked?'1':'0');}catch(e){}});
+    rem.appendChild(remCb); rem.appendChild(document.createTextNode(' Email me one reminder if I do not finish checking out'));
+    root.appendChild(rem);
     var err=el('div','cartmsg'); err.setAttribute('role','alert');
     var go=el('button','btn solid','Checkout'); go.type='button'; go.disabled=missing||tooHeavy;
     go.addEventListener('click',function(){
       go.disabled=true; err.textContent=''; go.textContent='Opening secure checkout...';
-      post('/api/checkout.php',{items:load().map(function(i){return{slug:i.slug,size:i.size,qty:i.qty};}),code:disc?disc.code:'',gift_choice:GCH,pickup:PK})
+      post('/api/checkout.php',{items:load().map(function(i){return{slug:i.slug,size:i.size,qty:i.qty};}),code:disc?disc.code:'',gift_choice:GCH,pickup:PK,remind:remCb.checked})
         .then(function(j){if(!j.url)throw new Error('Could not start checkout. Please try again.');window.location.href=j.url;})
         .catch(function(e){go.disabled=missing||tooHeavy;go.textContent='Checkout';err.textContent=neterr(e);});
     });
