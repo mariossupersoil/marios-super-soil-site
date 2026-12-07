@@ -30,7 +30,7 @@ if ($action === 'request_code') {
         $now = time();
         $st['login_codes'] = array_filter($st['login_codes'] ?? [], fn($c) => (int)($c['exp'] ?? 0) > $now - 3600);
         $has = false; foreach ($st['orders'] ?? [] as $o) { if (acct_email((string)($o['email'] ?? '')) === $email) { $has = true; break; } }
-        if (!$has) return $st;
+        if (!$has && !partner_codes($email)) return $st;
         $rec = $st['login_codes'][$email] ?? ['sent' => []];
         $sent = array_values(array_filter($rec['sent'] ?? [], fn($t) => $t > $now - 900));
         if (count($sent) >= 3) return $st;   // at most 3 codes per address per 15 minutes
@@ -89,6 +89,18 @@ if ($action === 'orders') {
         ];   // the address, phone and Stripe id are never sent
     }
     out_json(['email' => $email, 'name' => $name, 'count' => count($rows), 'spent' => round($spent, 2), 'loyalty' => loyalty_status($email), 'orders' => $rows]);
+}
+
+if ($action === 'partner') {
+    $email = acct_session_email();
+    if ($email === '') fail(401, 'Please log in.');
+    $codes = partner_codes($email); if (!$codes) fail(403, 'This email does not have a partner code.');
+    $orders = store()['orders'] ?? []; $out = [];
+    foreach ($codes as $d) {
+        $r = partner_stats($d, $orders);
+        $out[] = $r + ['active' => !empty($d['active']), 'discount' => ($d['type'] ?? '') === 'fixed' ? ('$' . number_format((float)$d['value'], 2) . ' off') : ((float)$d['value'] . '% off'), 'expires' => (string)($d['expires'] ?? '')];
+    }
+    out_json(['email' => $email, 'codes' => $out]);   // customer names, emails and addresses are never sent
 }
 
 if ($action === 'logout') {

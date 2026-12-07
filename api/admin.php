@@ -34,7 +34,7 @@ if ($action === 'logout') { session_destroy(); out_json(['ok' => true]); }
 
 if ($action === 'state') {
     $st = store();
-    out_json(['auth' => true, 'csrf' => $_SESSION['csrf'], 'catalog' => catalog(true), 'tiers' => tiers(), 'discounts' => $st['discounts'] ?? [], 'sales' => $st['sales'] ?? [],
+    out_json(['auth' => true, 'csrf' => $_SESSION['csrf'], 'catalog' => catalog(true), 'tiers' => tiers(), 'discounts' => array_map(fn($d) => $d + ['stats' => array_diff_key(partner_stats($d, $st['orders'] ?? []), ['rows' => 1])], $st['discounts'] ?? []), 'sales' => $st['sales'] ?? [],
         'settings' => settings(), 'reviews' => array_reverse($st['reviews'] ?? []), 'leads' => array_reverse($st['wholesale_leads'] ?? []),
         'orders' => array_slice(array_reverse($st['orders'] ?? []), 0, 300), 'subscribers' => count($st['subscribers'] ?? []), 'customers' => count($st['customers'] ?? []), 'last_backup' => $st['last_backup_week'] ?? '']);
 }
@@ -103,9 +103,14 @@ if ($action === 'save_discounts') {
         $exp = (string)($r['expires'] ?? ''); if ($exp !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $exp)) fail(400, "Code $code has a bad expiry date.");
         $start = (string)($r['starts'] ?? ''); if ($start !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $start)) fail(400, "Code $code has a bad start date.");
         if ($start !== '' && $exp !== '' && $start > $exp) fail(400, "Code $code starts after it expires. Check the dates.");
+        $aff = acct_email((string)($r['affiliate_email'] ?? '')); $com = round(max(0, (float)($r['commission'] ?? 0)), 2); $paid = round(max(0, (float)($r['paid_out'] ?? 0)), 2);
+        if ($aff !== '' && !valid_email($aff)) fail(400, "Code $code: the partner email is not a valid address.");
+        if ($com > 100) fail(400, "Code $code: commission cannot be over 100%.");
+        if ($com > 0 && $aff === '') fail(400, "Code $code has a commission but no partner email. Add their email so they can log in.");
         $new[] = ['code' => $code, 'type' => $type, 'value' => $val, 'free_shipping' => $free,
             'min_subtotal' => max(0, (float)($r['min_subtotal'] ?? 0)), 'starts' => $start, 'expires' => $exp,
             'max_uses' => ((int)($r['max_uses'] ?? 0)) > 0 ? (int)$r['max_uses'] : null,
+            'affiliate_email' => $aff, 'commission' => $com, 'paid_out' => $paid,
             'uses' => (int)($old[$code]['uses'] ?? 0), 'active' => !empty($r['active']), 'note' => mb_substr((string)($r['note'] ?? ''), 0, 120)];
     }
     store_update(function ($st) use ($new) { $st['discounts'] = $new; return $st; }) ? out_json(['ok' => true, 'discounts' => $new]) : fail(500, 'Could not save.');
