@@ -34,9 +34,6 @@ $params = [
     'success_url' => $base . '/order-complete/?session_id={CHECKOUT_SESSION_ID}' . ($pickup ? '&pickup=1' : ''),
     'cancel_url' => $base . '/cart/',
     'phone_number_collection' => ['enabled' => 'true'],
-    'expires_at' => time() + 3600,   // an unfinished checkout expires after 1 hour, which is when the reminder email goes out
-    'consent_collection' => ['promotions' => 'auto'],   // adds the "email me offers" tick box; we only email people who tick it
-    'after_expiration' => ['recovery' => ['enabled' => 'true']],
     'billing_address_collection' => 'auto',
     'line_items' => [],
     'shipping_options' => [[
