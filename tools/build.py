@@ -909,6 +909,37 @@ def build_order_complete():
     return out
 
 
+def build_partner():
+    out = head("Partner login | Mario's Super Soil", "Partners: see how many orders your code has brought in and what you have earned.", "/partner/", noindex=True)
+    out += header()
+    out += """  <section class="sec"><div class="wrap">
+    <h1 class="nm" style="font-size:clamp(40px,7vw,88px)"><b>Partner</b> <i>login</i></h1>
+    <style>.acct-order{border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:14px 0;max-width:720px}.acct-head{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center}.acct-pill{border:1px solid var(--line);border-radius:99px;padding:2px 12px;font-size:13px}.acct-pill.ok{border-color:#2f7d32;color:#2f7d32}.acct-track{margin:8px 0 0;font-size:15px}.pt-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}.pt-stat{border:1px solid var(--line);border-radius:10px;padding:10px 12px}.pt-stat span{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.75}.pt-stat strong{font-size:22px}.pt-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}.pt-row div{display:flex;flex-direction:column;gap:2px}.pt-r{text-align:right}.acct-links{display:flex;flex-wrap:wrap;gap:10px}</style>
+    <div id="pt-login">
+      <p class="lede">For people who share a Mario&rsquo;s Super Soil code. See how many orders your code has brought in and what you have earned. There is no password: we email you a 6-digit code. Use the email address we have set up for your code.</p>
+      <form class="wsform" id="pt-form-email">
+        <div><label for="pt-email">Your partner email</label><input id="pt-email" type="email" maxlength="120" required autocomplete="email"></div>
+        <div><button class="btn solid" type="submit">Email me a code</button></div>
+      </form>
+      <form class="wsform" id="pt-form-code" hidden>
+        <div><label for="pt-code">6-digit code from your email</label><input id="pt-code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="one-time-code"></div>
+        <div class="acct-links"><button class="btn solid" type="submit">Log in</button><button class="btn" type="button" id="pt-resend">Send a new code</button><button class="btn" type="button" id="pt-change">Use a different email</button></div>
+      </form>
+    </div>
+    <div id="pt-box" hidden>
+      <div id="pt-list"></div>
+      <p class="ctas" style="margin-top:24px"><button class="btn" type="button" id="pt-logout">Log out</button></p>
+      <p style="margin-top:14px;font-size:14px;opacity:.8">Sales are what customers paid for products after the discount, not shipping or tax. Refunded amounts come off. We do not show customer names or details.</p>
+    </div>
+    <p class="ws-msg" id="pt-msg" role="status"></p>
+    <p style="margin-top:18px">Questions? Email <a href="mailto:__EMAIL__">__EMAIL__</a>.</p>
+  </div></section>
+<script src="/assets/partner.js?v=3" defer></script>
+""".replace("__EMAIL__", SITE["email"])
+    out += footer()
+    return out
+
+
 def build_account():
     out = head("My account | Mario's Super Soil", "Log in to see your past Mario's Super Soil orders.", "/account/", noindex=True)
     out += header()
@@ -958,7 +989,7 @@ def build_admin():
       <p id="own-msg" style="color:#ffb4a8;margin:10px 0 0;font:16px sans-serif"></p>
     </form></div>
   </div></section>
-<script src="/assets/owner-app.js?v=9" defer></script>
+<script src="/assets/owner-app.js?v=10" defer></script>
 """
     out += footer()
     return out
@@ -1792,7 +1823,7 @@ def chat_kb():
 
 def main():
     sync_prices()
-    pages = {"index.html": build_home(), "404.html": build_404(), "soil-calculator/index.html": build_calculator(), "plant-drmario/index.html": build_drmario(), "cart/index.html": build_cart(), "order-complete/index.html": build_order_complete(), "account/index.html": build_account(), "admin/index.html": build_admin(), "wholesale/index.html": build_wholesale(), "shipping-returns/index.html": build_policy(), "privacy/index.html": build_privacy(), "contact/index.html": build_contact(), "prices/index.html": build_prices()}
+    pages = {"index.html": build_home(), "404.html": build_404(), "soil-calculator/index.html": build_calculator(), "plant-drmario/index.html": build_drmario(), "cart/index.html": build_cart(), "order-complete/index.html": build_order_complete(), "account/index.html": build_account(), "partner/index.html": build_partner(), "admin/index.html": build_admin(), "wholesale/index.html": build_wholesale(), "shipping-returns/index.html": build_policy(), "privacy/index.html": build_privacy(), "contact/index.html": build_contact(), "prices/index.html": build_prices()}
     for p in PRODUCTS:
         pages[f"products/{p['slug']}/index.html"] = build_product(p)
     G = guides()
@@ -1829,8 +1860,8 @@ def main():
     if SITE["staging"]:
         robots = "User-agent: *\nDisallow: /\n"
     else:
-        robots = f"User-agent: *\nContent-Signal: search=yes, ai-input=yes, ai-train=yes\nAllow: /\nDisallow: /data/\nDisallow: /tools/\nDisallow: /admin/\nDisallow: /api/\nDisallow: /cart/\nDisallow: /account/\n\nSitemap: {BASE}/sitemap.xml\n"
-        robots += "\n# AI assistants and search engines are welcome to read and recommend this site.\n" + "".join(f"User-agent: {b}\nAllow: /\nDisallow: /api/\nDisallow: /admin/\nDisallow: /cart/\nDisallow: /account/\n\n" for b in AI_BOTS)
+        robots = f"User-agent: *\nContent-Signal: search=yes, ai-input=yes, ai-train=yes\nAllow: /\nDisallow: /data/\nDisallow: /tools/\nDisallow: /admin/\nDisallow: /api/\nDisallow: /cart/\nDisallow: /account/\nDisallow: /partner/\n\nSitemap: {BASE}/sitemap.xml\n"
+        robots += "\n# AI assistants and search engines are welcome to read and recommend this site.\n" + "".join(f"User-agent: {b}\nAllow: /\nDisallow: /api/\nDisallow: /admin/\nDisallow: /cart/\nDisallow: /account/\nDisallow: /partner/\n\n" for b in AI_BOTS)
     (ROOT / "robots.txt").write_text(robots)
     (ROOT / "llms.txt").write_text(llms_txt())
     (ROOT / "home.md").write_text(llms_txt())

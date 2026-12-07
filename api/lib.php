@@ -148,6 +148,24 @@ function order_net(array $o): float {
     return max(0.0, $goods - (float)($o['refunded'] ?? 0));
 }
 
+/** Orders that used a partner (commission) code, with the commission on each. Commission is on goods paid after the discount, not shipping or tax, and refunds come off. */
+function partner_stats(array $d, array $orders): array {
+    $code = norm_code((string)($d['code'] ?? '')); $pct = (float)($d['commission'] ?? 0); $rows = []; $sales = 0.0; $earned = 0.0;
+    foreach (array_reverse($orders) as $o) {
+        if ($code === '' || norm_code((string)($o['code'] ?? '')) !== $code) continue;
+        $net = round(order_net($o), 2); $c = round($net * $pct / 100, 2); $sales += $net; $earned += $c;
+        $rows[] = ['number' => (int)($o['number'] ?? 0), 'date' => (string)($o['date'] ?? ''), 'sale' => $net, 'refunded' => round((float)($o['refunded'] ?? 0), 2), 'commission' => $c];
+    }
+    $paid = round((float)($d['paid_out'] ?? 0), 2); $earned = round($earned, 2);
+    return ['code' => $code, 'percent' => $pct, 'orders' => count($rows), 'sales' => round($sales, 2), 'earned' => $earned, 'paid' => $paid, 'owed' => round(max(0, $earned - $paid), 2), 'rows' => $rows];
+}
+/** The commission codes that belong to this email address. */
+function partner_codes(string $email): array {
+    $out = []; if ($email === '') return $out;
+    foreach (store()['discounts'] ?? [] as $d) { if (acct_email((string)($d['affiliate_email'] ?? '')) === $email) $out[] = $d; }
+    return $out;
+}
+
 /** Index in LOYALTY_TIERS for an amount spent. */
 function loyalty_rank(float $spent): int { $r = 0; foreach (LOYALTY_TIERS as $i => $t) { if ($spent + 0.001 >= $t['at']) $r = $i; } return $r; }
 
