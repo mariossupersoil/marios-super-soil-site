@@ -461,6 +461,30 @@ function send_tier_email(string $to, string $name, int $rank): bool {
     return send_mail($to, "You reached " . $t['name'] . ": " . $t['percent'] . "% off every order", $body);
 }
 
+/** One reminder email for a checkout that expired unpaid. Only sent to people who ticked the email box, never twice in a week, never if they have since ordered. */
+function send_abandoned_email(array $sess): string {
+    $email = strtolower(trim((string)($sess['customer_details']['email'] ?? ''))); $url = (string)($sess['after_expiration']['recovery']['url'] ?? '');
+    if ($email === '' || $url === '') return 'no email or recovery link';
+    if (($sess['consent']['promotions'] ?? '') !== 'accepted') return 'no consent';
+    $id = (string)($sess['id'] ?? ''); $st = store();
+    if (isset($st['abandoned_sent'][$id])) return 'already sent';
+    foreach ($st['abandoned_sent'] ?? [] as $r) { if (($r['email'] ?? '') === $email && time() - (int)($r['at'] ?? 0) < 7 * 86400) return 'emailed this week'; }
+    foreach ($st['orders'] ?? [] as $o) { if (strtolower((string)($o['email'] ?? '')) === $email && time() - (int)strtotime((string)($o['date'] ?? '')) < 3 * 86400) return 'already ordered'; }
+    $cat = catalog(); $lines = [];
+    foreach ($sess['metadata'] ?? [] as $k => $v) {
+        if (!preg_match('/^items_\d+$/', (string)$k)) continue;
+        foreach (explode(';', (string)$v) as $e) { $p = explode(':', $e); if (count($p) !== 3) continue; $pr = $cat[$p[0]] ?? null; if (!$pr) continue; $lines[] = (int)$p[2] . ' x ' . $pr['name'] . ' - ' . ($pr['sizes'][$p[1]]['label'] ?? $p[1]); }
+    }
+    $name = trim((string)($sess['customer_details']['name'] ?? '')); $first = trim(explode(' ', $name)[0] ?? '');
+    $body = ($first !== '' ? "Hi $first,\n\n" : "Hi,\n\n") . "You left a few things in your Mario's Super Soil checkout:\n\n" . ($lines ? implode("\n", $lines) . "\n\n" : '')
+        . "Your cart is saved. Pick up where you left off here (the link is good for 30 days):\n$url\n\n"
+        . "Not sure which size or blend you need? Just reply to this email and I will help you pick.\n\nMario\nMario's Super Soil\n\n"
+        . "You are getting this because you ticked the box to hear from us at checkout. Reply STOP and I will take you off.\n";
+    $ok = send_mail($email, "You left something in your cart", $body, null, reply_email());
+    if ($ok) store_update(function ($st) use ($id, $email) { $st['abandoned_sent'][$id] = ['email' => $email, 'at' => time()]; return $st; });
+    return $ok ? 'sent' : 'send failed';
+}
+
 /** Tell a local-pickup customer their order is ready, with the pickup details the owner typed in. */
 function send_pickup_ready_email(array $o, string $note): bool {
     $lines = []; foreach ($o['items'] as $i) $lines[] = $i['qty'] . ' x ' . $i['name'] . ' - ' . $i['label'];
