@@ -11,13 +11,15 @@ $calc = hash_hmac('sha256', $t . '.' . $payload, $secret);
 $ok = false; foreach ($sigs as $s) { if (hash_equals($calc, $s)) $ok = true; }
 if (!$ok || $t === '' || abs(time() - (int)$t) > 600) fail(400, 'Bad signature.');
 $ev = json_decode($payload, true);
+$note = '';
 // Anything that goes wrong after the signature check is logged and reported in the response (visible in Stripe's delivery page) instead of a blank crash.
 try {
     if (is_array($ev) && in_array($ev['type'] ?? '', ['checkout.session.completed', 'checkout.session.async_payment_succeeded'], true)) {
         record_paid_session($ev['data']['object'] ?? []);
     }
     if (is_array($ev) && ($ev['type'] ?? '') === 'checkout.session.expired') {
-        send_abandoned_email($ev['data']['object'] ?? []);
+        $note = send_abandoned_email(is_array($ev['data']['object'] ?? null) ? $ev['data']['object'] : []);
+        error_log('abandoned-cart reminder: ' . $note);
     }
     if (is_array($ev) && ($ev['type'] ?? '') === 'charge.refunded') {
         // keep the order's refunded amount in step with Stripe so refunds stop counting toward the member reward
@@ -30,4 +32,4 @@ try {
     error_log('webhook ' . ($ev['type'] ?? '?') . ': ' . $e->getMessage() . ' @' . basename($e->getFile()) . ':' . $e->getLine());
     out_json(['error' => 'Webhook handler failed: ' . $e->getMessage() . ' (' . basename($e->getFile()) . ':' . $e->getLine() . ')'], 500);
 }
-out_json(['received' => true]);
+out_json($note !== '' ? ['received' => true, 'reminder' => $note] : ['received' => true]);
