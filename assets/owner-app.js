@@ -140,10 +140,16 @@
     return card;
   }
 
+  function monthName(ym){var p=ym.split('-');return ['January','February','March','April','May','June','July','August','September','October','November','December'][(+p[1]||1)-1]+' '+p[0];}
   function ordersCard(){
     var card=el('div','own-card'); card.appendChild(el('h2',null,'Orders'));
     card.appendChild(el('p','hint','New paid orders show up here, newest first. When you ship one, pick the carrier, add the tracking number, leave "Email the customer" ticked, and click Mark as shipped. The customer gets an email with the tracking link. Orders placed before this section existed are in Stripe.'));
     var list=el('div'), m=msgBox(), filt='todo', q='';
+    var xb=el('div','bar'); xb.style.cssText='margin:6px 0 14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center';
+    var ms=el('select'); (S.order_months||[]).forEach(function(o){var op=el('option',null,monthName(o.ym)+' ('+o.count+' order'+(o.count===1?'':'s')+')');op.value=o.ym;ms.appendChild(op);});
+    var dm=el('a','btn solid','Download this month (CSV)'), da=el('a','btn','Download all orders (CSV)'); da.href='/api/admin.php?action=export_orders&month=all';
+    function setMonth(){dm.href='/api/admin.php?action=export_orders&month='+encodeURIComponent(ms.value||'');dm.style.display=ms.value?'':'none';} ms.addEventListener('change',setMonth); setMonth();
+    xb.appendChild(el('strong',null,'Download order details:')); if((S.order_months||[]).length) xb.appendChild(ms); xb.appendChild(dm); xb.appendChild(da); card.appendChild(xb);
     var bar=el('div','row'); bar.style.gridTemplateColumns='repeat(auto-fill,minmax(180px,1fr))';
     var sel=el('select'); [['todo','To ship'],['shipped','Shipped'],['all','All orders']].forEach(function(o){var op=el('option',null,o[1]);op.value=o[0];sel.appendChild(op);});
     var sb=inp('text','',{placeholder:'Name, email or order number'});
@@ -155,6 +161,7 @@
     function money(n){return '$'+Number(n||0).toFixed(2);}
     function addr(a){a=a||{};var l=[a.line1,a.line2,[a.city,a.state].filter(Boolean).join(', '),a.postal_code,a.country].filter(Boolean);return l;}
     function refresh(){return call('state').then(function(j){S.orders=j.orders||[];draw();});}
+    function invLink(o){var a=el('a','btn','Download invoice (PDF)');a.href='/api/admin.php?action=invoice&id='+encodeURIComponent(o.id);a.target='_blank';a.rel='noopener';return a;}
     function row(o){
       var d=el('div','ordrow'); d.style.cssText='border:1px solid #3a3a3c;border-radius:12px;padding:14px;margin:12px 0';
       var head=el('div'); head.style.cssText='display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:baseline';
@@ -162,6 +169,7 @@
       var st=el('span',null,o.test?'TEST ORDER \u00b7 '+o.email:o.pickup?(o.status==='shipped'?'Ready for pickup '+(o.shipped_at||'').slice(0,10):'PICKUP \u00b7 '+o.date):(o.status==='shipped'?'Shipped '+(o.shipped_at||'').slice(0,10):'To ship \u00b7 '+o.date)); st.style.cssText='padding:3px 10px;border-radius:999px;font-size:14px;background:'+(o.status==='shipped'?'#2f5d2f':'#7a5a12')+';color:#fff'; head.appendChild(st); d.appendChild(head);
       if(o.test){var tdel=el('button','btn','Delete this test order'); tdel.type='button'; var tdm=msgBox(); var tr=el('div','bar'); tr.appendChild(tdel); tr.appendChild(tdm); d.appendChild(tr);
         tdel.addEventListener('click',function(){tdel.disabled=true;call('order_test_delete',{id:o.id}).then(refresh).catch(function(e){tdel.disabled=false;flash(tdm,false,e.message);});}); return d;}
+      head.appendChild(invLink(o));
       var ul=el('ul'); ul.style.margin='8px 0'; (o.items||[]).forEach(function(i){ul.appendChild(el('li',null,i.qty+' x '+i.name+' - '+i.label));});
       if(o.gift){var g=el('li',null,'FREE GIFT TO PACK: '+o.gift); g.style.fontWeight='700'; ul.appendChild(g);} d.appendChild(ul);
       var info=el('p','hint',''); info.style.whiteSpace='pre-line';

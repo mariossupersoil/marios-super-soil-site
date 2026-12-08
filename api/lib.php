@@ -268,7 +268,7 @@ function record_paid_session(array $s): void {
     $cat0 = catalog(true); $oitems = []; $lines = [];
     foreach ($items as [$slug, $key, $qty]) {
         $nm = $cat0[$slug]['name'] ?? $slug; $lb = $cat0[$slug]['sizes'][$key]['label'] ?? $key;
-        $oitems[] = ['slug' => $slug, 'size' => $key, 'qty' => $qty, 'name' => $nm, 'label' => $lb];
+        $oitems[] = ['slug' => $slug, 'size' => $key, 'qty' => $qty, 'name' => $nm, 'label' => $lb, 'price' => (float)($cat0[$slug]['sizes'][$key]['sale_price'] ?? $cat0[$slug]['sizes'][$key]['price'] ?? 0)];
         $lines[] = $qty . ' x ' . $nm . ' - ' . $lb;
     }
     $gname = '';
@@ -377,7 +377,7 @@ function send_mail(string $to, string $subject, string $body, ?array $attach = n
         $b = bin2hex(random_bytes(8));
         $h[] = "Content-Type: multipart/mixed; boundary=\"$b\"";
         $msg = "--$b\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($body))
-             . "--$b\r\nContent-Type: application/json; name=\"{$attach['name']}\"\r\nContent-Transfer-Encoding: base64\r\nContent-Disposition: attachment; filename=\"{$attach['name']}\"\r\n\r\n" . chunk_split(base64_encode($attach['data'])) . "--$b--";
+             . "--$b\r\nContent-Type: " . ($attach['type'] ?? 'application/json') . "; name=\"{$attach['name']}\"\r\nContent-Transfer-Encoding: base64\r\nContent-Disposition: attachment; filename=\"{$attach['name']}\"\r\n\r\n" . chunk_split(base64_encode($attach['data'])) . "--$b--";
     } elseif ($html !== null) {   // text + clickable HTML version; mail apps show the HTML one
         $b = bin2hex(random_bytes(8));
         $h[] = "Content-Type: multipart/alternative; boundary=\"$b\"";
@@ -533,7 +533,8 @@ function send_pickup_ready_email(array $o, string $note): bool {
     if (!empty($o['gift'])) $lines[] = '1 x ' . $o['gift'] . ' (free gift)';
     $body = 'Hi' . ($o['name'] !== '' ? ' ' . $o['name'] : '') . ",\n\nYour Mario's Super Soil order #" . $o['number'] . " is ready for local pickup.\n\n" . implode("\n", $lines) . "\n\n"
         . "Pickup details:\n" . trim($note) . "\n\nPlease bring this email or your order number. If the time does not work, just reply to this email.\n\nThank you for growing with us.\nMario's Super Soil\n";
-    return send_mail($o['email'], "Your Mario's Super Soil order #" . $o['number'] . ' is ready for pickup', $body, null, reply_email());
+    $inv = order_invoice_attachment($o); if ($inv) $body = str_replace("\n\nThank you for growing with us.", "\n\nYour invoice is attached to this email.\n\nThank you for growing with us.", $body);
+    return send_mail($o['email'], "Your Mario's Super Soil order #" . $o['number'] . ' is ready for pickup', $body, $inv, reply_email());
 }
 
 function send_shipped_email(array $o): bool {
@@ -546,5 +547,12 @@ function send_shipped_email(array $o): bool {
     // unsubscribe link (stops restock reminders and sale emails; this shipping notice is only sent once per order)
     $tok = ''; foreach (store()['customers'] ?? [] as $c) { if (strtolower($c['email']) === strtolower((string)$o['email'])) { $tok = (string)$c['token']; break; } }
     if ($tok !== '') $body .= "\nDon't want sale or restock emails from us? Unsubscribe any time: " . site_url() . '/api/unsubscribe.php?t=' . $tok . "\n";
-    return send_mail($o['email'], "Your Mario's Super Soil order #" . $o['number'] . ' has shipped', $body, null, reply_email());
+    $inv = order_invoice_attachment($o); if ($inv) $body = str_replace("\n\nThank you for growing with us.", "\n\nYour invoice is attached to this email.\n\nThank you for growing with us.", $body);
+    return send_mail($o['email'], "Your Mario's Super Soil order #" . $o['number'] . ' has shipped', $body, $inv, reply_email());
+}
+
+/** The invoice PDF for an order, ready to attach to an email. Returns null (and the email goes without it) if the PDF could not be made. */
+function order_invoice_attachment(array $o): ?array {
+    try { require_once __DIR__ . '/invoice.php'; return ['name' => 'Invoice-' . $o['number'] . '.pdf', 'data' => invoice_pdf($o), 'type' => 'application/pdf']; }
+    catch (Throwable $e) { error_log('invoice pdf: ' . $e->getMessage()); return null; }
 }
