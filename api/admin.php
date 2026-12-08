@@ -36,7 +36,7 @@ if ($action === 'state') {
     $st = store();
     out_json(['auth' => true, 'csrf' => $_SESSION['csrf'], 'catalog' => catalog(true), 'tiers' => tiers(), 'discounts' => array_map(fn($d) => $d + ['stats' => array_diff_key(partner_stats($d, $st['orders'] ?? []), ['rows' => 1])], $st['discounts'] ?? []), 'sales' => $st['sales'] ?? [],
         'settings' => settings(), 'reviews' => array_reverse($st['reviews'] ?? []), 'leads' => array_reverse($st['wholesale_leads'] ?? []),
-        'orders' => array_slice(array_reverse($st['orders'] ?? []), 0, 300), 'subscribers' => count($st['subscribers'] ?? []), 'customers' => count($st['customers'] ?? []), 'last_backup' => $st['last_backup_week'] ?? '']);
+        'orders' => array_slice(array_reverse($st['orders'] ?? []), 0, 300), 'subscribers' => count($st['subscribers'] ?? []), 'customers' => count($st['customers'] ?? []), 'last_backup' => $st['last_backup_week'] ?? '', 'order_months' => (function () { require_once __DIR__ . '/invoice.php'; return order_months(); })()]);
 }
 
 if ($action === 'export_subscribers') {
@@ -46,6 +46,20 @@ if ($action === 'export_subscribers') {
     header('Content-Type: text/csv; charset=utf-8'); header('Content-Disposition: attachment; filename="mario-email-list-' . today_toronto() . '.csv"');
     $o = fopen('php://output', 'w'); fputcsv($o, ['email', 'name', 'date', 'source', 'status']);
     foreach ($rows as $r) { $r[0] = preg_match('/^[=+\-@]/', $r[0]) ? "'" . $r[0] : $r[0]; fputcsv($o, $r); } exit;
+}
+
+if ($action === 'export_orders') {
+    require_once __DIR__ . '/invoice.php'; $ym = (string)($_GET['month'] ?? 'all');
+    if ($ym !== 'all' && !preg_match('/^\d{4}-\d{2}$/', $ym)) fail(400, 'Bad month.');
+    header('Content-Type: text/csv; charset=utf-8'); header('Content-Disposition: attachment; filename="mario-orders-' . $ym . '.csv"'); header('Cache-Control: no-store');
+    echo orders_csv($ym); exit;
+}
+if ($action === 'invoice') {
+    require_once __DIR__ . '/invoice.php'; $id = (string)($_GET['id'] ?? ''); $found = null;
+    foreach (store()['orders'] ?? [] as $o) { if (($o['id'] ?? '') === $id) { $found = $o; break; } }
+    if (!$found) fail(404, 'Order not found.');
+    header('Content-Type: application/pdf'); header('Content-Disposition: inline; filename="Invoice-' . preg_replace('/[^0-9A-Za-z_-]/', '', (string)$found['number']) . '.pdf"'); header('Cache-Control: no-store');
+    echo invoice_pdf($found); exit;
 }
 
 // everything below changes data: POST + CSRF token
