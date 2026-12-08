@@ -176,28 +176,31 @@ if ($action === 'save_promo') {
     store_update(function ($st) use ($on, $title, $text, $code, $ends) { $st['settings']['promo'] = ['enabled' => $on, 'title' => $title, 'text' => $text, 'code' => $code, 'ends' => $ends]; return $st; }) ? out_json(['ok' => true]) : fail(500, 'Could not save.');
 }
 if ($action === 'order_test_add') {
-    // A $0 test order so you can try the customer login and emails with your own address. It never counts toward tiers or sales.
+    // A test order (nothing is charged) so you can try the customer login, the emails and the invoice with your own address. It never counts toward tiers or sales.
     $email = strtolower(trim((string)($in['email'] ?? ''))); if (!valid_email($email)) fail(400, 'Enter a valid email address.');
-    $rec = ['id' => 'test_' . bin2hex(random_bytes(5)), 'created' => date('c'), 'date' => today_toronto(), 'number' => 'TEST', 'name' => 'Test order', 'email' => $email, 'phone' => '',
-        'address' => ['line1' => '', 'line2' => '', 'city' => '', 'state' => '', 'postal_code' => '', 'country' => ''], 'items' => [], 'gift' => '', 'code' => '', 'total' => 0.0, 'discount' => 0.0,
-        'shipping' => 0.0, 'tax' => 0.0, 'status' => 'new', 'carrier' => '', 'tracking' => '', 'shipped_at' => '', 'notified' => false, 'refunded' => 0.0, 'pi' => '', 'pickup' => false, 'test' => true];
+    $cat = catalog(true); $items = []; $goods = 0.0;
+    foreach (array_slice((array)($in['items'] ?? []), 0, 20) as $it) {
+        $slug = (string)($it['slug'] ?? ''); $key = (string)($it['size'] ?? ''); $qty = max(0, min(999, (int)($it['qty'] ?? 0)));
+        $sz = $cat[$slug]['sizes'][$key] ?? null; if (!$sz || $qty < 1) continue;
+        $price = (float)($sz['sale_price'] ?? $sz['price'] ?? 0); $goods += $price * $qty;
+        $items[] = ['slug' => $slug, 'size' => $key, 'qty' => $qty, 'name' => $cat[$slug]['name'], 'label' => $sz['label'], 'price' => $price];
+    }
+    $money = fn($k) => round(max(0, min(100000, (float)($in[$k] ?? 0))), 2);
+    $disc = min($money('discount'), round($goods, 2)); $ship = $money('shipping'); $tax = $money('tax'); $total = round($goods - $disc + $ship + $tax, 2);
+    $rec = ['id' => 'test_' . bin2hex(random_bytes(5)), 'created' => date('c'), 'date' => today_toronto(), 'number' => 'TEST', 'name' => clean_line((string)($in['name'] ?? ''), 80) ?: 'Test order', 'email' => $email, 'phone' => '',
+        'address' => ['line1' => '', 'line2' => '', 'city' => '', 'state' => '', 'postal_code' => '', 'country' => ''], 'items' => $items, 'gift' => '', 'code' => $disc > 0 ? 'TESTCODE' : '', 'total' => $total, 'discount' => $disc,
+        'shipping' => $ship, 'tax' => $tax, 'status' => 'new', 'carrier' => '', 'tracking' => '', 'shipped_at' => '', 'notified' => false, 'refunded' => 0.0, 'pi' => '', 'pickup' => !empty($in['pickup']), 'test' => true];
     store_update(function ($st) use ($rec) { $st['orders'] = array_slice(array_merge($st['orders'] ?? [], [$rec]), -3000); return $st; });
     out_json(['ok' => true]);
 }
-if ($action === 'carts_list') {
-    $cat = catalog(); $rows = [];
-    foreach (array_reverse(store()['carts'] ?? [], true) as $tok => $c) {
-        if (count($rows) >= 40) break;
-        $n = 0; foreach ($c['items'] as $it) $n += (int)$it['qty'];
-        $rows[] = ['token' => $tok, 'email' => $c['email'], 'when' => (new DateTime('@' . (int)$c['at']))->setTimezone(new DateTimeZone('America/Toronto'))->format('M j, g:i a'), 'count' => $n,
-                   'status' => (string)($c['status'] ?? ''), 'why' => (string)($c['why'] ?? '')];
-    }
-    out_json(['carts' => $rows]);
-}
-if ($action === 'carts_send') {
-    $tok = (string)($in['token'] ?? ''); if (!preg_match('/^[a-f0-9]{32}$/', $tok) || !isset(store()['carts'][$tok])) fail(404, 'Cart not found.');
-    $n = cart_reminders_run($tok); $c = store()['carts'][$tok];
-    out_json(['status' => $c['status'] ?? '', 'why' => $c['why'] ?? '', 'sent' => $n]);
+if ($action === 'order_test_email') {
+    // sends the real shipped / ready-for-pickup email (with the invoice PDF) for a TEST order to its own address
+    $found = null; foreach (store()['orders'] ?? [] as $o) { if (($o['id'] ?? '') === (string)($in['id'] ?? '') && !empty($o['test'])) { $found = $o; break; } }
+    if (!$found) fail(404, 'Test order not found.');
+    if (!empty($found['pickup'])) $ok = send_pickup_ready_email($found, 'TEST: pickup details would go here. Pickup address and times.');
+    else { $found['carrier'] = 'Canada Post'; $found['tracking'] = '1234567890123456'; $ok = send_shipped_email($found); }
+    if (!$ok) fail(500, 'The email could not be sent.');
+    out_json(['ok' => true, 'sent_to' => $found['email']]);
 }
 if ($action === 'order_test_delete') {
     $id = (string)($in['id'] ?? ''); $gone = false;
