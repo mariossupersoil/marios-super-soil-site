@@ -26,6 +26,18 @@
       rw.appendChild(el('p','acct-tiernote','The discount applies automatically in your cart when you are logged in. It is not combined with discount codes: you get whichever saves you more. Shipping and tax do not count, and refunds come off.'));
       rw.hidden=false;
     }
+    var rf=$('acct-refer'), R=d.referral;
+    if(rf&&R&&R.code){
+      rf.textContent=''; rf.appendChild(el('strong','','Give $'+R.friend_off.toFixed(0)+', get $'+R.reward.toFixed(0)));
+      rf.appendChild(el('p','','Share your personal code. A friend gets $'+R.friend_off.toFixed(0)+' off their first order of $'+R.min.toFixed(0)+' or more. When their order ships, we email you a $'+R.reward.toFixed(0)+' code for your next order.'));
+      rf.appendChild(el('div','rc',R.code));
+      var link='https://mariossupersoil.ca/?ref='+R.code, cp=el('button','btn','Copy share link'); cp.type='button';
+      cp.addEventListener('click',function(){var done=function(){cp.textContent='Copied!';};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(link).then(done,function(){cp.textContent=link;});}else{cp.textContent=link;}});
+      var wrap=el('p',''); wrap.appendChild(cp); rf.appendChild(wrap);
+      rf.appendChild(el('p','',R.friends===1?'1 friend has ordered with your code so far.':R.friends+' friends have ordered with your code so far.'));
+      (R.rewards||[]).forEach(function(w){rf.appendChild(el('p','','Your reward code '+w.code+(w.used?' (used)':' - $'+R.reward.toFixed(0)+' off an order of $'+R.min.toFixed(0)+'+, good until '+day(w.expires)+'. Enter it in your cart.')));});
+      rf.hidden=false;
+    }
     list.textContent='';
     d.orders.forEach(function(o){
       var c=el('article','acct-order'), h=el('div','acct-head');

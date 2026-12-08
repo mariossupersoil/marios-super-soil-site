@@ -243,6 +243,7 @@
   }
   function pickupOn(){try{return sessionStorage.getItem('mss_pickup')==='1';}catch(e){return false;}}
   function setPickup(v){try{sessionStorage.setItem('mss_pickup',v?'1':'0');}catch(e){}}
+  (function(){var m=location.search.match(/[?&]ref=([A-Za-z0-9-]{4,20})/); if(m&&!getCode()) setCode(m[1].toUpperCase());})();   // a friend's share link pre-fills the code
   function start(){
     var code=getCode(), items=load();
     // the live deal-of-the-month code is applied for everyone who reaches the cart, unless they removed it themselves

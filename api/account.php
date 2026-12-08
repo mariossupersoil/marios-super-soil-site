@@ -88,7 +88,10 @@ if ($action === 'orders') {
             'total' => (float)($o['total'] ?? 0), 'refunded' => round((float)($o['refunded'] ?? 0), 2), 'discount' => (float)($o['discount'] ?? 0), 'shipping' => (float)($o['shipping'] ?? 0), 'tax' => (float)($o['tax'] ?? 0),
         ];   // the address, phone and Stripe id are never sent
     }
-    out_json(['email' => $email, 'name' => $name, 'count' => count($rows), 'spent' => round($spent, 2), 'loyalty' => loyalty_status($email), 'orders' => $rows]);
+    $friends = 0; $earned = 0; foreach ($st['orders'] ?? [] as $o) { if (empty($o['test']) && acct_email((string)($o['referral']['referrer'] ?? '')) === $email) { $friends++; if (!empty($o['referral']['rewarded'])) $earned++; } }
+    $rewards = []; foreach ($st['discounts'] ?? [] as $d) { if (!empty($d['referral_reward']) && acct_email((string)($d['for'] ?? '')) === $email) $rewards[] = ['code' => (string)$d['code'], 'expires' => (string)($d['expires'] ?? ''), 'used' => (int)($d['uses'] ?? 0) >= 1]; }
+    $referral = ['code' => referral_code_for($email), 'friends' => $friends, 'earned' => $earned, 'friend_off' => REFERRAL_FRIEND_OFF, 'reward' => REFERRAL_REWARD, 'min' => REFERRAL_MIN, 'rewards' => $rewards];
+    out_json(['email' => $email, 'name' => $name, 'count' => count($rows), 'spent' => round($spent, 2), 'loyalty' => loyalty_status($email), 'referral' => $referral, 'orders' => $rows]);
 }
 
 if ($action === 'partner') {

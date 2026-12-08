@@ -193,10 +193,18 @@ function best_discount(string $raw, int $subtotalCents): array {
 }
 
 /** Check a discount code against the store. Returns ['d'=>discount row,'amount_cents'=>int,'free_shipping'=>bool] or fails. */
+/** Friend codes: every customer has a personal code. A friend gets $10 off a first order of $50+; the customer gets a $10 code once that order ships. */
+const REFERRAL_FRIEND_OFF = 10.0; const REFERRAL_MIN = 50.0; const REFERRAL_REWARD = 10.0;
 function apply_code(string $raw, int $subtotalCents): array {
     $code = norm_code($raw);
     $d = null;
     foreach (store()['discounts'] ?? [] as $x) { if (norm_code((string)($x['code'] ?? '')) === $code && $code !== '') { $d = $x; break; } }
+    if (!$d && $code !== '' && isset((store()['referrals'] ?? [])[$code])) {   // a friend's personal referral code
+        $ref = store()['referrals'][$code]; $me = acct_session_email();
+        if ($me !== '' && $me === acct_email((string)$ref['email'])) fail(400, 'That is your own friend code. Share it with a friend instead.');
+        if ($me !== '') foreach (store()['orders'] ?? [] as $po) { if (empty($po['test']) && acct_email((string)($po['email'] ?? '')) === $me) fail(400, 'Friend codes are for a first order only.'); }
+        $d = ['code' => $code, 'type' => 'fixed', 'value' => REFERRAL_FRIEND_OFF, 'active' => true, 'min_subtotal' => REFERRAL_MIN, 'referral' => true];
+    }
     if (!$d || empty($d['active'])) fail(400, 'That discount code is not valid.');
     $today = (new DateTime('now', new DateTimeZone('America/Toronto')))->format('Y-m-d');
     if (!empty($d['starts']) && $today < $d['starts']) fail(400, 'That discount code is not active yet.');
@@ -288,6 +296,11 @@ function record_paid_session(array $s): void {
         if (in_array($sid, $done, true)) return $st;
         $new = true; $done[] = $sid; $st['processed_sessions'] = array_slice($done, -500);
         $seq = (int)($st['order_seq'] ?? 1000) + 1; $st['order_seq'] = $seq; $orderRec['number'] = $seq;
+        $refc = $st['referrals'][$code] ?? null; $buyer = acct_email($orderRec['email']);   // a friend's first order earns the referrer a reward when it ships
+        if ($refc && $code !== '' && $buyer !== '' && $buyer !== acct_email((string)$refc['email'])) {
+            $prior = false; foreach ($st['orders'] ?? [] as $po) { if (empty($po['test']) && acct_email((string)($po['email'] ?? '')) === $buyer) { $prior = true; break; } }
+            if (!$prior) $orderRec['referral'] = ['code' => $code, 'referrer' => acct_email((string)$refc['email']), 'rewarded' => false];
+        }
         $before = 0.0; foreach ($st['orders'] ?? [] as $po) { if (acct_email((string)($po['email'] ?? '')) === acct_email($orderRec['email'])) $before += order_net($po); }
         $st['orders'] = array_slice(array_merge($st['orders'] ?? [], [$orderRec]), -3000);
         $em = acct_email($orderRec['email']);
@@ -555,4 +568,46 @@ function send_shipped_email(array $o): bool {
 function order_invoice_attachment(array $o): ?array {
     try { require_once __DIR__ . '/invoice.php'; return ['name' => 'Invoice-' . $o['number'] . '.pdf', 'data' => invoice_pdf($o), 'type' => 'application/pdf']; }
     catch (Throwable $e) { error_log('invoice pdf: ' . $e->getMessage()); return null; }
+}
+
+/** The customer's personal friend code (made the first time it is asked for). */
+function referral_code_for(string $email): string {
+    $email = acct_email($email); if ($email === '') return '';
+    foreach (store()['referrals'] ?? [] as $c => $r) { if (($r['email'] ?? '') === $email) return (string)$c; }
+    $code = '';
+    store_update(function (array $st) use ($email, &$code) {
+        foreach ($st['referrals'] ?? [] as $c => $r) { if (($r['email'] ?? '') === $email) { $code = (string)$c; return $st; } }
+        for ($i = 0; $i < 20; $i++) {
+            $c = 'GROW-' . strtoupper(substr(bin2hex(random_bytes(4)), 0, 5));
+            if (!isset($st['referrals'][$c])) { $st['referrals'][$c] = ['email' => $email, 'created' => today_toronto()]; $code = $c; break; }
+        }
+        return $st;
+    });
+    return $code;
+}
+
+/** When a friend's first order ships, give the referrer a one-time $10 code (orders of $50+) and email it. Safe to call again: it only pays once per order. */
+function issue_referral_reward(string $orderId): ?array {
+    $info = null;
+    store_update(function (array $st) use ($orderId, &$info) {
+        foreach ($st['orders'] ?? [] as $i => $o) {
+            if (($o['id'] ?? '') !== $orderId) continue;
+            $r = $o['referral'] ?? null;
+            if (!$r || !empty($r['rewarded']) || !empty($o['test']) || (float)($o['refunded'] ?? 0) >= (float)($o['total'] ?? 0) - 0.005 && (float)($o['total'] ?? 0) > 0) break;
+            $code = 'THANKS-' . strtoupper(bin2hex(random_bytes(3)));
+            $exp = (new DateTime('now', new DateTimeZone('America/Toronto')))->modify('+120 days')->format('Y-m-d');
+            $st['discounts'][] = ['code' => $code, 'type' => 'fixed', 'value' => REFERRAL_REWARD, 'active' => true, 'min_subtotal' => REFERRAL_MIN, 'starts' => '', 'expires' => $exp, 'max_uses' => 1, 'uses' => 0, 'free_shipping' => false, 'referral_reward' => true, 'for' => (string)$r['referrer']];
+            $st['orders'][$i]['referral']['rewarded'] = true; $st['orders'][$i]['referral']['reward_code'] = $code;
+            $info = ['to' => (string)$r['referrer'], 'code' => $code, 'expires' => $exp];
+            break;
+        }
+        return $st;
+    });
+    if ($info && valid_email($info['to'])) {
+        $body = "Good news: a friend you referred just had their first order shipped.\n\nThank you for spreading the word. Here is your thank-you: " . number_format(REFERRAL_REWARD, 0) . " dollars off your next order.\n\n"
+              . "Your code: " . $info['code'] . "\nIt takes $" . number_format(REFERRAL_REWARD, 0) . " off an order of $" . number_format(REFERRAL_MIN, 0) . " or more (before shipping and tax), works once, and is good until " . $info['expires'] . ".\n\n"
+              . "Enter it in your cart at " . site_url() . "/cart/\n\nYour own friend code is still on your account page, so you can keep sharing: " . site_url() . "/account/\n\nMario's Super Soil\n";
+        send_mail($info['to'], "Thank you! Here is your $" . number_format(REFERRAL_REWARD, 0) . " reward", $body, null, reply_email());
+    }
+    return $info;
 }
