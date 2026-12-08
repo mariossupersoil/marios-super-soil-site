@@ -255,6 +255,7 @@ function forward_order_to_n8n(array $o): void {
 function record_paid_session(array $s): void {
     if (($s['payment_status'] ?? '') !== 'paid' || empty($s['id'])) return;
     $sid = (string)$s['id']; $md = is_array($s['metadata'] ?? null) ? $s['metadata'] : [];
+    if (!empty($md['cart'])) cart_mark_paid((string)$md['cart']);
     $code = norm_code((string)($md['discount_code'] ?? ''));
     $items = [];
     foreach ($md as $k => $v) {
@@ -461,28 +462,53 @@ function send_tier_email(string $to, string $name, int $rank): bool {
     return send_mail($to, "You reached " . $t['name'] . ": " . $t['percent'] . "% off every order", $body);
 }
 
-/** One reminder email for a checkout that expired unpaid. Only sent to people who ticked the email box, never twice in a week, never if they have since ordered. */
-function send_abandoned_email(array $sess): string {
-    $email = strtolower(trim((string)($sess['customer_details']['email'] ?? ''))); $url = (string)($sess['after_expiration']['recovery']['url'] ?? '');
-    if ($email === '' || $url === '') return 'no email or recovery link';
-    if (($sess['metadata']['remind'] ?? '') !== '1') return 'no consent';   // the shopper ticked our own reminder box in the cart
-    $id = (string)($sess['id'] ?? ''); $st = store();
-    if (isset($st['abandoned_sent'][$id])) return 'already sent';
-    foreach ($st['abandoned_sent'] ?? [] as $r) { if (($r['email'] ?? '') === $email && time() - (int)($r['at'] ?? 0) < 7 * 86400) return 'emailed this week'; }
-    foreach ($st['orders'] ?? [] as $o) { if (strtolower((string)($o['email'] ?? '')) === $email && time() - (int)strtotime((string)($o['date'] ?? '')) < 3 * 86400) return 'already ordered'; }
-    $cat = catalog(); $lines = [];
-    foreach ($sess['metadata'] ?? [] as $k => $v) {
-        if (!preg_match('/^items_\d+$/', (string)$k)) continue;
-        foreach (explode(';', (string)$v) as $e) { $p = explode(':', $e); if (count($p) !== 3) continue; $pr = $cat[$p[0]] ?? null; if (!$pr) continue; $lines[] = (int)$p[2] . ' x ' . $pr['name'] . ' - ' . ($pr['sizes'][$p[1]]['label'] ?? $p[1]); }
+/** Abandoned-cart reminders. When a shopper ticks "email me a reminder" and gives an email in the cart, checkout.php saves the cart here.
+ *  An hour later (if they still have not paid) we email them a link that puts the same items back in their cart. Nobody is emailed twice in a week. */
+function cart_pending_add(string $token, string $email, array $items, string $code, bool $pickup): void {
+    store_update(function (array $st) use ($token, $email, $items, $code, $pickup) {
+        $cut = time() - 30 * 86400; $st['carts'] = array_filter($st['carts'] ?? [], fn($c) => (int)($c['at'] ?? 0) > $cut);
+        $st['carts'][$token] = ['email' => $email, 'items' => $items, 'code' => $code, 'pickup' => $pickup, 'at' => time(), 'status' => 'pending'];
+        return $st;
+    });
+}
+function cart_mark_paid(string $token): void {
+    if (!preg_match('/^[a-f0-9]{32}$/', $token)) return;
+    store_update(function (array $st) use ($token) { if (isset($st['carts'][$token])) $st['carts'][$token]['status'] = 'paid'; return $st; });
+}
+/** Send due reminders (at most 20 per run). Returns how many went out. */
+function cart_reminders_run(): int {
+    $st = store(); $now = time(); $cat = catalog(); $sent = 0; $done = [];
+    $unsub = []; foreach (array_merge($st['customers'] ?? [], $st['subscribers'] ?? []) as $c) if (!empty($c['unsub'])) $unsub[strtolower((string)$c['email'])] = 1;
+    foreach ($st['carts'] ?? [] as $tok => $c) {
+        if (($c['status'] ?? '') !== 'pending' || $now - (int)$c['at'] < 3600 || $sent >= 20) continue;
+        $email = strtolower((string)$c['email']); $reason = '';
+        if ($now - (int)$c['at'] > 3 * 86400) $reason = 'expired';
+        elseif (isset($unsub[$email])) $reason = 'skipped';
+        else {
+            foreach ($st['orders'] ?? [] as $o) if (strtolower((string)($o['email'] ?? '')) === $email && strtotime((string)($o['date'] ?? '')) >= (int)$c['at'] - 86400) { $reason = 'paid'; break; }
+            foreach ($st['carts'] as $t2 => $c2) if ($t2 !== $tok && strtolower((string)$c2['email']) === $email && ($c2['status'] ?? '') === 'sent' && $now - (int)($c2['sent_at'] ?? 0) < 7 * 86400) { $reason = 'skipped'; break; }
+        }
+        if ($reason === '') {
+            $lines = [];
+            foreach ($c['items'] as $it) { $pr = $cat[$it['slug']] ?? null; if ($pr) $lines[] = (int)$it['qty'] . ' x ' . $pr['name'] . ' - ' . ($pr['sizes'][$it['size']]['label'] ?? $it['size']); }
+            if (!$lines) $reason = 'skipped';
+            else {
+                $body = "Hi,\n\nYou left a few things in your Mario's Super Soil cart:\n\n" . implode("\n", $lines) . "\n\nYour cart is saved. Pick up where you left off:\n" . site_url() . "/cart/?restore=$tok\n\n"
+                    . "Not sure which size or blend you need? Just reply to this email and I will help you pick.\n\nMario\nMario's Super Soil\n\n"
+                    . "You are getting this one reminder because you ticked the box in your cart. Reply STOP and I will not email you again.\n";
+                if (send_mail($email, "You left something in your cart", $body, null, reply_email())) { $reason = 'sent'; $sent++; } else error_log('cart reminder email failed');
+            }
+        }
+        if ($reason !== '') $done[$tok] = $reason;
     }
-    $name = trim((string)($sess['customer_details']['name'] ?? '')); $first = trim(explode(' ', $name)[0] ?? '');
-    $body = ($first !== '' ? "Hi $first,\n\n" : "Hi,\n\n") . "You left a few things in your Mario's Super Soil checkout:\n\n" . ($lines ? implode("\n", $lines) . "\n\n" : '')
-        . "Your cart is saved. Pick up where you left off here (the link is good for 30 days):\n$url\n\n"
-        . "Not sure which size or blend you need? Just reply to this email and I will help you pick.\n\nMario\nMario's Super Soil\n\n"
-        . "You are getting this because you ticked the box to hear from us at checkout. Reply STOP and I will take you off.\n";
-    $ok = send_mail($email, "You left something in your cart", $body, null, reply_email());
-    if ($ok) store_update(function ($st) use ($id, $email) { $st['abandoned_sent'][$id] = ['email' => $email, 'at' => time()]; return $st; });
-    return $ok ? 'sent' : 'send failed';
+    if ($done) store_update(function (array $st) use ($done, $now) { foreach ($done as $t => $r) if (isset($st['carts'][$t])) { $st['carts'][$t]['status'] = $r; if ($r === 'sent') $st['carts'][$t]['sent_at'] = $now; } return $st; });
+    return $sent;
+}
+/** Called from shop.php (every cart and shop page load) so reminders still go out without a cron job. */
+function cart_reminders_maybe(): void {
+    $st = store(); if (time() - (int)($st['carts_checked_at'] ?? 0) < 300) return;
+    store_update(function (array $st) { $st['carts_checked_at'] = time(); return $st; });
+    try { cart_reminders_run(); } catch (Throwable $e) { error_log('cart reminders: ' . $e->getMessage()); }
 }
 
 /** Tell a local-pickup customer their order is ready, with the pickup details the owner typed in. */

@@ -79,16 +79,14 @@ if ($disc) {
         $params['discounts'] = [['coupon' => $c['id']]];
     }
 }
-// Abandoned-cart reminder: a 1-hour expiry plus Stripe's recovery link, only when the shopper ticked our own "email me a reminder" box.
-// If Stripe ever refuses these extras, fall back to the plain session so checkout never breaks.
-$s = [];
-if (!empty($in['remind'])) {
-    $withRecovery = $params;
-    $withRecovery['expires_at'] = time() + 3600;
-    $withRecovery['after_expiration'] = ['recovery' => ['enabled' => 'true']];
-    $withRecovery['metadata']['remind'] = '1';
-    $s = stripe_call('POST', '/v1/checkout/sessions', $withRecovery);
+// Abandoned-cart reminder: only when the shopper ticked our "email me a reminder" box and gave a valid email.
+$remindEmail = !empty($in['remind']) ? strtolower(trim((string)($in['remind_email'] ?? ''))) : '';
+$cartToken = valid_email($remindEmail) ? bin2hex(random_bytes(16)) : '';
+if ($cartToken !== '') $params['metadata']['cart'] = $cartToken;
+$s = stripe_call('POST', '/v1/checkout/sessions', $params);
+if ($cartToken !== '' && !empty($s['url'])) {
+    $saved = []; foreach ($cart['lines'] ?? [] as $l) $saved[] = ['slug' => (string)$l['slug'], 'size' => (string)$l['key'], 'qty' => (int)$l['qty']];
+    if ($saved) cart_pending_add($cartToken, $remindEmail, $saved, (string)($disc['code'] ?? ''), $pickup);
 }
-if (!$s) $s = stripe_call('POST', '/v1/checkout/sessions', $params);
 if (empty($s['url'])) fail(502, 'Could not start checkout. Please try again, or contact us to order.');
 out_json(['url' => $s['url']]);

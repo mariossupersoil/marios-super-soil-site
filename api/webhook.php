@@ -1,5 +1,5 @@
 <?php
-// Stripe webhook: checkout.session.completed -> take stock off; checkout.session.expired -> abandoned-cart reminder; charge.refunded -> record the refund; and count discount codes (signature checked).
+// Stripe webhook: checkout.session.completed -> take stock off; charge.refunded -> record the refund; and count discount codes (signature checked).
 require __DIR__ . '/lib.php';
 $secret = (string)(cfg()['stripe_webhook_secret'] ?? '');
 if ($secret === '' || str_contains($secret, 'PASTE')) fail(503, 'Webhook not set up.');
@@ -16,10 +16,6 @@ $note = '';
 try {
     if (is_array($ev) && in_array($ev['type'] ?? '', ['checkout.session.completed', 'checkout.session.async_payment_succeeded'], true)) {
         record_paid_session($ev['data']['object'] ?? []);
-    }
-    if (is_array($ev) && ($ev['type'] ?? '') === 'checkout.session.expired') {
-        $note = send_abandoned_email(is_array($ev['data']['object'] ?? null) ? $ev['data']['object'] : []);
-        error_log('abandoned-cart reminder: ' . $note);
     }
     if (is_array($ev) && ($ev['type'] ?? '') === 'charge.refunded') {
         // keep the order's refunded amount in step with Stripe so refunds stop counting toward the member reward

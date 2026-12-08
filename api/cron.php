@@ -6,6 +6,7 @@ require __DIR__ . '/lib.php';
 $key = (string)(cfg()['cron_key'] ?? '');
 if (strlen($key) < 12 || str_contains($key, 'PASTE') || !hash_equals($key, (string)($_GET['key'] ?? ''))) fail(403, 'Not allowed.');
 $log = [];
+if (($_GET['job'] ?? '') === 'carts') { out_json(['ok' => true, 'reminders_sent' => cart_reminders_run()]); }   // run every 15 minutes if you like
 $st = store(); $set = settings(); $today = today_toronto();
 
 // ---- restock reminders

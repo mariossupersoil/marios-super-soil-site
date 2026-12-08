@@ -680,3 +680,4 @@ body>header,body>main,body>footer,body>.topbar,.topbar,main,footer{position:rela
 .ringsec .chip[aria-selected="true"] .chipn,.ringsec .chip:hover .chipn{background:rgba(0,0,0,.2)}
 
 .remind{display:block;margin:14px 0 0;font-size:15px;cursor:pointer}.remind input{width:18px;height:18px;vertical-align:-3px;accent-color:var(--leaf,#8fd673)}
+.remind-email{display:block;margin:10px 0 0;max-width:340px;width:100%;padding:10px 12px;font:inherit;color:inherit;background:transparent;border:1px solid var(--line,#555);border-radius:8px}
