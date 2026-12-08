@@ -366,7 +366,7 @@ function valid_email(string $e): bool { return strlen($e) <= 120 && filter_var($
 function clean_line(string $s, int $max): string { return mb_substr(trim(preg_replace('/[\r\n\t]+/', ' ', $s)), 0, $max); }
 
 /** Plain-text email (optionally with one attachment). Always sends From owner_email() (mario@mariossupersoil.ca). Uses PHP mail() unless smtp_* is set in config.php. */
-function send_mail(string $to, string $subject, string $body, ?array $attach = null, ?string $replyTo = null): bool {
+function send_mail(string $to, string $subject, string $body, ?array $attach = null, ?string $replyTo = null, ?string $html = null): bool {
     if (!valid_email($to)) return false;
     $host = parse_url(site_url(), PHP_URL_HOST) ?: 'localhost';
     $from = owner_email();
@@ -378,6 +378,11 @@ function send_mail(string $to, string $subject, string $body, ?array $attach = n
         $h[] = "Content-Type: multipart/mixed; boundary=\"$b\"";
         $msg = "--$b\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($body))
              . "--$b\r\nContent-Type: application/json; name=\"{$attach['name']}\"\r\nContent-Transfer-Encoding: base64\r\nContent-Disposition: attachment; filename=\"{$attach['name']}\"\r\n\r\n" . chunk_split(base64_encode($attach['data'])) . "--$b--";
+    } elseif ($html !== null) {   // text + clickable HTML version; mail apps show the HTML one
+        $b = bin2hex(random_bytes(8));
+        $h[] = "Content-Type: multipart/alternative; boundary=\"$b\"";
+        $msg = "--$b\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($body))
+             . "--$b\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($html)) . "--$b--\r\n";
     } else {
         $h[] = 'Content-Type: text/plain; charset=UTF-8'; $h[] = 'Content-Transfer-Encoding: base64';
         $msg = chunk_split(base64_encode($body));
@@ -500,7 +505,14 @@ function cart_reminders_run(?string $only = null): int {
                 $body = "Hi,\n\nYou left a few things in your Mario's Super Soil cart:\n\n" . implode("\n", $lines) . "\n\nYour cart is saved. Pick up where you left off:\n" . site_url() . "/cart/?restore=$tok\n\n"
                     . "Not sure which size or blend you need? Just reply to this email and I will help you pick.\n\nMario\nMario's Super Soil\n\n"
                     . "You are getting this one reminder because you ticked the box in your cart. Reply STOP and I will not email you again.\n";
-                if (send_mail($email, "You left something in your cart", $body, null, reply_email())) { $reason = 'sent'; $sent++; $why[$tok] = ''; } else { $reason = 'failed'; $why[$tok] = 'email could not be sent: ' . ($GLOBALS['mail_err'] ?? 'unknown'); error_log('cart reminder email failed'); }
+                $link = site_url() . "/cart/?restore=$tok"; $e = fn($x) => htmlspecialchars((string)$x, ENT_QUOTES, 'UTF-8');
+                $html = '<div style="font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.5;color:#111;max-width:520px"><p>Hi,</p><p>You left a few things in your Mario\'s Super Soil cart:</p><ul>'
+                    . implode('', array_map(fn($l) => '<li>' . $e($l) . '</li>', $lines)) . '</ul>'
+                    . '<p><a href="' . $e($link) . '" style="display:inline-block;background:#8fd673;color:#111;font-weight:bold;text-decoration:none;padding:12px 22px;border-radius:6px">Go back to my cart</a></p>'
+                    . '<p style="font-size:14px;color:#555">Button not working? Copy this link into your browser:<br><a href="' . $e($link) . '">' . $e($link) . '</a></p>'
+                    . '<p>Not sure which size or blend you need? Just reply to this email and I will help you pick.</p><p>Mario<br>Mario\'s Super Soil</p>'
+                    . '<p style="font-size:13px;color:#777">You are getting this one reminder because you ticked the box in your cart. Reply STOP and I will not email you again.</p></div>';
+                if (send_mail($email, "You left something in your cart", $body, null, reply_email(), $html)) { $reason = 'sent'; $sent++; $why[$tok] = ''; } else { $reason = 'failed'; $why[$tok] = 'email could not be sent: ' . ($GLOBALS['mail_err'] ?? 'unknown'); error_log('cart reminder email failed'); }
             }
         }
         if ($reason !== '') $done[$tok] = $reason;
