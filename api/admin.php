@@ -170,6 +170,21 @@ if ($action === 'order_test_add') {
     store_update(function ($st) use ($rec) { $st['orders'] = array_slice(array_merge($st['orders'] ?? [], [$rec]), -3000); return $st; });
     out_json(['ok' => true]);
 }
+if ($action === 'carts_list') {
+    $cat = catalog(); $rows = [];
+    foreach (array_reverse(store()['carts'] ?? [], true) as $tok => $c) {
+        if (count($rows) >= 40) break;
+        $n = 0; foreach ($c['items'] as $it) $n += (int)$it['qty'];
+        $rows[] = ['token' => $tok, 'email' => $c['email'], 'when' => (new DateTime('@' . (int)$c['at']))->setTimezone(new DateTimeZone('America/Toronto'))->format('M j, g:i a'), 'count' => $n,
+                   'status' => (string)($c['status'] ?? ''), 'why' => (string)($c['why'] ?? '')];
+    }
+    out_json(['carts' => $rows]);
+}
+if ($action === 'carts_send') {
+    $tok = (string)($in['token'] ?? ''); if (!preg_match('/^[a-f0-9]{32}$/', $tok) || !isset(store()['carts'][$tok])) fail(404, 'Cart not found.');
+    $n = cart_reminders_run($tok); $c = store()['carts'][$tok];
+    out_json(['status' => $c['status'] ?? '', 'why' => $c['why'] ?? '', 'sent' => $n]);
+}
 if ($action === 'order_test_delete') {
     $id = (string)($in['id'] ?? ''); $gone = false;
     store_update(function ($st) use ($id, &$gone) {

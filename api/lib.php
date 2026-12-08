@@ -476,32 +476,36 @@ function cart_mark_paid(string $token): void {
     store_update(function (array $st) use ($token) { if (isset($st['carts'][$token])) $st['carts'][$token]['status'] = 'paid'; return $st; });
 }
 /** Send due reminders (at most 20 per run). Returns how many went out. */
-function cart_reminders_run(): int {
+function cart_reminders_run(?string $only = null): int {
     $st = store(); $now = time(); $cat = catalog(); $sent = 0; $done = [];
     $unsub = []; foreach (array_merge($st['customers'] ?? [], $st['subscribers'] ?? []) as $c) if (!empty($c['unsub'])) $unsub[strtolower((string)$c['email'])] = 1;
+    $why = []; $force = $only !== null;   // "send now" from admin skips the 1 hour wait and the weekly limit
     foreach ($st['carts'] ?? [] as $tok => $c) {
-        if (($c['status'] ?? '') !== 'pending' || $now - (int)$c['at'] < 3600 || $sent >= 20) continue;
+        if ($force && $tok !== $only) continue;
+        if ((!$force && !in_array($c['status'] ?? '', ['pending', 'failed'], true)) || ($force && !in_array($c['status'] ?? '', ['pending', 'failed', 'skipped', 'sent'], true)) || (!$force && $now - (int)$c['at'] < 3600) || $sent >= 20) continue;
         $email = strtolower((string)$c['email']); $reason = '';
-        if ($now - (int)$c['at'] > 3 * 86400) $reason = 'expired';
-        elseif (isset($unsub[$email])) $reason = 'skipped';
+        if (!$force && $now - (int)$c['at'] > 3 * 86400) { $reason = 'expired'; $why[$tok] = 'older than 3 days'; }
+        elseif (isset($unsub[$email])) { $reason = 'skipped'; $why[$tok] = 'unsubscribed'; }
         else {
-            foreach ($st['orders'] ?? [] as $o) if (strtolower((string)($o['email'] ?? '')) === $email && strtotime((string)($o['date'] ?? '')) >= (int)$c['at'] - 86400) { $reason = 'paid'; break; }
-            foreach ($st['carts'] as $t2 => $c2) if ($t2 !== $tok && strtolower((string)$c2['email']) === $email && ($c2['status'] ?? '') === 'sent' && $now - (int)($c2['sent_at'] ?? 0) < 7 * 86400) { $reason = 'skipped'; break; }
+            if (!$force) {
+                foreach ($st['orders'] ?? [] as $o) if (strtolower((string)($o['email'] ?? '')) === $email && strtotime((string)($o['date'] ?? '')) >= (int)$c['at'] - 86400) { $reason = 'paid'; $why[$tok] = 'they ordered since'; break; }
+                foreach ($st['carts'] as $t2 => $c2) if ($t2 !== $tok && strtolower((string)$c2['email']) === $email && ($c2['status'] ?? '') === 'sent' && $now - (int)($c2['sent_at'] ?? 0) < 7 * 86400) { $reason = 'skipped'; $why[$tok] = 'already emailed this week'; break; }
+            }
         }
         if ($reason === '') {
             $lines = [];
             foreach ($c['items'] as $it) { $pr = $cat[$it['slug']] ?? null; if ($pr) $lines[] = (int)$it['qty'] . ' x ' . $pr['name'] . ' - ' . ($pr['sizes'][$it['size']]['label'] ?? $it['size']); }
-            if (!$lines) $reason = 'skipped';
+            if (!$lines) { $reason = 'skipped'; $why[$tok] = 'items no longer for sale'; }
             else {
                 $body = "Hi,\n\nYou left a few things in your Mario's Super Soil cart:\n\n" . implode("\n", $lines) . "\n\nYour cart is saved. Pick up where you left off:\n" . site_url() . "/cart/?restore=$tok\n\n"
                     . "Not sure which size or blend you need? Just reply to this email and I will help you pick.\n\nMario\nMario's Super Soil\n\n"
                     . "You are getting this one reminder because you ticked the box in your cart. Reply STOP and I will not email you again.\n";
-                if (send_mail($email, "You left something in your cart", $body, null, reply_email())) { $reason = 'sent'; $sent++; } else error_log('cart reminder email failed');
+                if (send_mail($email, "You left something in your cart", $body, null, reply_email())) { $reason = 'sent'; $sent++; $why[$tok] = ''; } else { $reason = 'failed'; $why[$tok] = 'email could not be sent: ' . ($GLOBALS['mail_err'] ?? 'unknown'); error_log('cart reminder email failed'); }
             }
         }
         if ($reason !== '') $done[$tok] = $reason;
     }
-    if ($done) store_update(function (array $st) use ($done, $now) { foreach ($done as $t => $r) if (isset($st['carts'][$t])) { $st['carts'][$t]['status'] = $r; if ($r === 'sent') $st['carts'][$t]['sent_at'] = $now; } return $st; });
+    if ($done) store_update(function (array $st) use ($done, $now, $why) { foreach ($done as $t => $r) if (isset($st['carts'][$t])) { $st['carts'][$t]['status'] = $r; $st['carts'][$t]['why'] = $why[$t] ?? ''; if ($r === 'sent') $st['carts'][$t]['sent_at'] = $now; } return $st; });
     return $sent;
 }
 /** Called from shop.php (every cart and shop page load) so reminders still go out without a cron job. */
