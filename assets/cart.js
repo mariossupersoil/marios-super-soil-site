@@ -210,7 +210,26 @@
     root.appendChild(rem); root.appendChild(remEm);
     var err=el('div','cartmsg'); err.setAttribute('role','alert');
     var go=el('button','btn solid','Checkout'); go.type='button'; go.disabled=missing||tooHeavy;
+    function askReminder(){
+      var ov=el('div','remind-ov'); ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true'); ov.setAttribute('aria-labelledby','remind-h');
+      var bx=el('div','remind-box'); var h=el('h2',null,'Want a reminder email?'); h.id='remind-h';
+      var pr=el('p',null,'If you do not finish checking out, I will send you one email with your cart saved so you can pick up where you left off.');
+      var em=el('input','remind-email'); em.type='email'; em.placeholder='Your email'; em.maxLength=120; em.autocomplete='email'; em.setAttribute('aria-label','Your email'); try{em.value=remEm.value||'';}catch(e){}
+      var msg=el('div','cartmsg'); msg.setAttribute('role','alert');
+      var yes=el('button','btn solid','Yes, remind me'); yes.type='button'; var no=el('button','btn','No thanks, continue to checkout'); no.type='button';
+      function close(){try{document.removeEventListener('keydown',onKey);}catch(e){}if(ov.parentNode)ov.parentNode.removeChild(ov);}
+      function onKey(e){if(e.key==='Escape'){close();go.focus();}}
+      function asked(){try{sessionStorage.setItem('mss_remind_asked','1');}catch(e){}}
+      yes.addEventListener('click',function(){var v=em.value.trim(); if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)){msg.textContent='Please enter a valid email, or choose "No thanks".';em.focus();return;}
+        remCb.checked=true; remEm.value=v; try{sessionStorage.setItem('mss_remind_email',v);}catch(e){} remShow(); asked(); close(); go.click();});
+      no.addEventListener('click',function(){asked();close();go.click();});
+      ov.addEventListener('click',function(e){if(e.target===ov){close();}});
+      document.addEventListener('keydown',onKey);
+      [h,pr,em,msg,yes,no].forEach(function(n){bx.appendChild(n);}); ov.appendChild(bx); document.body.appendChild(ov); em.focus();
+    }
     go.addEventListener('click',function(){
+      var wasAsked=false; try{wasAsked=sessionStorage.getItem('mss_remind_asked')==='1';}catch(e){}
+      if(!remCb.checked&&!wasAsked){askReminder();return;}
       var rEmail=remCb.checked?remEm.value.trim():'';
       if(remCb.checked&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rEmail)){err.textContent='Please enter your email for the reminder, or untick the box.';remEm.focus();return;}
       go.disabled=true; err.textContent=''; go.textContent='Opening secure checkout...';
