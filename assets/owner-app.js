@@ -276,6 +276,21 @@
     draw(); card.appendChild(list); card.appendChild(m); return card;
   }
 
+  function cartsCard(){
+    var card=el('div','own-card'); card.appendChild(el('h2',null,'Abandoned carts'));
+    card.appendChild(el('p','hint','Shoppers who ticked the reminder box and went to checkout. A reminder email goes out about an hour later if they have not ordered. "Send now" emails one straight away.'));
+    var list=el('div'), m=msgBox(), lab={pending:'Waiting (reminder due in an hour)',sent:'Reminder sent',paid:'Ordered',skipped:'Skipped',failed:'Email failed (will retry)',expired:'Too old'};
+    function load(){call('carts_list',{}).then(function(j){list.innerHTML=''; if(!j.carts.length) list.appendChild(el('p','hint','No saved carts yet.'));
+      j.carts.forEach(function(c){var d=el('div','row'); d.style.gridTemplateColumns='1fr';
+        d.appendChild(el('strong',null,c.email+' - '+c.count+' item'+(c.count===1?'':'s')+' - '+c.when));
+        d.appendChild(el('span','used',(lab[c.status]||c.status)+(c.why?': '+c.why:'')));
+        var bar=el('div','bar'); bar.style.marginTop='4px'; var b=el('button','btn','Send reminder now'); b.type='button';
+        b.onclick=function(){b.disabled=true;call('carts_send',{token:c.token}).then(function(r){flash(m,r.status==='sent',r.status==='sent'?'Reminder sent to '+c.email+'.':'Not sent: '+(r.why||r.status));load();}).catch(function(e){b.disabled=false;flash(m,false,e.message);});};
+        bar.appendChild(b); d.appendChild(bar); list.appendChild(d);});
+    }).catch(function(e){flash(m,false,e.message);});}
+    load(); var rf=el('button','btn','Refresh'); rf.type='button'; rf.onclick=load; card.appendChild(rf); card.appendChild(list); card.appendChild(m); return card;
+  }
+
   function emailCard(){
     var card=el('div','own-card'); card.appendChild(el('h2',null,'Email list, email test and backup'));
     card.appendChild(el('p','hint','Pop-up signups: '+S.subscribers+'. Customers with an email on a paid order: '+S.customers+'. The download has both, with unsubscribed people marked. Use it in an email tool such as Mailchimp to send newsletters.'));
@@ -295,7 +310,7 @@
       var top=el('p'); var out=el('button','btn','Log out'); out.type='button'; out.addEventListener('click',function(){call('logout',{}).then(function(){location.reload();});}); top.appendChild(out); root.appendChild(top);
       var n=0; try{n=Object.keys(S.catalog).length;}catch(e){}
       if(!n) root.appendChild(el('p','lede','No products were found in the shop catalog (api/prices.json may be missing on the server).'));
-      [['Orders',ordersCard],['Products and prices',productsCard],['Sales',salesCard],['Shipping rates',shippingCard],['Discount codes',discountsCard],['Deal of the month',promoCard],['Free gift and reminders',settingsCard],['Customer reviews',reviewsCard],['Wholesale applications',leadsCard],['Email list and backup',emailCard]].forEach(function(c){
+      [['Orders',ordersCard],['Products and prices',productsCard],['Sales',salesCard],['Shipping rates',shippingCard],['Discount codes',discountsCard],['Abandoned carts',cartsCard],['Deal of the month',promoCard],['Free gift and reminders',settingsCard],['Customer reviews',reviewsCard],['Wholesale applications',leadsCard],['Email list and backup',emailCard]].forEach(function(c){
         try{root.appendChild(c[1]());}catch(e){root.appendChild(el('p','lede','The "'+c[0]+'" section could not load: '+e.message));}
       });
     }).catch(function(e){ if(e.status===401) login(); else if(e.status===503){root.innerHTML='';root.appendChild(el('p','lede',e.message));} else login(e.message); });
