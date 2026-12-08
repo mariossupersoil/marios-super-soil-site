@@ -16,7 +16,7 @@
   function render(d){
     login.hidden=true; box.hidden=false; say('');
     $('acct-hello').textContent=d.name?('Welcome back, '+d.name.split(' ')[0]+'.'):'Welcome back.';
-    $('acct-count').textContent=d.count===1?'You have 1 order with us.':'You have '+d.count+' orders with us.';
+    $('acct-count').textContent=d.count===0?'You have not placed an order yet. Your friend code is below.':d.count===1?'You have 1 order with us.':'You have '+d.count+' orders with us.';
     var rw=$('acct-reward'), L=d.loyalty;
     if(rw&&L){
       rw.textContent=''; rw.appendChild(el('strong','','Your tier: '+L.tier+(L.percent?' ('+L.percent+'% off every order)':'')));
@@ -60,14 +60,14 @@
       }
       list.appendChild(c);
     });
-    if(!d.orders.length) list.appendChild(el('p','lede','No orders found yet.'));
+    if(!d.orders.length) list.appendChild(el('p','lede','No orders yet. When you order, it will show up here with tracking.'));
   }
   function showLogin(){box.hidden=true;login.hidden=false;fe.hidden=false;fc.hidden=true;}
   function sendCode(){
     say('Sending...');
     return api('request_code',{email:email}).then(function(){
       fe.hidden=true; fc.hidden=false; $('acct-code').value=''; $('acct-code').focus();
-      say('If that email has an order with us, a 6-digit code is on its way. It can take a minute. Check your junk folder too.','ok');
+      say('A 6-digit code is on its way to that email. It can take a minute. Check your junk folder too.','ok');
     }).catch(fail);
   }
   fe.addEventListener('submit',function(e){e.preventDefault();email=$('acct-email').value.trim().toLowerCase();sendCode();});

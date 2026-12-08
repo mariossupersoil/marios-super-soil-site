@@ -29,8 +29,6 @@ if ($action === 'request_code') {
     store_update(function (array $st) use ($email, &$code, &$send) {
         $now = time();
         $st['login_codes'] = array_filter($st['login_codes'] ?? [], fn($c) => (int)($c['exp'] ?? 0) > $now - 3600);
-        $has = false; foreach ($st['orders'] ?? [] as $o) { if (acct_email((string)($o['email'] ?? '')) === $email) { $has = true; break; } }
-        if (!$has && !partner_codes($email)) return $st;
         $rec = $st['login_codes'][$email] ?? ['sent' => []];
         $sent = array_values(array_filter($rec['sent'] ?? [], fn($t) => $t > $now - 900));
         if (count($sent) >= 3) return $st;   // at most 3 codes per address per 15 minutes
@@ -67,6 +65,8 @@ if ($action === 'verify_code') {
     });
     if (!$ok) fail(400, 'That code is not right or has expired. Ask for a new one.');
     acct_set_cookie($token, time() + ACCT_SESSION_DAYS * 86400);
+    // Logging in puts the address on the email list (the login code proves it is theirs); a brand-new address also gets the welcome email.
+    try { if (subscribe_new($email, 'account login')) forward_subscribe_to_n8n($email, 'account-login'); } catch (Throwable $e) { error_log('login subscribe error'); }
     out_json(['ok' => true]);
 }
 
