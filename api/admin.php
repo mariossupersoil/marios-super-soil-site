@@ -229,6 +229,7 @@ if ($action === 'order_ship' || $action === 'order_unship') {
             $found = $o; break; }
         unset($o); return $st; });
     if (!$found) fail(404, 'Order not found.');
+    if ($action === 'order_ship') { try { issue_referral_reward($id); } catch (Throwable $e) { error_log('referral reward: ' . $e->getMessage()); } }
     $sent = null;
     if ($action === 'order_ship' && $notify) {
         if (!valid_email((string)$found['email'])) fail(400, 'Marked as shipped, but this order has no valid customer email, so nothing was sent.');
