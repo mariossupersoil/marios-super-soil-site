@@ -36,11 +36,19 @@
       var wrap=el('p',''); wrap.appendChild(cp); rf.appendChild(wrap);
       rf.appendChild(el('p','',R.friends===1?'1 friend has ordered with your code so far.':R.friends+' friends have ordered with your code so far.'));
       (R.rewards||[]).forEach(function(w){rf.appendChild(el('p','','Your reward code '+w.code+(w.used?' (used)':' - $'+R.reward.toFixed(0)+' off an order of $'+R.min.toFixed(0)+'+, good until '+day(w.expires)+'. Enter it in your cart.')));});
-      rf.appendChild(el('hr')); rf.appendChild(el('strong','','Refer a store, get a free 2 lb Super Starter Pack'));
-      rf.appendChild(el('p','','Know a garden centre, hydroponics shop or feed store near you? Tell them to type your code '+R.code+' in the "Referred by" box on our wholesale page (mariossupersoil.ca/wholesale). When the store pays a first order of $300 or more, we email you a code for a free 2 lb Super Starter Pack (six of our bags, worth $'+R.kit_value.toFixed(2)+') with free shipping.'));
-      var ST=R.stores||[];
-      if(!ST.length) rf.appendChild(el('p','','No stores have used your code yet.'));
-      ST.forEach(function(x){var t=x.business+(x.date?' (applied '+day(x.date)+')':'')+': '+(x.status==='rewarded'?'first order paid. Your free pack code'+(x.reward_code?' is '+x.reward_code:' was emailed to you')+'.':x.status==='qualified'?'first order paid, your reward is on its way.':'applied, waiting for the first order of $300 or more.');rf.appendChild(el('p','',t));});
+      var sb=$('acct-store');
+      if(sb){
+        sb.textContent=''; sb.appendChild(el('span','big','Refer a store, get a free 2 lb Super Starter Pack'));
+        sb.appendChild(el('p','','Worth $'+R.kit_value.toFixed(2)+', six of our bags in one kit, with free shipping. Know a garden centre, hydroponics shop or feed store near you?'));
+        sb.appendChild(el('p','step','1. Tell the store to type your code in the "Referred by" box on mariossupersoil.ca/wholesale:'));
+        sb.appendChild(el('div','rc',R.code));
+        sb.appendChild(el('p','step','2. When the store pays a first order of $300 or more, we email you your free pack code.'));
+        var ST=R.stores||[];
+        sb.appendChild(el('strong','','Your stores'));
+        if(!ST.length) sb.appendChild(el('p','','No stores have used your code yet.'));
+        ST.forEach(function(x){var t=x.business+(x.date?' (applied '+day(x.date)+')':'')+': '+(x.status==='rewarded'?'first order paid. Your free pack code'+(x.reward_code?' is '+x.reward_code:' was emailed to you')+'.':x.status==='qualified'?'first order paid, your reward is on its way.':'applied, waiting for the first order of $300 or more.');sb.appendChild(el('p','',t));});
+        sb.hidden=false;
+      }
       rf.hidden=false;
     }
     list.textContent='';
