@@ -90,7 +90,13 @@ if ($action === 'orders') {
     }
     $friends = 0; $earned = 0; foreach ($st['orders'] ?? [] as $o) { if (empty($o['test']) && acct_email((string)($o['referral']['referrer'] ?? '')) === $email) { $friends++; if (!empty($o['referral']['rewarded'])) $earned++; } }
     $rewards = []; foreach ($st['discounts'] ?? [] as $d) { if (!empty($d['referral_reward']) && acct_email((string)($d['for'] ?? '')) === $email) $rewards[] = ['code' => (string)$d['code'], 'expires' => (string)($d['expires'] ?? ''), 'used' => (int)($d['uses'] ?? 0) >= 1]; }
-    $referral = ['code' => referral_code_for($email), 'friends' => $friends, 'earned' => $earned, 'friend_off' => REFERRAL_FRIEND_OFF, 'reward' => REFERRAL_REWARD, 'min' => REFERRAL_MIN, 'rewards' => $rewards];
+    $myCode = referral_code_for($email); $stores = [];
+    foreach (array_reverse($st['wholesale_leads'] ?? []) as $l) {
+        if ($myCode === '' || referral_code_in((string)($l['referred_by'] ?? '')) !== $myCode) continue;
+        $rs = (string)($l['referral_status'] ?? '');
+        $stores[] = ['business' => (string)($l['business'] ?? ''), 'date' => (string)($l['date'] ?? ''), 'status' => $rs === 'rewarded' ? 'rewarded' : ($rs === 'qualified' ? 'qualified' : 'applied'), 'reward_code' => (string)($l['referral_reward_code'] ?? '')];
+    }
+    $referral = ['code' => $myCode, 'friends' => $friends, 'earned' => $earned, 'stores' => $stores, 'kit_value' => REFERRAL_KIT_VALUE, 'friend_off' => REFERRAL_FRIEND_OFF, 'reward' => REFERRAL_REWARD, 'min' => REFERRAL_MIN, 'rewards' => $rewards];
     out_json(['email' => $email, 'name' => $name, 'count' => count($rows), 'spent' => round($spent, 2), 'loyalty' => loyalty_status($email), 'referral' => $referral, 'orders' => $rows]);
 }
 

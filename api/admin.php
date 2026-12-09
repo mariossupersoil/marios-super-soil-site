@@ -35,7 +35,7 @@ if ($action === 'logout') { session_destroy(); out_json(['ok' => true]); }
 if ($action === 'state') {
     $st = store();
     out_json(['auth' => true, 'csrf' => $_SESSION['csrf'], 'catalog' => catalog(true), 'tiers' => tiers(), 'discounts' => array_map(fn($d) => $d + ['stats' => array_diff_key(partner_stats($d, $st['orders'] ?? []), ['rows' => 1])], $st['discounts'] ?? []), 'sales' => $st['sales'] ?? [],
-        'settings' => settings(), 'reviews' => array_reverse($st['reviews'] ?? []), 'leads' => array_reverse($st['wholesale_leads'] ?? []),
+        'settings' => settings(), 'reviews' => array_reverse($st['reviews'] ?? []), 'leads' => array_map(function ($l) use ($st) { $c = referral_code_in((string)($l['referred_by'] ?? '')); return $l + ['ref_customer' => $c !== '' && isset(($st['referrals'] ?? [])[$c]) ? (string)$st['referrals'][$c]['email'] : '']; }, array_reverse($st['wholesale_leads'] ?? [])),
         'orders' => array_slice(array_reverse($st['orders'] ?? []), 0, 300), 'subscribers' => count($st['subscribers'] ?? []), 'customers' => count($st['customers'] ?? []), 'last_backup' => $st['last_backup_week'] ?? '', 'order_months' => (function () { require_once __DIR__ . '/invoice.php'; return order_months(); })()]);
 }
 
@@ -269,6 +269,14 @@ if ($action === 'lead_action') {
             elseif ($op === 'ref_reset') { $st['wholesale_leads'][$i]['referral_status'] = ''; }
             else $st['wholesale_leads'][$i]['status'] = $op; }
         $st['wholesale_leads'] = array_values($st['wholesale_leads'] ?? []); return $st; });
+    if ($op === 'ref_qualified') {   // a customer's friend code on the application: email them their free Super Starter Pack code (once)
+        $lead = null; foreach (store()['wholesale_leads'] ?? [] as $l) { if (($l['id'] ?? '') === $id) { $lead = $l; break; } }
+        $c = $lead ? referral_code_in((string)($lead['referred_by'] ?? '')) : ''; $ref = $c !== '' ? (store()['referrals'][$c] ?? null) : null;
+        if ($lead && $ref && empty($lead['referral_reward_code'])) {
+            $kit = issue_store_referral_kit((string)$ref['email'], (string)$lead['business']);
+            store_update(function ($st) use ($id, $kit) { foreach ($st['wholesale_leads'] ?? [] as $i => $l) { if (($l['id'] ?? '') === $id) { $st['wholesale_leads'][$i]['referral_status'] = 'rewarded'; $st['wholesale_leads'][$i]['referral_reward_code'] = $kit; $st['wholesale_leads'][$i]['referral_rewarded_date'] = today_toronto(); } } return $st; });
+        }
+    }
     out_json(['ok' => true]);
 }
 if ($action === 'test_mail') {
