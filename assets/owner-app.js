@@ -296,10 +296,11 @@
           S.leads.forEach(function(o){if(o.referral_status&&(o.referral_status==='qualified'||o.referral_status==='rewarded')&&(o.referral_date||'').slice(0,4)===yr&&o.referred_by&&o.referred_by.trim().toLowerCase()===who)n++;});
           var box=el('div'); box.style.cssText='margin:6px 0;padding:8px 10px;border:1px dashed #8be36c;border-radius:8px';
           box.appendChild(el('strong',null,'Referred by: '+l.referred_by+(rs==='qualified'?'  -  QUALIFIED: rewards owed':rs==='rewarded'?'  -  rewards given'+(l.referral_rewarded_date?' ('+l.referral_rewarded_date+')':''):'  -  waiting for first order')));
-          box.appendChild(el('p','hint','Deal: when this store pays a first order of $300 or more, give BOTH stores 6 free 2 lb bags (3 Level Up + 3 Flower Power): put them as $0 lines on this store\'s invoice and on '+l.referred_by+'\'s next invoice. '+l.referred_by+' has had '+n+' referral reward'+(n===1?'':'s')+' this year.'));
+          if(l.ref_customer) box.appendChild(el('p','hint','CUSTOMER referral (code belongs to '+l.ref_customer+'). When this store pays a first order of $300 or more, click the button: the customer is emailed a free 2 lb Super Starter Pack code automatically. The new store still gets 6 free 2 lb bags (3 Level Up + 3 Flower Power) as $0 lines on its invoice.'));
+          else box.appendChild(el('p','hint','Deal: when this store pays a first order of $300 or more, give BOTH stores 6 free 2 lb bags (3 Level Up + 3 Flower Power): put them as $0 lines on this store\'s invoice and on '+l.referred_by+'\'s next invoice. '+l.referred_by+' has had '+n+' referral reward'+(n===1?'':'s')+' this year.'));
           var rb=el('div','bar');
-          if(rs!=='qualified'&&rs!=='rewarded'){var q=el('button','btn solid','First order $300+ paid: rewards owed'); q.type='button'; q.onclick=function(){act(l.id,'ref_qualified');}; rb.appendChild(q);}
-          if(rs==='qualified'){var g=el('button','btn solid','I gave both stores their 6 bags'); g.type='button'; g.onclick=function(){act(l.id,'ref_rewarded');}; rb.appendChild(g);}
+          if(rs!=='qualified'&&rs!=='rewarded'){var q=el('button','btn solid',l.ref_customer?'First order $300+ paid: send the customer their pack code':'First order $300+ paid: rewards owed'); q.type='button'; q.onclick=function(){act(l.id,'ref_qualified');}; rb.appendChild(q);}
+          if(rs==='qualified'&&!l.ref_customer){var g=el('button','btn solid','I gave both stores their 6 bags'); g.type='button'; g.onclick=function(){act(l.id,'ref_rewarded');}; rb.appendChild(g);}
           if(rs){var u=el('button','btn','Undo'); u.type='button'; u.onclick=function(){act(l.id,'ref_reset');}; rb.appendChild(u);}
           box.appendChild(rb); d.appendChild(box);
         }

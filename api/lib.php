@@ -665,3 +665,26 @@ if (!empty($c['n8n_subscribe_url']) && function_exists('curl_init')) {
     if ($r === false || $code >= 300) error_log("n8n subscribe forward failed: HTTP $code");
 }
 }
+
+const REFERRAL_KIT_VALUE = 59.99;   // the 2 lb Super Starter Pack
+
+/** The customer friend code typed in a wholesale "referred by" box, or '' (e.g. "grow-5e0d8" -> "GROW-5E0D8"). */
+function referral_code_in(string $text): string {
+    return preg_match('/GROW-[A-Z0-9]{5}/i', $text, $m) ? strtoupper($m[0]) : '';
+}
+
+/** A customer sent a store that paid a $300+ first order: give them a one-time code for a free 2 lb Super Starter Pack and email it. */
+function issue_store_referral_kit(string $customerEmail, string $business): ?string {
+    $code = 'KIT-' . strtoupper(bin2hex(random_bytes(3)));
+    $exp = (new DateTime('now', new DateTimeZone('America/Toronto')))->modify('+90 days')->format('Y-m-d');
+    store_update(function (array $st) use ($code, $exp, $customerEmail) {
+        $st['discounts'][] = ['code' => $code, 'type' => 'fixed', 'value' => REFERRAL_KIT_VALUE, 'active' => true, 'min_subtotal' => REFERRAL_KIT_VALUE, 'starts' => '', 'expires' => $exp, 'max_uses' => 1, 'uses' => 0, 'free_shipping' => true, 'referral_reward' => true, 'for' => $customerEmail];
+        return $st;
+    });
+    if (!valid_email($customerEmail)) return $code;
+    $body = "Thank you! The store you sent our way, " . $business . ", just placed its first order with us.\n\nAs promised, here is your free 2 lb Super Starter Pack (six of our bags in one kit):\n\nYour code: " . $code . "\n\n"
+          . "How to use it: add the 2 lb kit to your cart at " . site_url() . "/products/super-starter-pack/ , enter the code in your cart, and it comes free with free shipping. The code works once and is good until " . $exp . ".\n\n"
+          . "You can see all your referrals on your account page: " . site_url() . "/account/\n\nThank you for spreading the word.\nMario's Super Soil\n";
+    send_mail($customerEmail, "Your free Super Starter Pack", $body, null, reply_email());
+    return $code;
+}
