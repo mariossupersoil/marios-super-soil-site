@@ -20,7 +20,7 @@
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=3">
 <link rel="preload" href="/assets/fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/oswald-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/style.css?v=72">
+<link rel="stylesheet" href="/assets/style.css?v=73">
 </head>
 <body id="top">
 <div class="topbar"><div class="wrap"><span>Free 2 lb Level Up or Flower Power on orders over $120</span><a href="/wholesale/">Wholesale</a><a href="/account/">My account</a><a class="tb-g" href="https://g.page/r/CecEG2eLNfmfEAE/review" target="_blank" rel="noopener">&#9733; Review us on Google</a><a class="tb-s" href="#signup">&#9993; Sign up for deals</a></div></div>
@@ -51,7 +51,7 @@
 <main>
   <section class="sec"><div class="wrap">
     <h1 class="nm" style="font-size:clamp(40px,7vw,88px)"><b>My</b> <i>account</i></h1>
-    <style>.acct-order{border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:14px 0;max-width:720px}.acct-head{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center}.acct-pill{font:500 13px/1 var(--text);letter-spacing:.06em;text-transform:uppercase;padding:6px 10px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}.acct-pill.ok{color:var(--leaf);border-color:var(--leaf)}.acct-items{margin:12px 0 8px;padding-left:20px}.acct-total,.acct-track{margin:6px 0}.acct-reward{max-width:720px;padding:12px 16px;border:1px solid var(--leaf);border-radius:12px}.acct-tiernote{margin:8px 0}.acct-bar{height:10px;border-radius:99px;border:1px solid var(--line);overflow:hidden;margin:8px 0}.acct-bar span{display:block;height:100%;background:var(--leaf)}.acct-tiers{margin:10px 0;padding-left:20px}.acct-tiers .on{font-weight:700;color:var(--leaf)}#acct-list{margin-top:18px}.acct-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}.acct-refer{border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:18px 0;max-width:720px}.acct-refer .rc{display:inline-block;font:700 28px/1 Oswald,sans-serif;letter-spacing:.08em;padding:10px 16px;border:2px dashed #8be36c;border-radius:10px;margin:8px 0}.acct-refer p{margin:6px 0}</style>
+    <style>.acct-order{border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:14px 0;max-width:720px}.acct-head{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center}.acct-pill{font:500 13px/1 var(--text);letter-spacing:.06em;text-transform:uppercase;padding:6px 10px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}.acct-pill.ok{color:var(--leaf);border-color:var(--leaf)}.acct-items{margin:12px 0 8px;padding-left:20px}.acct-total,.acct-track{margin:6px 0}.acct-reward{max-width:720px;padding:12px 16px;border:1px solid var(--leaf);border-radius:12px}.acct-tiernote{margin:8px 0}.acct-bar{height:10px;border-radius:99px;border:1px solid var(--line);overflow:hidden;margin:8px 0}.acct-bar span{display:block;height:100%;background:var(--leaf)}.acct-tiers{margin:10px 0;padding-left:20px}.acct-tiers .on{font-weight:700;color:var(--leaf)}#acct-list{margin-top:18px}.acct-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}.acct-refer{border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:18px 0;max-width:720px}.acct-store{border:2px solid #8be36c;background:rgba(139,227,108,.08);border-radius:14px;padding:20px 22px;margin:18px 0;max-width:720px}.acct-store .big{display:block;font-family:Anton,sans-serif;font-size:1.7rem;letter-spacing:.02em;text-transform:uppercase;color:#8be36c;line-height:1.1;margin-bottom:6px}.acct-store .rc{display:inline-block;font-family:Anton,sans-serif;font-size:1.4rem;letter-spacing:.08em;border:1px dashed #8be36c;border-radius:8px;padding:6px 14px;margin:4px 0 8px}.acct-store .step{margin:4px 0}.acct-refer .rc{display:inline-block;font:700 28px/1 Oswald,sans-serif;letter-spacing:.08em;padding:10px 16px;border:2px dashed #8be36c;border-radius:10px;margin:8px 0}.acct-refer p{margin:6px 0}</style>
     <div id="acct-login">
       <p class="lede">Log in to get your personal friend code and see your orders and tracking. No order needed and no password: we email you a 6-digit code, and your account is created the first time you log in.</p>
       <form class="wsform" id="acct-form-email">
@@ -67,6 +67,7 @@
       <p class="lede" id="acct-hello"></p>
       <p id="acct-count"></p>
       <p class="acct-reward" id="acct-reward" hidden></p>
+      <div class="acct-store" id="acct-store" hidden></div>
       <div class="acct-refer" id="acct-refer" hidden></div>
       <div id="acct-list"></div>
       <p class="ctas" style="margin-top:24px"><button class="btn" type="button" id="acct-logout">Log out</button> <a class="btn solid" href="/#products">Shop again</a></p>
@@ -74,7 +75,7 @@
     <p class="ws-msg" id="acct-msg" role="status"></p>
     <p style="margin-top:18px">Questions about an order? Email <a href="mailto:mario@mariossupersoil.ca">mario@mariossupersoil.ca</a> or call 647-839-7645.</p>
   </div></section>
-<script src="/assets/account.js?v=9" defer></script>
+<script src="/assets/account.js?v=10" defer></script>
 </main>
 <footer>
   <div class="wrap">

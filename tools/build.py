@@ -71,7 +71,7 @@ def head(title, description, path, og_image="/img/og-image.jpg?v=3", jsonld=None
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=3">
 <link rel="preload" href="/assets/fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/oswald-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/style.css?v=72">
+<link rel="stylesheet" href="/assets/style.css?v=73">
 {ld}</head>
 <body id="top">
 """
@@ -814,7 +814,7 @@ def build_calculator():
           {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
               {"@type": "ListItem", "position": 1, "name": "Home", "item": BASE + "/"},
               {"@type": "ListItem", "position": 2, "name": "Soil amendment calculator", "item": abs_url(path)}]}]
-    out = head(title, desc, path, jsonld=ld).replace('<link rel="stylesheet" href="/assets/style.css?v=72">', '<link rel="stylesheet" href="/assets/style.css?v=18">\n<link rel="stylesheet" href="/assets/calculator.css">')
+    out = head(title, desc, path, jsonld=ld).replace('<link rel="stylesheet" href="/assets/style.css?v=73">', '<link rel="stylesheet" href="/assets/style.css?v=18">\n<link rel="stylesheet" href="/assets/calculator.css">')
     out += header()
     body = (ROOT / "data/calculator-body.inc").read_text()
     out += f"""  <section class="sec"><div class="wrap">
@@ -841,7 +841,7 @@ def build_drmario():
           {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
               {"@type": "ListItem", "position": 1, "name": "Home", "item": BASE + "/"},
               {"@type": "ListItem", "position": 2, "name": "Plant Dr. Mario", "item": abs_url(path)}]}]
-    out = head(title, desc, path, jsonld=ld).replace('<link rel="stylesheet" href="/assets/style.css?v=72">', '<link rel="stylesheet" href="/assets/style.css?v=18">\n<link rel="stylesheet" href="/assets/drmario.css?v=1">')
+    out = head(title, desc, path, jsonld=ld).replace('<link rel="stylesheet" href="/assets/style.css?v=73">', '<link rel="stylesheet" href="/assets/style.css?v=18">\n<link rel="stylesheet" href="/assets/drmario.css?v=1">')
     out += header()
     out += """  <section class="sec"><div class="wrap">
     <h1 class="nm" style="font-size:clamp(40px,7vw,88px)"><b>Plant</b> <i>Dr. Mario</i></h1>
@@ -946,7 +946,7 @@ def build_account():
     out += header()
     out += """  <section class="sec"><div class="wrap">
     <h1 class="nm" style="font-size:clamp(40px,7vw,88px)"><b>My</b> <i>account</i></h1>
-    <style>.acct-order{border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:14px 0;max-width:720px}.acct-head{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center}.acct-pill{font:500 13px/1 var(--text);letter-spacing:.06em;text-transform:uppercase;padding:6px 10px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}.acct-pill.ok{color:var(--leaf);border-color:var(--leaf)}.acct-items{margin:12px 0 8px;padding-left:20px}.acct-total,.acct-track{margin:6px 0}.acct-reward{max-width:720px;padding:12px 16px;border:1px solid var(--leaf);border-radius:12px}.acct-tiernote{margin:8px 0}.acct-bar{height:10px;border-radius:99px;border:1px solid var(--line);overflow:hidden;margin:8px 0}.acct-bar span{display:block;height:100%;background:var(--leaf)}.acct-tiers{margin:10px 0;padding-left:20px}.acct-tiers .on{font-weight:700;color:var(--leaf)}#acct-list{margin-top:18px}.acct-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}.acct-refer{border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:18px 0;max-width:720px}.acct-refer .rc{display:inline-block;font:700 28px/1 Oswald,sans-serif;letter-spacing:.08em;padding:10px 16px;border:2px dashed #8be36c;border-radius:10px;margin:8px 0}.acct-refer p{margin:6px 0}</style>
+    <style>.acct-order{border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:14px 0;max-width:720px}.acct-head{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center}.acct-pill{font:500 13px/1 var(--text);letter-spacing:.06em;text-transform:uppercase;padding:6px 10px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}.acct-pill.ok{color:var(--leaf);border-color:var(--leaf)}.acct-items{margin:12px 0 8px;padding-left:20px}.acct-total,.acct-track{margin:6px 0}.acct-reward{max-width:720px;padding:12px 16px;border:1px solid var(--leaf);border-radius:12px}.acct-tiernote{margin:8px 0}.acct-bar{height:10px;border-radius:99px;border:1px solid var(--line);overflow:hidden;margin:8px 0}.acct-bar span{display:block;height:100%;background:var(--leaf)}.acct-tiers{margin:10px 0;padding-left:20px}.acct-tiers .on{font-weight:700;color:var(--leaf)}#acct-list{margin-top:18px}.acct-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}.acct-refer{border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:18px 0;max-width:720px}.acct-store{border:2px solid #8be36c;background:rgba(139,227,108,.08);border-radius:14px;padding:20px 22px;margin:18px 0;max-width:720px}.acct-store .big{display:block;font-family:Anton,sans-serif;font-size:1.7rem;letter-spacing:.02em;text-transform:uppercase;color:#8be36c;line-height:1.1;margin-bottom:6px}.acct-store .rc{display:inline-block;font-family:Anton,sans-serif;font-size:1.4rem;letter-spacing:.08em;border:1px dashed #8be36c;border-radius:8px;padding:6px 14px;margin:4px 0 8px}.acct-store .step{margin:4px 0}.acct-refer .rc{display:inline-block;font:700 28px/1 Oswald,sans-serif;letter-spacing:.08em;padding:10px 16px;border:2px dashed #8be36c;border-radius:10px;margin:8px 0}.acct-refer p{margin:6px 0}</style>
     <div id="acct-login">
       <p class="lede">Log in to get your personal friend code and see your orders and tracking. No order needed and no password: we email you a 6-digit code, and your account is created the first time you log in.</p>
       <form class="wsform" id="acct-form-email">
@@ -962,6 +962,7 @@ def build_account():
       <p class="lede" id="acct-hello"></p>
       <p id="acct-count"></p>
       <p class="acct-reward" id="acct-reward" hidden></p>
+      <div class="acct-store" id="acct-store" hidden></div>
       <div class="acct-refer" id="acct-refer" hidden></div>
       <div id="acct-list"></div>
       <p class="ctas" style="margin-top:24px"><button class="btn" type="button" id="acct-logout">Log out</button> <a class="btn solid" href="/#products">Shop again</a></p>
@@ -969,14 +970,14 @@ def build_account():
     <p class="ws-msg" id="acct-msg" role="status"></p>
     <p style="margin-top:18px">Questions about an order? Email <a href="mailto:__EMAIL__">__EMAIL__</a> or call __PHONE__.</p>
   </div></section>
-<script src="/assets/account.js?v=9" defer></script>
+<script src="/assets/account.js?v=10" defer></script>
 """.replace("__EMAIL__", SITE["email"]).replace("__PHONE__", SITE["phone"])
     out += footer()
     return out
 
 
 def build_admin():
-    out = head("Owner admin | Mario's Super Soil", "Owner admin page.", "/admin/", noindex=True).replace('<link rel="stylesheet" href="/assets/style.css?v=72">', '<link rel="stylesheet" href="/assets/style.css?v=18">\n<link rel="stylesheet" href="/assets/owner.css?v=2">')
+    out = head("Owner admin | Mario's Super Soil", "Owner admin page.", "/admin/", noindex=True).replace('<link rel="stylesheet" href="/assets/style.css?v=73">', '<link rel="stylesheet" href="/assets/style.css?v=18">\n<link rel="stylesheet" href="/assets/owner.css?v=2">')
     out = out.replace('<meta name="robots" content="noindex, nofollow">\n', '').replace('<meta name="viewport"', '<meta name="robots" content="noindex, nofollow">\n<meta name="viewport"', 1) if 'noindex' not in out else out
     out += header()
     out += """  <section class="sec"><div class="wrap">
