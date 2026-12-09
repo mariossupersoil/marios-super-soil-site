@@ -1211,7 +1211,7 @@ def build_wholesale():
       <li><strong>Retail-ready bags</strong><br>Stand-up pouches with clear directions in English and French, in 2 lb and 5 lb sizes. Bulk sacks are available on request.</li>
     </ul>
     <h2>Refer a store, stock up for free</h2>
-    <p class="lede">Know a store that should carry Mario's Super Soil? Tell them to name your store on their application. When their first order is $300 or more, <strong>you each get 6 free 2 lb bags</strong> (3 Level Up and 3 Flower Power) with your orders. Limit 3 referral rewards per store per year.</p>
+    <p class="lede">Know a store that should carry Mario's Super Soil? Tell them to name your store on their application. When their first order is $300 or more, <strong>you each get 6 free 2 lb bags</strong> (3 Level Up and 3 Flower Power) with your orders. Refer as many stores as you like.</p>
     <h2>Apply for a wholesale account</h2>
     <p class="lede">Tell us about your store. We will review your application and contact you by email or phone with the price list and next steps.</p>
     <form class="wsform" id="ws-form">
