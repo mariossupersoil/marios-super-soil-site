@@ -291,6 +291,18 @@
         d.appendChild(el('strong',null,(l.status==='new'?'NEW: ':'Contacted: ')+l.business+' - '+l.contact+' ('+l.date+')'));
         d.appendChild(el('span',null,l.email+' | '+l.phone+' | '+(l.city||'')+' | '+(l.type||'')+' | '+(l.volume||'')+(l.website_url?' | '+l.website_url:'')));
         if(l.message) d.appendChild(el('span','used',l.message));
+        if(l.referred_by){
+          var rs=l.referral_status||'', yr=(new Date()).getFullYear()+'', n=0, who=l.referred_by.trim().toLowerCase();
+          S.leads.forEach(function(o){if(o.referral_status&&(o.referral_status==='qualified'||o.referral_status==='rewarded')&&(o.referral_date||'').slice(0,4)===yr&&o.referred_by&&o.referred_by.trim().toLowerCase()===who)n++;});
+          var box=el('div'); box.style.cssText='margin:6px 0;padding:8px 10px;border:1px dashed #8be36c;border-radius:8px';
+          box.appendChild(el('strong',null,'Referred by: '+l.referred_by+(rs==='qualified'?'  -  QUALIFIED: rewards owed':rs==='rewarded'?'  -  rewards given'+(l.referral_rewarded_date?' ('+l.referral_rewarded_date+')':''):'  -  waiting for first order')));
+          box.appendChild(el('p','hint','Deal: when this store pays a first order of $300 or more, give BOTH stores 6 free 2 lb bags (3 Level Up + 3 Flower Power): put them as $0 lines on this store\'s invoice and on '+l.referred_by+'\'s next invoice. '+l.referred_by+' has '+n+' of 3 referral rewards this year.'));
+          var rb=el('div','bar');
+          if(rs!=='qualified'&&rs!=='rewarded'){var q=el('button','btn solid','First order $300+ paid: rewards owed'); q.type='button'; q.onclick=function(){act(l.id,'ref_qualified');}; rb.appendChild(q);}
+          if(rs==='qualified'){var g=el('button','btn solid','I gave both stores their 6 bags'); g.type='button'; g.onclick=function(){act(l.id,'ref_rewarded');}; rb.appendChild(g);}
+          if(rs){var u=el('button','btn','Undo'); u.type='button'; u.onclick=function(){act(l.id,'ref_reset');}; rb.appendChild(u);}
+          box.appendChild(rb); d.appendChild(box);
+        }
         var bar=el('div','bar'); bar.style.marginTop='4px';
         var a=el('button','btn',l.status==='new'?'Mark contacted':'Mark new'); a.type='button'; a.onclick=function(){act(l.id,l.status==='new'?'contacted':'new');}; bar.appendChild(a);
         var x=el('button','x','Delete'); x.type='button'; x.onclick=function(){if(confirm('Delete this application?'))act(l.id,'delete');}; bar.appendChild(x);
