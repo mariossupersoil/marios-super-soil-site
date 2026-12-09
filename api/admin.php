@@ -261,9 +261,13 @@ if ($action === 'add_review') {
 }
 if ($action === 'lead_action') {
     $id = (string)($in['id'] ?? ''); $op = (string)($in['op'] ?? '');
-    if (!in_array($op, ['contacted', 'new', 'delete'], true)) fail(400, 'Bad action.');
+    if (!in_array($op, ['contacted', 'new', 'delete', 'ref_qualified', 'ref_rewarded', 'ref_reset'], true)) fail(400, 'Bad action.');
     store_update(function ($st) use ($id, $op) {
-        foreach ($st['wholesale_leads'] ?? [] as $i => $l) { if ($l['id'] !== $id) continue; if ($op === 'delete') unset($st['wholesale_leads'][$i]); else $st['wholesale_leads'][$i]['status'] = $op; }
+        foreach ($st['wholesale_leads'] ?? [] as $i => $l) { if ($l['id'] !== $id) continue; if ($op === 'delete') unset($st['wholesale_leads'][$i]);
+            elseif ($op === 'ref_qualified') { $st['wholesale_leads'][$i]['referral_status'] = 'qualified'; $st['wholesale_leads'][$i]['referral_date'] = today_toronto(); }
+            elseif ($op === 'ref_rewarded') { $st['wholesale_leads'][$i]['referral_status'] = 'rewarded'; $st['wholesale_leads'][$i]['referral_rewarded_date'] = today_toronto(); }
+            elseif ($op === 'ref_reset') { $st['wholesale_leads'][$i]['referral_status'] = ''; }
+            else $st['wholesale_leads'][$i]['status'] = $op; }
         $st['wholesale_leads'] = array_values($st['wholesale_leads'] ?? []); return $st; });
     out_json(['ok' => true]);
 }

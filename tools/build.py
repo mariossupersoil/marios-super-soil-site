@@ -991,7 +991,7 @@ def build_admin():
       <p id="own-msg" style="color:#ffb4a8;margin:10px 0 0;font:16px sans-serif"></p>
     </form></div>
   </div></section>
-<script src="/assets/owner-app.js?v=13" defer></script>
+<script src="/assets/owner-app.js?v=14" defer></script>
 """
     out += footer()
     return out
@@ -1210,6 +1210,8 @@ def build_wholesale():
       <li><strong>Direct from the maker</strong><br>Order straight from us in Mississauga, Ontario, and talk to a real person.</li>
       <li><strong>Retail-ready bags</strong><br>Stand-up pouches with clear directions in English and French, in 2 lb and 5 lb sizes. Bulk sacks are available on request.</li>
     </ul>
+    <h2>Refer a store, stock up for free</h2>
+    <p class="lede">Know a store that should carry Mario's Super Soil? Tell them to name your store on their application. When their first order is $300 or more, <strong>you each get 6 free 2 lb bags</strong> (3 Level Up and 3 Flower Power) with your orders. Limit 3 referral rewards per store per year.</p>
     <h2>Apply for a wholesale account</h2>
     <p class="lede">Tell us about your store. We will review your application and contact you by email or phone with the price list and next steps.</p>
     <form class="wsform" id="ws-form">
@@ -1223,13 +1225,14 @@ def build_wholesale():
         <div><label for="ws-type">Type of store</label><select id="ws-type" name="type"><option value="">Choose</option><option>Garden centre</option><option>Hydroponics shop</option><option>Farm or feed store</option><option>Hardware or general store</option><option>Online retailer</option><option>Other</option></select></div>
         <div><label for="ws-volume">Expected order size</label><select id="ws-volume" name="volume"><option value="">Choose</option><option>Not sure yet</option><option>1 to 24 units</option><option>25 to 75 units</option><option>More than 75 units</option></select></div>
       </div>
+      <div><label for="ws-referrer">Referred by a store we already work with? Tell us which one (optional)</label><input id="ws-referrer" name="referred_by" type="text" maxlength="100"></div>
       <div><label for="ws-message">Anything else we should know? (optional)</label><textarea id="ws-message" name="message" maxlength="1500"></textarea></div>
       <input class="hp" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
       <div><button class="btn solid" type="submit">Send application</button></div>
     </form>
     <p class="ws-msg" id="ws-msg" role="status"></p>
   </div></section>
-<script src="/assets/wholesale.js?v=1" defer></script>
+<script src="/assets/wholesale.js?v=2" defer></script>
 """
     return out + footer()
 
