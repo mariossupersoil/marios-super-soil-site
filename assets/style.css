@@ -583,7 +583,7 @@ header .brand{order:1}header .cartlink{order:3}header .btn.solid{order:4}header 
 .kb-front{line-height:1.25}
 .kitwrap li{transition:transform .7s cubic-bezier(.5,0,.2,1) calc(var(--i,0)*50ms),opacity .2s ease calc(var(--i,0)*50ms + .5s)}
 .kitwrap li a span{transition:opacity .25s}
-.kbox{position:absolute;left:50%;bottom:6px;width:min(170px,34%);aspect-ratio:1.35/1;transform:translate(-50%,40px) scale(.9);opacity:0;pointer-events:none;z-index:2;transition:transform .6s ease,opacity .45s ease}
+.kbox{display:none;position:absolute;left:50%;bottom:6px;width:min(170px,34%);aspect-ratio:1.35/1;transform:translate(-50%,40px) scale(.9);opacity:0;pointer-events:none;z-index:2;transition:transform .6s ease,opacity .45s ease}
 .kbox.kbb{z-index:0}
 .kb-back,.kb-front,.kb-lid{position:absolute;display:block}
 .kb-back{inset:0;background:#6b4a28;border-radius:6px}
@@ -593,11 +593,11 @@ header .brand{order:1}header .cartlink{order:3}header .btn.solid{order:4}header 
 .kb-lid.l1{transform-origin:0 100%;transform:rotate(-100deg);border-radius:4px 0 0 0}
 .kb-lid.l2{left:50%;transform-origin:100% 100%;transform:rotate(100deg);border-radius:0 4px 0 0}
 @media (hover:hover){
- .bcard.kit:hover .kitwrap6 .kbox,.bcard.kit:focus-within .kitwrap6 .kbox,.kitwrap3:hover .kbox,.kitwrap3:focus-within .kbox{opacity:1;transform:translate(-50%,0) scale(1);transition-delay:0s}
- .bcard.kit:hover .kitwrap6 .kb-lid,.bcard.kit:focus-within .kitwrap6 .kb-lid,.kitwrap3:hover .kb-lid,.kitwrap3:focus-within .kb-lid{transform:rotate(0)}
- .bcard.kit:hover .kitwrap6 li,.bcard.kit:focus-within .kitwrap6 li{transform:translate(calc((2.5 - var(--i)) * 100%),-4%) scale(.4)}
- .bcard.kit:hover .kitwrap6 li a span,.kitwrap3:hover li a span{opacity:0}
- .kitwrap3:hover li,.kitwrap3:focus-within li{transform:translate(calc((1 - var(--c)) * 105%),calc(122% - var(--r) * 104%)) scale(.38)}
+ .bcard.kit{transition:box-shadow .45s ease,border-color .45s ease}
+ .bcard.kit:hover,.bcard.kit:focus-within{border-color:var(--accent);box-shadow:0 0 46px -10px var(--accent),inset 0 0 40px -22px var(--accent)}
+ .kitwrap li{transition:transform .5s cubic-bezier(.2,.7,.2,1) calc(var(--i,0)*45ms),filter .5s ease calc(var(--i,0)*45ms)}
+ .bcard.kit:hover .kitwrap6 li,.bcard.kit:focus-within .kitwrap6 li,.kitwrap3:hover li,.kitwrap3:focus-within li{transform:translateY(-8px);filter:drop-shadow(0 12px 16px rgba(139,227,108,.28))}
+}
 }
 @media (prefers-reduced-motion:reduce){.kitwrap li,.kbox,.kb-lid{transition:none}}
 .bcard.kit{position:relative}
@@ -615,17 +615,11 @@ header .brand{order:1}header .cartlink{order:3}header .btn.solid{order:4}header 
 /* light that fires when the bags drop in (site green) */
 .kbox.kbb{z-index:0}.kbox.kbf{z-index:3}
 .kitwrap>ul{z-index:2}
-.kglow{position:absolute;left:50%;top:40%;width:200%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(closest-side,rgba(109,191,92,.45),rgba(109,191,92,.12) 50%,transparent 72%);opacity:0;transform:scale(.3);pointer-events:none}
+.kglow{display:none;position:absolute;left:50%;top:40%;width:200%;aspect-ratio:1;translate:-50% -50%;border-radius:50%;background:radial-gradient(closest-side,rgba(109,191,92,.45),rgba(109,191,92,.12) 50%,transparent 72%);opacity:0;transform:scale(.3);pointer-events:none}
 .kbeam{display:none;position:absolute;left:14%;right:14%;bottom:62%;height:150%;background:linear-gradient(to top,rgba(150,255,130,.75),rgba(109,191,92,.25) 55%,transparent);clip-path:polygon(8% 100%,92% 100%,100% 0,0 0);opacity:0;mix-blend-mode:screen;pointer-events:none;z-index:0;filter:blur(1px)}
 @keyframes kglow{0%{opacity:0;transform:scale(.6)}100%{opacity:.8;transform:scale(1)}}
 @keyframes kbeam{0%{opacity:0}30%{opacity:1}75%{opacity:1}100%{opacity:0}}
 @keyframes kseal{0%{transform:translateY(0)}40%{transform:translateY(3px)}100%{transform:translateY(0)}}
-@media (hover:hover){
- .bcard.kit:hover .kitwrap6 li,.bcard.kit:focus-within .kitwrap6 li,.kitwrap3:hover li,.kitwrap3:focus-within li{opacity:0}
- .bcard.kit:hover .kitwrap6 .kglow,.bcard.kit:focus-within .kitwrap6 .kglow,.kitwrap3:hover .kglow,.kitwrap3:focus-within .kglow{animation:kglow .9s ease .2s forwards}
- .bcard.kit:hover .kitwrap6 .kbeam,.bcard.kit:focus-within .kitwrap6 .kbeam,.kitwrap3:hover .kbeam,.kitwrap3:focus-within .kbeam{animation:none}
- .bcard.kit:hover .kitwrap6 .kbf,.bcard.kit:focus-within .kitwrap6 .kbf,.kitwrap3:hover .kbf,.kitwrap3:focus-within .kbf{animation:kseal .3s ease 1.4s}
-}
 @media (prefers-reduced-motion:reduce){.kglow,.kbeam,.kbf{animation:none!important}}
 
 .soonband{margin:36px 0 0;padding:26px 28px;border:2px dashed var(--accent,#d8c98b);background:linear-gradient(135deg,rgba(127,196,107,.10),rgba(216,201,139,.06));display:grid;gap:8px;justify-items:start}
