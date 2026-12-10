@@ -12,9 +12,12 @@
     if(shown) return; shown=true; prev=document.activeElement;
     var back=el('div','pop-back'), box=el('div','pop'); box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-labelledby','pop-h');
     var x=el('button','pop-x','×'); x.type='button'; x.setAttribute('aria-label','Close');
-    var h=el('h2',null,'Deals on right now'); h.id='pop-h';
-    var p=el('p',null,'Join the list for sale alerts, planting tips and restock reminders. No spam, and you can unsubscribe any time.');
-    var deals=el('ul','pop-deals'); deals.hidden=true;
+    var h=el('h2',null,'Give $10, get $10'); h.id='pop-h';
+    var p=el('p',null,'Your personal referral code is in My account (log in with your email). Or join the list below for sale alerts, planting tips and restock reminders. No spam, and you can unsubscribe any time.');
+    var deals=el('ul','pop-deals');
+    function ref(lead,text,link,href){var li=el('li'); li.appendChild(el('b',null,lead+' ')); li.appendChild(document.createTextNode(text+' ')); var a=el('a',null,link); a.href=href; li.appendChild(a); deals.appendChild(li);}
+    ref('Refer a friend:','they get $10 off a first order of $50 or more, and you get $10 off once it ships.','Get your code','/account/');
+    ref('Refer a store:','send us a garden centre or grow shop near you and get a free 2 lb Super Starter Pack once the store pays a first order of $300 or more.','Get your code','/account/');
     var f=el('form','pop-form'); f.noValidate=true;
     var lab=el('label','sr','Email address'); lab.htmlFor='pop-email';
     var em=el('input'); em.type='email'; em.id='pop-email'; em.placeholder='you@example.com'; em.autocomplete='email'; em.required=true; em.maxLength=120;
@@ -34,7 +37,6 @@
         if(best) out.push({n:P.name,s:best});});
       out.slice(0,d.promo?2:3).forEach(function(o){var li=el('li'); li.appendChild(el('b',null,(o.s.sale_label||'Sale')+': ')); li.appendChild(document.createTextNode(o.n+' '+o.s.label+' '+money(o.s.sale_price)+' ')); li.appendChild(el('s',null,money(o.s.price))); deals.appendChild(li);});
       if(d.gift&&d.gift.threshold){var li=el('li'); li.appendChild(el('b',null,'Free gift: ')); li.appendChild(document.createTextNode('a free 2 lb bag of Level Up or Flower Power on orders over $'+d.gift.threshold)); deals.appendChild(li);}
-      if(deals.children.length) deals.hidden=false;
     }).catch(function(){});
     function close(days){remember(days);back.remove();document.removeEventListener('keydown',key);if(prev&&prev.focus)try{prev.focus();}catch(e){}}
     function key(e){
