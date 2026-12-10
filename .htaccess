@@ -1,6 +1,8 @@
 # Hostinger (LiteSpeed/Apache)
 Options -Indexes
 RewriteEngine On
+RewriteCond %{HTTP_HOST} ^(www\.)?mariossupersoil\.com$ [NC]
+RewriteRule ^(.*)$ https://mariossupersoil.ca/$1 [R=301,L]
 RewriteCond %{HTTPS} off
 RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 RewriteCond %{HTTP_HOST} ^www\.mariossupersoil\.ca$ [NC]
@@ -15,6 +17,43 @@ RewriteRule ^sustainable-fertilizers/?$ /guides/organic-soil-amendments-canada/ 
 RewriteRule ^super-starter-pack/?$ /products/super-starter-pack/ [R=301,L]
 RewriteRule ^marios-super-soil/?$ / [R=301,L]
 RewriteRule ^super-soil-blogs/?$ /blog/ [R=301,L]
+# Old product addresses (e.g. /azomite, /gypsum) and old page names -> new pages
+RewriteRule ^level-up/?$ /products/level-up/ [R=301,L]
+RewriteRule ^flower-power/?$ /products/flower-power/ [R=301,L]
+RewriteRule ^crab-meal/?$ /products/crab-meal/ [R=301,L]
+RewriteRule ^blood-meal/?$ /products/blood-meal/ [R=301,L]
+RewriteRule ^bone-meal/?$ /products/bone-meal/ [R=301,L]
+RewriteRule ^alfalfa-meal/?$ /products/alfalfa-meal/ [R=301,L]
+RewriteRule ^feather-meal/?$ /products/feather-meal/ [R=301,L]
+RewriteRule ^soft-rock-phosphate/?$ /products/soft-rock-phosphate/ [R=301,L]
+RewriteRule ^gypsum/?$ /products/gypsum/ [R=301,L]
+RewriteRule ^oyster-shell-flour/?$ /products/oyster-shell-flour/ [R=301,L]
+RewriteRule ^dolomite-lime/?$ /products/dolomite-lime/ [R=301,L]
+RewriteRule ^basalt-rock-dust/?$ /products/basalt-rock-dust/ [R=301,L]
+RewriteRule ^compost-blend/?$ /products/compost-blend/ [R=301,L]
+RewriteRule ^glacial-rock-dust/?$ /products/glacial-rock-dust/ [R=301,L]
+RewriteRule ^humic-acid/?$ /products/humic-acid/ [R=301,L]
+RewriteRule ^malted-barley-flour/?$ /products/malted-barley-flour/ [R=301,L]
+RewriteRule ^biochar/?$ /products/biochar/ [R=301,L]
+RewriteRule ^fish-compost/?$ /products/fish-compost/ [R=301,L]
+RewriteRule ^azomite/?$ /products/azomite/ [R=301,L]
+RewriteRule ^kms/?$ /products/kms/ [R=301,L]
+RewriteRule ^cover-crop/?$ /products/cover-crop/ [R=301,L]
+RewriteRule ^yucca-powder/?$ /products/yucca-powder/ [R=301,L]
+RewriteRule ^insect-frass/?$ /products/insect-frass/ [R=301,L]
+RewriteRule ^karanja-cake/?$ /products/karanja-cake/ [R=301,L]
+RewriteRule ^biochar-charged/?$ /products/biochar/ [R=301,L]
+RewriteRule ^privacy-policy/?$ /privacy/ [R=301,L]
+RewriteRule ^shipping-policy/?$ /shipping-returns/ [R=301,L]
+RewriteRule ^shipping-and-returns/?$ /shipping-returns/ [R=301,L]
+RewriteRule ^refund-policy/?$ /shipping-returns/ [R=301,L]
+RewriteRule ^contact-us/?$ /contact/ [R=301,L]
+RewriteRule ^sustainablegardening/?$ /guides/organic-soil-amendments-canada/ [R=301,L]
+RewriteRule ^sustainable-gardening/?$ /guides/organic-soil-amendments-canada/ [R=301,L]
+RewriteRule ^about/?$ / [R=301,L]
+RewriteRule ^about-us/?$ / [R=301,L]
+RewriteRule ^shop/?$ /#products [R=301,NE,L]
+RewriteRule ^all-products/?$ /#products [R=301,NE,L]
 # Agent-friendly: Markdown for the homepage when a client asks for it, plus Link headers
 <IfModule mod_mime.c>
 AddType text/markdown .md
