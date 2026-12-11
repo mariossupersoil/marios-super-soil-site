@@ -309,6 +309,10 @@ a.pick{display:flex}
 .addonopt{display:flex;flex-direction:row;gap:10px;align-items:center;border:1px dashed var(--accent);border-radius:12px;padding:10px 14px;margin:0;color:var(--accent);cursor:pointer;text-transform:none;letter-spacing:normal;font-size:15px}
 .addonopt input{width:20px;height:20px;min-width:20px;flex:0 0 20px;margin:0;padding:0}
 .addontxt{text-transform:none;letter-spacing:normal;font-size:15px;line-height:1.35}
+@keyframes addonglow{0%,100%{box-shadow:0 0 0 0 rgba(216,201,139,0);border-color:var(--accent)}50%{box-shadow:0 0 14px 3px rgba(216,201,139,.55);border-color:#efe3b0}}
+.addonopt,.addonbar{animation:addonglow 3.2s ease-in-out infinite}
+.addonopt:hover,.addonopt:focus-within,.addonbar:hover{animation-play-state:paused;box-shadow:0 0 14px 3px rgba(216,201,139,.55)}
+@media (prefers-reduced-motion:reduce){.addonopt,.addonbar{animation:none}}
 .upnote{margin:10px 0 6px;font-size:15px}
 .upbtn{margin:0 0 6px}
 .addonbar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px dashed var(--accent);border-radius:12px;padding:12px 16px;margin:18px 0 0;color:var(--accent)}
