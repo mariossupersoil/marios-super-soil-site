@@ -285,6 +285,20 @@ a.pick{display:flex}
 .pop-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .pop-msg{margin:12px 0 0;color:var(--leaf);min-height:1.2em}.pop-msg.err{color:#ffb4a8}
 .pop-no{all:unset;cursor:pointer;display:block;margin-top:14px;color:var(--muted);text-decoration:underline;padding:6px 0}
+/* always fit the screen: the card never grows past the viewport, the content scrolls inside it and the close button stays put */
+.pop{display:flex;flex-direction:column;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:hidden;box-sizing:border-box}
+.pop-in{overflow-y:auto;min-height:0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:2px}
+@media (max-height:860px){
+  .pop{padding:18px 22px}
+  .pop h2{font-size:clamp(26px,5vw,32px);margin:0 36px 6px 0}
+  .pop p{margin:0 0 10px;font-size:15px;line-height:1.4}
+  .pop-deals{gap:6px;margin:0 0 10px}
+  .pop-deals li{padding:7px 10px;font-size:14.5px;line-height:1.35}
+  .pop-form input[type=email],.pop-form .btn{min-height:44px}
+  .pop-msg{margin:8px 0 0}
+  .pop-no{margin-top:8px}
+}
+@media (max-height:620px){.pop-back{padding:8px}.pop{max-height:calc(100dvh - 16px)}}
 .rv{border-top:1px solid var(--line);padding:16px 0}
 .rv-h{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 .rv p{margin:6px 0 0}.rv-by{color:var(--muted);font-size:15px}

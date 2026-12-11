@@ -26,7 +26,7 @@
     var msg=el('p','pop-msg'); msg.setAttribute('role','status');
     f.appendChild(lab); f.appendChild(em); f.appendChild(hp); f.appendChild(go);
     var no=el('button','pop-no','No thanks'); no.type='button';
-    box.appendChild(x); box.appendChild(h); box.appendChild(p); box.appendChild(deals); box.appendChild(f); box.appendChild(msg); box.appendChild(no);
+    var inner=el('div','pop-in'); [h,p,deals,f,msg,no].forEach(function(n){inner.appendChild(n);}); box.appendChild(x); box.appendChild(inner);
     back.appendChild(box); document.body.appendChild(back); em.focus();
     function money(n){return '$'+Number(n).toFixed(2);}
     fetch('/api/shop.php').then(function(r){return r.json();}).then(function(d){
