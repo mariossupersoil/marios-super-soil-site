@@ -92,6 +92,13 @@ function ship_price(float $kg, array $tiers): ?float {
 function norm_code(string $c): string { return strtoupper(preg_replace('/[^A-Za-z0-9_-]/', '', trim($c))); }
 
 /** Validate cart items against the catalog. Returns lines + totals, or fails with a message. */
+// Starter Pack add-on: with a 2 lb Super Starter Pack in the cart, one 2.5 L Worm Castings per kit is this price
+// (set only when it is lower than the castings' normal or sale price). Applies to the 2 lb kit only, so the 5 lb kit's shipping tier never changes.
+const ADDON_KIT = ['super-starter-pack', '2lb'];
+const ADDON_ITEM = ['worm-castings', '2.5l'];
+const ADDON_PRICE = 9.99;
+const ADDON_LABEL = ' (Starter Pack add-on price)';
+
 function price_cart(array $items, array $cat, string $giftChoice = ''): array {
     $items = array_slice($items, 0, 30); if (!$items) fail(400, 'Your cart is empty.');
     $lines = []; $sub = 0; $kg = 0.0;
@@ -107,6 +114,21 @@ function price_cart(array $items, array $cat, string $giftChoice = ''): array {
         $cents = (int)round(($s['sale_price'] ?? $s['price']) * 100);
         $lines[] = ['name' => $p['name'] . ' - ' . $s['label'], 'unit_cents' => $cents, 'qty' => $qty, 'slug' => $slug, 'key' => $key];
         $sub += $cents * $qty; $kg += $s['weight_kg'] * $qty;
+    }
+    // Starter Pack add-on: one castings bag per 2 lb kit at ADDON_PRICE, the rest at the normal price. Split into two lines so Stripe charges exactly this.
+    $kits = 0; $addonCents = (int)round(ADDON_PRICE * 100);
+    foreach ($lines as $l) { if ($l['slug'] === ADDON_KIT[0] && $l['key'] === ADDON_KIT[1]) $kits += $l['qty']; }
+    if ($kits > 0) {
+        $split = [];
+        foreach ($lines as $l) {
+            if ($l['slug'] === ADDON_ITEM[0] && $l['key'] === ADDON_ITEM[1] && $kits > 0 && $addonCents < $l['unit_cents']) {
+                $n = min($kits, $l['qty']); $kits -= $n;
+                $split[] = ['name' => $l['name'] . ADDON_LABEL, 'unit_cents' => $addonCents, 'qty' => $n, 'slug' => $l['slug'], 'key' => $l['key']];
+                $sub -= ($l['unit_cents'] - $addonCents) * $n;
+                if ($l['qty'] > $n) { $l['qty'] -= $n; $split[] = $l; }
+            } else $split[] = $l;
+        }
+        $lines = $split;
     }
     $gift = settings()['gift']; $giftOn = false;
     if (!empty($gift['enabled']) && $sub >= (int)round($gift['threshold'] * 100) && ($gift['stock'] === null || $gift['stock'] > 0)) {

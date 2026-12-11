@@ -1,6 +1,6 @@
 (function(){
   'use strict';
-  var KEY='mss_cart_v1', CODEKEY='mss_code_v1', PRICES=null, SHIP=null, GIFT=null, PROMO=null, ACCT=null, GCH='', $=function(id){return document.getElementById(id);};
+  var KEY='mss_cart_v1', CODEKEY='mss_code_v1', PRICES=null, SHIP=null, GIFT=null, PROMO=null, ADDON=null, ACCT=null, GCH='', $=function(id){return document.getElementById(id);};
   var mem=[], memCode='';
 
   function load(){try{var a=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(a)?a:[];}catch(e){return mem;}}
@@ -14,10 +14,15 @@
   function money(v){return new Intl.NumberFormat('en-CA',{style:'currency',currency:'CAD'}).format(v);}
   function shop(){
     if(PRICES) return Promise.resolve(PRICES);
-    return fetch('/api/shop.php',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){PRICES=j.products||{};SHIP=j.tiers||[];GIFT=j.gift||null;PROMO=j.promo||null;return PRICES;});
+    return fetch('/api/shop.php',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.json();}).then(function(j){PRICES=j.products||{};SHIP=j.tiers||[];GIFT=j.gift||null;PROMO=j.promo||null;ADDON=j.addon||null;return PRICES;});
   }
   function soldout(s){return !!s.soldout;}
   function find(slug,size){var P=PRICES&&PRICES[slug];return P&&P.enabled&&P.sizes&&P.sizes[size]?{p:P,s:P.sizes[size]}:null;}
+  // Starter Pack add-on: with a 2 lb kit in the cart, one castings bag per kit is ADDON.price (the server prices it the same way)
+  function addonItem(){return ADDON?find(ADDON.slug,ADDON.size):null;}
+  function addonOpen(){var f=addonItem();return !!(f&&valid(f.s.price)&&!soldout(f.s)&&!f.s.coming_soon&&ADDON.price<unit(f.s));}
+  function kitCount(c){return c.reduce(function(n,i){return n+((ADDON&&i.slug===ADDON.kit_slug&&i.size===ADDON.kit_size)?i.qty:0);},0);}
+  function castCount(c){return c.reduce(function(n,i){return n+((ADDON&&i.slug===ADDON.slug&&i.size===ADDON.size)?i.qty:0);},0);}
   function valid(p){return typeof p==='number'&&p>0;}
   function unit(s){return valid(s.sale_price)?s.sale_price:s.price;}
   function onSale(s){return valid(s.sale_price)&&valid(s.price)&&s.sale_price<s.price;}
@@ -62,14 +67,43 @@
       update();
     }).catch(function(){pr.textContent='Prices are unavailable right now.';add.disabled=true;});
     sel.addEventListener('change',update);
+    // kit page only: castings add-on tick box and the 5 lb upgrade line
+    var addonChk=null, upBox=null;
+    function extras(){
+      if(!ADDON||slug!==ADDON.kit_slug) return;
+      if(!upBox){
+        upBox=el('div','kitextras'); box.insertBefore(upBox,$('buy-price'));
+        var lb=el('label','addonopt'); addonChk=el('input'); addonChk.type='checkbox'; addonChk.checked=false; lb.appendChild(addonChk);
+        lb.appendChild(el('span','addontxt')); upBox.appendChild(lb);
+        var up=el('p','upnote'); upBox.appendChild(up);
+        var ub=el('button','btn upbtn','Switch to the 5 lb kit'); ub.type='button'; ub.hidden=true;
+        ub.addEventListener('click',function(){sel.value='5lb';sel.dispatchEvent(new Event('change'));}); upBox.appendChild(ub);
+      }
+      var is2=sel.value===ADDON.kit_size, lbl=upBox.querySelector('.addonopt'), t=upBox.querySelector('.addontxt'), up=upBox.querySelector('.upnote'), ub=upBox.querySelector('.upbtn');
+      var f=addonItem(), show=is2&&addonOpen();
+      lbl.hidden=!show; if(!show) addonChk.checked=false;
+      if(show) t.textContent=' Add Worm Castings 2.5 L for '+money(ADDON.price)+' (regular '+money(unit(f.s))+')';
+      var k2=find(slug,'2lb'), k5=find(slug,'5lb'), ok=is2&&k2&&k5&&valid(k2.s.price)&&valid(k5.s.price)&&!soldout(k5.s)&&!k5.s.coming_soon;
+      up.hidden=!ok; ub.hidden=!ok;
+      if(ok){var p2=k2.s.price/12, p5=k5.s.price/30; up.textContent='Want more for less? The 5 lb kit is 30 lb of product (6 x 5 lb bags) for '+money(k5.s.price)+': about '+money(p5)+' per lb instead of '+money(p2)+'.';}
+    }
+    shop().then(extras).catch(function(){});
+    sel.addEventListener('change',extras);
     shop().then(function(){if(GIFT){var g=el('p','giftnote','Free gift: orders of '+money(GIFT.threshold)+' or more include a free 2 lb bag of '+((GIFT.choices||[]).map(function(c){return c.name.replace(/ \(.*/,'').replace(/ [0-9-]+$/,'');}).join(' or ')||GIFT.name)+' (your choice).');box.appendChild(g);}}).catch(function(){});
     add.addEventListener('click',function(){
       var f0=find(slug,sel.value), cap=(f0&&f0.s.left)?f0.s.left:20, q=Math.max(1,Math.min(cap,parseInt(qty.value,10)||1)), c=load(), hit=null;
       c.forEach(function(i){if(i.slug===slug&&i.size===sel.value)hit=i;});
       if(hit)hit.qty=Math.min(cap,hit.qty+q);else c.push({slug:slug,size:sel.value,qty:q});
+      var withCast=false;
+      if(addonChk&&addonChk.checked&&ADDON&&slug===ADDON.kit_slug&&sel.value===ADDON.kit_size&&addonOpen()){
+        var fc=addonItem(), ccap=fc.s.left?fc.s.left:20, ch=null;
+        c.forEach(function(i){if(i.slug===ADDON.slug&&i.size===ADDON.size)ch=i;});
+        if(ch)ch.qty=Math.min(ccap,ch.qty+q);else c.push({slug:ADDON.slug,size:ADDON.size,qty:Math.min(ccap,q)});
+        withCast=true;
+      }
       save(c);badge();
       msg.textContent='';
-      msg.appendChild(document.createTextNode('Added to your cart. '));
+      msg.appendChild(document.createTextNode(withCast?'Added to your cart with the castings add-on. ':'Added to your cart. '));
       var a=el('a',null,'View cart'); a.href='/cart/'; msg.appendChild(a);
     });
   }
@@ -112,12 +146,15 @@
       root.appendChild(el('p','lede','Your cart is empty.'));
       var a=el('a','btn solid','Shop products'); a.href='/#products'; var w=el('p'); w.style.marginTop='20px'; w.appendChild(a); root.appendChild(w); badge(); return;
     }
-    var list=el('ul','cartlist'), total=0, missing=false, kg=0;
+    var list=el('ul','cartlist'), total=0, missing=false, kg=0, kitsLeft=kitCount(c);
     c.forEach(function(i,idx){
       var f=find(i.slug,i.size), pr=unit(f.s), li=el('li','cartrow');
+      var nAdd=0; if(ADDON&&i.slug===ADDON.slug&&i.size===ADDON.size&&addonOpen()&&kitsLeft>0){nAdd=Math.min(kitsLeft,i.qty);kitsLeft-=nAdd;}
+      var lineTot=valid(pr)?pr*i.qty-(nAdd?(pr-ADDON.price)*nAdd:0):0;
       var im=el('img'); im.src=f.p.img; im.alt=''; im.width=64; im.height=94; li.appendChild(im);
       var mid=el('div','cartinfo'); mid.appendChild(el('strong',null,f.p.name)); mid.appendChild(el('span',null,f.s.label));
       if(onSale(f.s)) mid.appendChild(el('span','cartsale','On sale: was '+money(f.s.price)+' each'));
+      if(nAdd) mid.appendChild(el('span','cartsale','Starter Pack add-on price: '+money(ADDON.price)+' each on '+nAdd+(nAdd<i.qty?' (one per kit)':'')));
       if(soldout(f.s)){missing=true;mid.appendChild(el('span','cartwarn','Out of stock. Remove this item to check out.'));}
       else if(f.s.left&&i.qty>f.s.left){missing=true;mid.appendChild(el('span','cartwarn','Only '+f.s.left+' left. Lower the quantity to check out.'));}
       if(!valid(pr)){missing=true;mid.appendChild(el('span','cartwarn',(f&&f.s.coming_soon)?'Coming soon. Remove this item to check out.':'No price yet. Remove this item to check out.'));}
@@ -126,11 +163,11 @@
       var inp=el('input'); inp.type='number'; inp.min=1; inp.max=20; inp.value=i.qty; inp.id='q'+idx; inp.setAttribute('inputmode','numeric');
       inp.addEventListener('change',function(){var a2=load();var n=Math.max(1,Math.min(20,parseInt(inp.value,10)||1));a2.forEach(function(x){if(x.slug===i.slug&&x.size===i.size)x.qty=n;});save(a2);start();});
       q.appendChild(lab); q.appendChild(inp); li.appendChild(q);
-      li.appendChild(el('div','cartline',valid(pr)?money(pr*i.qty):'-'));
+      li.appendChild(el('div','cartline',valid(pr)?money(lineTot):'-'));
       var rm=el('button','cartrm','Remove'); rm.type='button'; rm.setAttribute('aria-label','Remove '+f.p.name+' '+f.s.label);
       rm.addEventListener('click',function(){save(load().filter(function(x){return !(x.slug===i.slug&&x.size===i.size);}));start();});
       li.appendChild(rm); list.appendChild(li);
-      if(valid(pr)) total+=pr*i.qty;
+      if(valid(pr)) total+=lineTot;
       kg+=(f.s.weight_kg||0)*i.qty;
     });
     var gifted=GIFT&&total>=GIFT.threshold;
@@ -145,6 +182,11 @@
       kg+=GIFT.weight_kg||0;
     }
     root.appendChild(list); kg=Math.round(kg*100)/100;
+    if(addonOpen()&&kitCount(c)>castCount(c)){
+      var need=kitCount(c)-castCount(c), fa=addonItem(), ab=el('div','addonbar'), at=el('span',null,'Add Worm Castings 2.5 L to your Starter Pack for '+money(ADDON.price)+' (regular '+money(unit(fa.s))+')'), abtn=el('button','btn','Add to my order'); abtn.type='button';
+      abtn.addEventListener('click',function(){var a3=load(),hit=null;a3.forEach(function(x){if(x.slug===ADDON.slug&&x.size===ADDON.size)hit=x;});var cap=fa.s.left?fa.s.left:20;if(hit)hit.qty=Math.min(cap,hit.qty+need);else a3.push({slug:ADDON.slug,size:ADDON.size,qty:Math.min(cap,need)});save(a3);start();});
+      ab.appendChild(at); ab.appendChild(abtn); root.appendChild(ab);
+    }
     if(GIFT){var gb=el('div','giftbar'+(gifted?' on':''));gb.textContent=gifted?'You earned a free 2 lb bag. Pick which one above.':'Add '+money(GIFT.threshold-total)+' more to get a free 2 lb bag of '+((GIFT.choices||[]).map(function(c){return c.name.replace(/ \(.*/,'');}).join(' or ')||GIFT.name)+'.';root.appendChild(gb);}
     var PK=pickupOn();
     var tier=tierFor(kg), tooHeavy=!PK&&(SHIP&&SHIP.length&&tier===null);
