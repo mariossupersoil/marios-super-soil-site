@@ -589,6 +589,21 @@ header .brand{order:1}header .cartlink{order:3}header .btn.solid{order:4}header 
 .kitrows img{width:64px;height:auto;flex:0 0 auto}
 .kitrows .kt{display:flex;flex-direction:column;gap:4px}.kitrows .kt strong{font-size:22px}.kitrows small{color:var(--muted);font-size:15px}
 @media (prefers-reduced-motion:reduce){.kitgrid a,.kitrows a{transition:none}}
+/* each bag and its name glow slowly in its own colour (the product accent), out of step with the others */
+.kitgrid li:nth-child(1){--gc:#7fc46b}
+.kitgrid li:nth-child(2){--gc:#e68fb7}
+.kitgrid li:nth-child(3){--gc:#3f93e6}
+.kitgrid li:nth-child(4){--gc:#b985da}
+.kitgrid li:nth-child(5){--gc:#b07a45}
+.kitgrid li:nth-child(6){--gc:#e0ab9c}
+@keyframes bagglow{0%,100%{filter:drop-shadow(0 12px 16px rgba(0,0,0,.5)) drop-shadow(0 0 3px var(--gc))}50%{filter:drop-shadow(0 12px 16px rgba(0,0,0,.5)) drop-shadow(0 0 20px var(--gc)) drop-shadow(0 0 8px var(--gc))}}
+@keyframes nameglow{0%,100%{color:var(--ink);text-shadow:0 0 0 transparent}50%{color:var(--gc);text-shadow:0 0 12px var(--gc),0 0 3px var(--gc)}}
+.kitgrid li img{animation:bagglow 4s ease-in-out infinite;animation-delay:calc(var(--i,0) * -0.7s)}
+.kitgrid li span{animation:nameglow 4s ease-in-out infinite;animation-delay:calc(var(--i,0) * -0.7s)}
+.kitgrid li:hover img,.kitgrid li:hover span,.kitgrid li:focus-within img,.kitgrid li:focus-within span{animation-play-state:paused}
+@keyframes addontext{0%,100%{text-shadow:0 0 0 transparent}50%{text-shadow:0 0 10px rgba(216,201,139,.9),0 0 2px rgba(216,201,139,.7)}}
+.addontxt,.addonbar>span{animation:addontext 3.2s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.kitgrid li img,.kitgrid li span,.addontxt,.addonbar>span{animation:none}}
 /* Super Starter Pack: bags pack themselves into a box on hover */
 .kitwrap{position:relative;width:100%;isolation:isolate}
 .kitwrap>ul{position:relative;z-index:1}
