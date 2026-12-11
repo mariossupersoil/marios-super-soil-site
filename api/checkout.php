@@ -57,7 +57,9 @@ foreach ($cart['lines'] as $l) {
     $params['line_items'][] = $li;
 }
 $chunks = []; $cur = '';
-foreach ($cart['lines'] as $l) { $e = $l['slug'] . ':' . $l['key'] . ':' . $l['qty'] . ';'; if (strlen($cur) + strlen($e) > 450) { $chunks[] = $cur; $cur = ''; } $cur .= $e; }
+$merged = [];   // the add-on split can make two lines for one product and size: stock and order records want one entry
+foreach ($cart['lines'] as $l) { $mk = $l['slug'] . ':' . $l['key']; $merged[$mk] = ($merged[$mk] ?? 0) + $l['qty']; }
+foreach ($merged as $mk => $mq) { $e = $mk . ':' . $mq . ';'; if (strlen($cur) + strlen($e) > 450) { $chunks[] = $cur; $cur = ''; } $cur .= $e; }
 if ($cur !== '') $chunks[] = $cur;
 $params['metadata'] = [];
 if ($pickup) $params['metadata']['pickup'] = '1';
@@ -85,7 +87,7 @@ $cartToken = valid_email($remindEmail) ? bin2hex(random_bytes(16)) : '';
 if ($cartToken !== '') $params['metadata']['cart'] = $cartToken;
 $s = stripe_call('POST', '/v1/checkout/sessions', $params);
 if ($cartToken !== '' && !empty($s['url'])) {
-    $saved = []; foreach ($cart['lines'] ?? [] as $l) $saved[] = ['slug' => (string)$l['slug'], 'size' => (string)$l['key'], 'qty' => (int)$l['qty']];
+    $saved = []; foreach ($merged as $mk => $mq) { [$ms, $mz] = explode(':', $mk, 2); $saved[] = ['slug' => $ms, 'size' => $mz, 'qty' => (int)$mq]; }
     if ($saved) cart_pending_add($cartToken, $remindEmail, $saved, (string)($disc['code'] ?? ''), $pickup);
 }
 if (empty($s['url'])) fail(502, 'Could not start checkout. Please try again, or contact us to order.');
