@@ -368,7 +368,7 @@ function settings(): array {
         'gift' => ['enabled' => true, 'threshold' => 120.0, 'name' => 'Free 2 lb bag', 'weight_kg' => 0.91, 'stock' => null,
             'choices' => [['id' => 'level-up', 'name' => 'Level Up 3-3-3 (2 lb)'], ['id' => 'flower-power', 'name' => 'Flower Power 2-6-4 (2 lb)']]],
         'reminders' => ['enabled' => true, 'days' => 60],
-        'review_requests' => ['enabled' => true, 'days' => 7],
+        'review_requests' => ['enabled' => true, 'days' => 7, 'start_on' => '2026-12-16'],
         'promo' => ['enabled' => false, 'title' => 'Black Friday', 'text' => '25% off everything', 'code' => 'BlackFriday', 'ends' => ''],
         'tax' => ['enabled' => (bool)(cfg()['automatic_tax'] ?? true)],
     ];
@@ -566,6 +566,8 @@ function review_requests_run(bool $dry = false): array {
     $set = settings()['review_requests'];
     if (empty($set['enabled'])) return ['sent' => 0, 'note' => 'review requests are off'];
     $days = max(3, min(30, (int)($set['days'] ?? 7)));
+    $startOn = (string)($set['start_on'] ?? '');   // nothing is sent before this date (lets you hold the first round back)
+    if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $startOn) && today_toronto() < $startOn) return ['sent' => 0, 'note' => "waiting until $startOn"];
     $st = store(); $cat = catalog(); $tz = new DateTimeZone('America/Toronto');
     $today = new DateTime('today', $tz); $oldest = (clone $today)->modify('-30 days');
     $unsub = []; $tok = [];
