@@ -19,7 +19,7 @@
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=3">
 <link rel="preload" href="/assets/fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/oswald-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/style.css?v=78">
+<link rel="stylesheet" href="/assets/style.css?v=79">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "Mario's Super Soil", "url": "https://mariossupersoil.ca/", "logo": "https://mariossupersoil.ca/img/logo.png?v=3", "email": "mario@mariossupersoil.ca", "telephone": "+1-647-839-7645", "@id": "https://mariossupersoil.ca/#organization", "description": "Canadian company in Mississauga, Ontario making natural dry soil amendments: meals, rock dusts, worm castings, compost and blends. Ships across Canada.", "slogan": "Grow great plants. Skip the guesswork.", "areaServed": {"@type": "Country", "name": "Canada"}, "knowsAbout": ["natural dry amendments", "natural soil amendments", "bone meal", "crab meal", "feather meal", "kelp meal", "alfalfa meal", "worm castings", "NPK", "natural gardening in Canada"], "contactPoint": [{"@type": "ContactPoint", "contactType": "customer service", "telephone": "+1-647-839-7645", "email": "mario@mariossupersoil.ca", "areaServed": "CA", "availableLanguage": ["English", "French"]}], "foundingDate": "2019", "address": {"@type": "PostalAddress", "addressLocality": "Mississauga", "addressRegion": "ON", "addressCountry": "CA"}, "sameAs": ["https://www.instagram.com/mariossupersoil/", "https://www.facebook.com/mariossupersoil1", "https://x.com/mariossupersoil", "https://www.linkedin.com/company/marios-super-soil"]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Product", "offers": {"@type": "AggregateOffer", "priceCurrency": "CAD", "lowPrice": "10.49", "highPrice": "20.99", "offerCount": 3, "url": "https://mariossupersoil.ca/products/dolomite-lime/"}, "name": "Dolomite Lime", "description": "Dolomite lime with calcium and magnesium to balance soil pH and reduce acidity. Sizes: 2 to 11 lb. Packaged in Mississauga, Ontario.", "url": "https://mariossupersoil.ca/products/dolomite-lime/", "image": ["https://mariossupersoil.ca/img/dolomite-front.webp", "https://mariossupersoil.ca/img/dolomite-back.webp"], "brand": {"@type": "Brand", "name": "Mario's Super Soil"}, "category": "Natural dry amendment", "size": "2 lb (0.9 kg), 5 lb (2.3 kg), 11 lb (5 kg)", "countryOfOrigin": {"@type": "Country", "name": "Canada"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://mariossupersoil.ca/"}, {"@type": "ListItem", "position": 2, "name": "Products", "item": "https://mariossupersoil.ca/#products"}, {"@type": "ListItem", "position": 3, "name": "Dolomite Lime", "item": "https://mariossupersoil.ca/products/dolomite-lime/"}]}</script>
@@ -94,12 +94,12 @@
       <p id="rv-summary" aria-live="polite">Loading reviews...</p>
       <div id="rv-list"></div>
       <p><button class="btn" type="button" id="rv-open">Write a review</button></p>
+      <div class="rvgate" id="rv-gate" hidden></div>
       <form class="rvform" id="rv-form" hidden>
         <div><label for="rv-name">Your name</label><input id="rv-name" type="text" maxlength="40" required autocomplete="given-name"></div>
         <div><label for="rv-rating">Rating</label><select id="rv-rating" name="rating" required><option value="">Choose</option><option value="5">5 stars - Excellent</option><option value="4">4 stars - Good</option><option value="3">3 stars - Okay</option><option value="2">2 stars - Poor</option><option value="1">1 star - Bad</option></select></div>
         <div><label for="rv-title">Headline (optional)</label><input id="rv-title" type="text" maxlength="80"></div>
         <div><label for="rv-text">Your review</label><textarea id="rv-text" maxlength="1000" required></textarea></div>
-        <div><label for="rv-email">Email (optional, never shown)</label><input id="rv-email" type="email" maxlength="120" autocomplete="email"></div>
         <input class="hp" id="rv-hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div><button class="btn solid" type="submit">Send review</button></div>
       </form>
@@ -107,7 +107,7 @@
       <p class="rv-msg" id="rv-msg" role="status"></p>
     </div>
   </section>
-  <script src="/assets/reviews.js?v=2" defer></script>
+  <script src="/assets/reviews.js?v=3" defer></script>
   <section class="sec">
     <div class="wrap">
       <h2>More from Mario's Super Soil</h2>

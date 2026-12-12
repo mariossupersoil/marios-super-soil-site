@@ -130,17 +130,17 @@
     var row2=el('div','row'); row2.style.gridTemplateColumns='repeat(auto-fill,minmax(180px,1fr))';
     var ron=chk('Restock reminders are on',r.enabled), days=inp('number',r.days,{min:7,max:365,step:'1',inputmode:'numeric'});
     row2.appendChild(ron); row2.appendChild(field('Days after the order',days)); card.appendChild(row2);
-    card.appendChild(el('p','hint','Review requests: customers get one email this many days after their order ships, asking for a review of each product they bought. Each order is asked once, and people who unsubscribed are skipped. It sends when the daily job runs.'));
+    card.appendChild(el('p','hint','Review requests: customers get one email this many days after their order ships, asking for a review of each product they bought. Reviews need a login with the email they ordered with, and only customers who bought that product can review it. Everyone who sends a review gets a one-use thank-you code by email (one per order, whatever the rating). Each order is asked once, and people who unsubscribed are skipped. It sends when the daily job runs.'));
     var rq=S.settings.review_requests||{enabled:true,days:7}, row4=el('div','row'); row4.style.gridTemplateColumns='repeat(auto-fill,minmax(180px,1fr))';
-    var qon=chk('Review requests are on',rq.enabled), qdays=inp('number',rq.days,{min:3,max:30,step:'1',inputmode:'numeric'}), qstart=inp('date',rq.start_on||'',{});
-    row4.appendChild(qon); row4.appendChild(field('Days after it ships',qdays)); row4.appendChild(field('Do not send before (blank = no wait)',qstart)); card.appendChild(row4);
+    var qon=chk('Review requests are on',rq.enabled), qdays=inp('number',rq.days,{min:3,max:30,step:'1',inputmode:'numeric'}), qstart=inp('date',rq.start_on||'',{}), qrw=inp('number',rq.reward==null?5:rq.reward,{min:0,max:50,step:'0.5',inputmode:'decimal'}), qrm=inp('number',rq.reward_min==null?40:rq.reward_min,{min:0,max:500,step:'1',inputmode:'numeric'});
+    row4.appendChild(qon); row4.appendChild(field('Days after it ships',qdays)); row4.appendChild(field('Do not send before (blank = no wait)',qstart)); row4.appendChild(field('Thank-you code ($, 0 = none)',qrw)); row4.appendChild(field('Code needs an order of ($)',qrm)); card.appendChild(row4);
     card.appendChild(el('p','hint','Sales tax: when this is on, Stripe adds GST/HST on top of the price at checkout. Only turn it on after Stripe Tax is set up in your Stripe account.'));
     var tx=S.settings.tax||{enabled:true}, ton=chk('Charge tax at checkout (Stripe Tax)',tx.enabled);
     var row3=el('div','row'); row3.style.gridTemplateColumns='repeat(auto-fill,minmax(180px,1fr))'; row3.appendChild(ton); card.appendChild(row3);
     var tb=el('button','btn','Save tax setting'); tb.type='button'; var tm=msgBox(), tbar=el('div','bar'); tbar.appendChild(tb); tbar.appendChild(tm); card.appendChild(tbar);
     saver(tb,tm,function(){return call('save_tax',{enabled:ton.cb.checked});});
     var b=el('button','btn solid','Save'); b.type='button'; var m=msgBox(), bar=el('div','bar'); bar.appendChild(b); bar.appendChild(m); card.appendChild(bar);
-    saver(b,m,function(){return call('save_settings',{gift:{enabled:gon.cb.checked,threshold:thr.value,choices:[{id:(g.choices[0]||{}).id||'level-up',name:ch0.value},{id:(g.choices[1]||{}).id||'flower-power',name:ch1.value}],weight_kg:wt.value,stock:stk.value},reminders:{enabled:ron.cb.checked,days:days.value},review_requests:{enabled:qon.cb.checked,days:qdays.value,start_on:qstart.value}});});
+    saver(b,m,function(){return call('save_settings',{gift:{enabled:gon.cb.checked,threshold:thr.value,choices:[{id:(g.choices[0]||{}).id||'level-up',name:ch0.value},{id:(g.choices[1]||{}).id||'flower-power',name:ch1.value}],weight_kg:wt.value,stock:stk.value},reminders:{enabled:ron.cb.checked,days:days.value},review_requests:{enabled:qon.cb.checked,days:qdays.value,start_on:qstart.value,reward:qrw.value,reward_min:qrm.value}});});
     return card;
   }
 
