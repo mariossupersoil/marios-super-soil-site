@@ -368,6 +368,7 @@ function settings(): array {
         'gift' => ['enabled' => true, 'threshold' => 120.0, 'name' => 'Free 2 lb bag', 'weight_kg' => 0.91, 'stock' => null,
             'choices' => [['id' => 'level-up', 'name' => 'Level Up 3-3-3 (2 lb)'], ['id' => 'flower-power', 'name' => 'Flower Power 2-6-4 (2 lb)']]],
         'reminders' => ['enabled' => true, 'days' => 60],
+        'review_requests' => ['enabled' => true, 'days' => 7],
         'promo' => ['enabled' => false, 'title' => 'Black Friday', 'text' => '25% off everything', 'code' => 'BlackFriday', 'ends' => ''],
         'tax' => ['enabled' => (bool)(cfg()['automatic_tax'] ?? true)],
     ];
@@ -555,6 +556,61 @@ function cart_reminders_run(?string $only = null): int {
     if ($done) store_update(function (array $st) use ($done, $now, $why) { foreach ($done as $t => $r) if (isset($st['carts'][$t])) { $st['carts'][$t]['status'] = $r; $st['carts'][$t]['why'] = $why[$t] ?? ''; if ($r === 'sent') $st['carts'][$t]['sent_at'] = $now; } return $st; });
     return $sent;
 }
+/**
+ * Review requests: one email per customer, N days after their order ships, asking for a review of each product they bought
+ * (a link straight to that product's review section). Skips test, unshipped and fully refunded orders, unsubscribed people,
+ * products they already reviewed, and orders that shipped more than 30 days before the due date. Each order is asked once.
+ * $dry = true sends nothing and changes nothing; it just reports who would get an email.
+ */
+function review_requests_run(bool $dry = false): array {
+    $set = settings()['review_requests'];
+    if (empty($set['enabled'])) return ['sent' => 0, 'note' => 'review requests are off'];
+    $days = max(3, min(30, (int)($set['days'] ?? 7)));
+    $st = store(); $cat = catalog(); $tz = new DateTimeZone('America/Toronto');
+    $today = new DateTime('today', $tz); $oldest = (clone $today)->modify('-30 days');
+    $unsub = []; $tok = [];
+    foreach (['customers', 'subscribers'] as $k) foreach ($st[$k] ?? [] as $c) { $e = strtolower((string)($c['email'] ?? '')); if (!empty($c['unsub'])) $unsub[$e] = 1; if ($k === 'customers' && !isset($tok[$e])) $tok[$e] = (string)($c['token'] ?? ''); }
+    $reviewed = [];
+    foreach ($st['reviews'] ?? [] as $r) { $e = strtolower((string)($r['contact'] ?? '')); if ($e !== '') $reviewed[$e][(string)$r['slug']] = 1; }
+    $due = [];
+    foreach ($st['orders'] ?? [] as $o) {
+        if (!empty($o['test']) || !empty($o['review_asked'])) continue;
+        if (($o['status'] ?? '') !== 'shipped' || empty($o['shipped_at'])) continue;
+        $email = strtolower(trim((string)($o['email'] ?? ''))); if (!valid_email($email)) continue;
+        if (order_net($o) <= 0) continue;
+        try { $dueOn = (new DateTime(substr((string)$o['shipped_at'], 0, 10), $tz))->modify("+$days days"); } catch (Throwable $e) { continue; }
+        if ($dueOn > $today || $dueOn < $oldest) continue;
+        $due[$email][] = $o;
+    }
+    $site = json_decode((string)@file_get_contents(__DIR__ . '/../data/site.json'), true) ?: [];
+    $a = $site['address'] ?? []; $addr = trim(($a['street'] ?? '') . ', ' . ($a['city'] ?? '') . ' ' . ($a['region'] ?? '') . ', Canada', ' ,');
+    $sent = 0; $skipped = 0; $planned = []; $asked = [];
+    foreach ($due as $email => $orders) {
+        if ($sent + count($planned) >= 25) break;
+        if (isset($unsub[$email]) || ($tok[$email] ?? '') === '') { $skipped++; foreach ($orders as $o) $asked[(string)$o['id']] = 1; continue; }
+        $links = [];
+        foreach ($orders as $o) foreach ($o['items'] ?? [] as $it) {
+            $slug = (string)($it['slug'] ?? ''); if ($slug === '' || !isset($cat[$slug]) || isset($reviewed[$email][$slug])) continue;
+            $links[$slug] = ['name' => (string)($cat[$slug]['name'] ?? $it['name'] ?? $slug), 'url' => site_url() . '/products/' . $slug . '/#reviews'];
+        }
+        foreach ($orders as $o) $asked[(string)$o['id']] = 1;
+        if (!$links) continue;
+        $first = trim(explode(' ', trim((string)($orders[0]['name'] ?? '')))[0] ?? '');
+        $when = $days <= 9 ? 'about a week' : ($days <= 16 ? 'about two weeks' : 'a few weeks');
+        $one = count($links) === 1; $firstLink = reset($links);
+        $subject = $one ? 'How is your ' . $firstLink['name'] . ' working?' : 'How are your plants doing?';
+        $body = 'Hi' . ($first !== '' ? " $first" : '') . ",\n\nIt's Mario from Mario's Super Soil in Mississauga. It has been " . $when . " since your order shipped, so I'm curious how things are going.\n\n"
+            . "If you have a minute, a quick review of " . ($one ? 'it' : 'what you bought') . " helps other gardeners and a small local business like mine:\n\n";
+        foreach ($links as $l) $body .= $l['name'] . ': ' . $l['url'] . "\n";
+        $body .= "\nAnd if something is not working the way you hoped, just reply to this email and I will help.\n\nThank you for growing with us.\n\nMario\nMario's Super Soil\n$addr\n\n"
+            . "You are getting this because you bought from us. Unsubscribe any time: " . site_url() . '/api/unsubscribe.php?t=' . $tok[$email] . "\n";
+        if ($dry) { $planned[] = ['to' => substr($email, 0, 1) . '***@' . (explode('@', $email)[1] ?? ''), 'subject' => $subject, 'products' => array_column($links, 'name')]; continue; }
+        if (send_mail($email, $subject, $body, null, reply_email())) $sent++; else { foreach ($orders as $o) unset($asked[(string)$o['id']]); }
+    }
+    if (!$dry && $asked) store_update(function (array $s) use ($asked) { foreach ($s['orders'] ?? [] as $i => $o) { if (isset($asked[(string)($o['id'] ?? '')])) $s['orders'][$i]['review_asked'] = date('c'); } return $s; });
+    return $dry ? ['dry_run' => true, 'would_send' => $planned, 'skipped_unsubscribed_or_no_token' => $skipped] : ['sent' => $sent, 'skipped' => $skipped];
+}
+
 /** Called from shop.php (every cart and shop page load) so reminders still go out without a cron job. */
 function cart_reminders_maybe(): void {
     $st = store(); if (time() - (int)($st['carts_checked_at'] ?? 0) < 300) return;

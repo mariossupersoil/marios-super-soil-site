@@ -147,7 +147,7 @@ if ($action === 'save_sales') {
     store_update(function ($st) use ($out) { $st['sales'] = $out; return $st; }) ? out_json(['ok' => true]) : fail(500, 'Could not save.');
 }
 if ($action === 'save_settings') {
-    $g = $in['gift'] ?? []; $r = $in['reminders'] ?? [];
+    $g = $in['gift'] ?? []; $r = $in['reminders'] ?? []; $rr = $in['review_requests'] ?? [];
     $thr = (float)($g['threshold'] ?? 0); if ($thr < 1 || $thr > 100000) fail(400, 'The free gift order amount must be at least $1.');
     $chs = [];
     foreach (($g['choices'] ?? []) as $i => $ch) { $n = clean_line((string)($ch['name'] ?? ''), 80); if ($n === '') continue; $chs[] = ['id' => preg_replace('/[^a-z-]/', '', strtolower((string)($ch['id'] ?? ''))) ?: ('gift-' . ($i + 1)), 'name' => $n]; }
@@ -156,7 +156,8 @@ if ($action === 'save_settings') {
     $wt = (float)($g['weight_kg'] ?? 0); if ($wt < 0 || $wt > 50) fail(400, 'The gift weight looks wrong.');
     $stk = $g['stock'] ?? ''; $stk = ($stk === '' || $stk === null) ? null : ((is_numeric($stk) && $stk >= 0 && (int)$stk == $stk) ? (int)$stk : fail(400, 'Gift stock must be a whole number or blank.'));
     $days = (int)($r['days'] ?? 60); if ($days < 7 || $days > 365) fail(400, 'Reminder days must be between 7 and 365.');
-    $set = ['gift' => ['enabled' => !empty($g['enabled']), 'threshold' => round($thr, 2), 'name' => $name, 'choices' => $chs, 'weight_kg' => round($wt, 2), 'stock' => $stk], 'reminders' => ['enabled' => !empty($r['enabled']), 'days' => $days]];
+    $rdays = (int)($rr['days'] ?? 7); if ($rdays < 3 || $rdays > 30) fail(400, 'Review request days must be between 3 and 30.');
+    $set = ['gift' => ['enabled' => !empty($g['enabled']), 'threshold' => round($thr, 2), 'name' => $name, 'choices' => $chs, 'weight_kg' => round($wt, 2), 'stock' => $stk], 'reminders' => ['enabled' => !empty($r['enabled']), 'days' => $days], 'review_requests' => ['enabled' => !empty($rr['enabled']), 'days' => $rdays]];
     store_update(function ($st) use ($set) { $st['settings'] = array_merge($st['settings'] ?? [], $set); return $st; }) ? out_json(['ok' => true]) : fail(500, 'Could not save.');
 }
 if ($action === 'save_tax') {
