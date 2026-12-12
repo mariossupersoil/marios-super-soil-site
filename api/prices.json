@@ -4,7 +4,7 @@
  "products": {
   "level-up": {
    "name": "Level Up 3-3-3",
-   "img": "/img/levelup-front.webp",
+   "img": "/img/levelup-front.webp?v=2",
    "sizes": {
     "2lb": {
      "label": "2 lb (0.9 kg)",
@@ -25,7 +25,7 @@
   },
   "flower-power": {
    "name": "Flower Power 2-6-4",
-   "img": "/img/flower-front.webp",
+   "img": "/img/flower-front.webp?v=2",
    "sizes": {
     "2lb": {
      "label": "2 lb (0.9 kg)",
@@ -46,7 +46,7 @@
   },
   "crab-meal": {
    "name": "Crab Meal 4-3-0",
-   "img": "/img/crab-front.webp",
+   "img": "/img/crab-front.webp?v=2",
    "sizes": {
     "2lb": {
      "label": "2 lb (0.9 kg)",
@@ -67,7 +67,7 @@
   },
   "blood-meal": {
    "name": "Blood Meal 12-0-0",
-   "img": "/img/blood-front.webp",
+   "img": "/img/blood-front.webp?v=2",
    "sizes": {
     "2lb": {
      "label": "2 lb (0.9 kg)",
@@ -88,7 +88,7 @@
   },
   "bone-meal": {
    "name": "Bone Meal 4-10-0",
-   "img": "/img/bone-front.webp",
+   "img": "/img/bone-front.webp?v=2",
    "sizes": {
     "2lb": {
      "label": "2 lb (0.9 kg)",
@@ -109,7 +109,7 @@
   },
   "kelp-meal": {
    "name": "Kelp Meal 1-0-4",
-   "img": "/img/kelp-front.webp",
+   "img": "/img/kelp-front.webp?v=2",
    "sizes": {
     "2lb": {
      "label": "2 lb (0.9 kg)",
@@ -130,7 +130,7 @@
   },
   "alfalfa-meal": {
    "name": "Alfalfa Meal 3-0.5-3",
-   "img": "/img/alfalfa-front.webp",
+   "img": "/img/alfalfa-front.webp?v=2",
    "sizes": {
     "2lb": {
      "label": "2 lb (0.9 kg)",
@@ -151,7 +151,7 @@
   },
   "feather-meal": {
    "name": "Feather Meal 11-0-0",
-   "img": "/img/feather-front.webp",
+   "img": "/img/feather-front.webp?v=2",
    "sizes": {
     "2lb": {
      "label": "2 lb (0.9 kg)",
@@ -172,7 +172,7 @@
   },
   "soft-rock-phosphate": {
    "name": "Soft Rock Phosphate 0-3-0",
-   "img": "/img/phosphate-front.webp",
+   "img": "/img/phosphate-front.webp?v=2",
    "sizes": {
     "2lb": {
      "label": "2 lb (0.9 kg)",
@@ -193,7 +193,7 @@
   },
   "gypsum": {
    "name": "Gypsum",
-   "img": "/img/gypsum-front.webp",
+   "img": "/img/gypsum-front.webp?v=2",
    "sizes": {
     "2lb": {
      "label": "2 lb (0.9 kg)",
@@ -214,7 +214,7 @@
   },
   "oyster-shell-flour": {
    "name": "Oyster Shell Flour",
-   "img": "/img/oyster-front.webp",
+   "img": "/img/oyster-front.webp?v=2",
    "sizes": {
     "2lb": {
      "label": "2 lb (0.9 kg)",
@@ -235,7 +235,7 @@
   },
   "dolomite-lime": {
    "name": "Dolomite Lime",
-   "img": "/img/dolomite-front.webp",
+   "img": "/img/dolomite-front.webp?v=2",
    "sizes": {
     "2lb": {
      "label": "2 lb (0.9 kg)",
@@ -256,7 +256,7 @@
   },
   "basalt-rock-dust": {
    "name": "Basalt Rock Dust",
-   "img": "/img/basalt-front.webp",
+   "img": "/img/basalt-front.webp?v=2",
    "sizes": {
     "2lb": {
      "label": "2 lb (0.9 kg)",
@@ -277,7 +277,7 @@
   },
   "worm-castings": {
    "name": "Worm Castings",
-   "img": "/img/worm-front.webp",
+   "img": "/img/worm-front.webp?v=2",
    "sizes": {
     "1.5l": {
      "label": "1.5 L (2 lb)",
@@ -298,7 +298,7 @@
   },
   "compost-blend": {
    "name": "Compost Blend",
-   "img": "/img/compost-front.webp",
+   "img": "/img/compost-front.webp?v=2",
    "sizes": {
     "1.5l": {
      "label": "1.5 L (2 lb)",
@@ -319,7 +319,7 @@
   },
   "glacial-rock-dust": {
    "name": "Glacial Rock Dust",
-   "img": "/img/glacial-front.webp",
+   "img": "/img/glacial-front.webp?v=2",
    "sizes": {
     "2lb": {
      "label": "2 lb (0.9 kg)",
@@ -340,7 +340,7 @@
   },
   "humic-acid": {
    "name": "Humic Acid",
-   "img": "/img/humic-front.webp",
+   "img": "/img/humic-front.webp?v=2",
    "sizes": {
     "2lb": {
      "label": "2 lb (0.9 kg)",
@@ -361,7 +361,7 @@
   },
   "malted-barley-flour": {
    "name": "Malted Barley Flour 1.5-0.4-0.5",
-   "img": "/img/barley-front.webp",
+   "img": "/img/barley-front.webp?v=2",
    "sizes": {
     "2lb": {
      "label": "2 lb (0.9 kg)",
@@ -382,7 +382,7 @@
   },
   "biochar": {
    "name": "Biochar Charged",
-   "img": "/img/biochar-front.webp",
+   "img": "/img/biochar-front.webp?v=2",
    "sizes": {
     "2lb": {
      "label": "2 lb (0.9 kg)",
@@ -413,7 +413,7 @@
   },
   "fish-compost": {
    "name": "Fish Compost 1.5-1-1",
-   "img": "/img/fish-front.webp",
+   "img": "/img/fish-front.webp?v=2",
    "sizes": {
     "1.5l": {
      "label": "1.5 L (2 lb)",
@@ -434,7 +434,7 @@
   },
   "azomite": {
    "name": "Azomite",
-   "img": "/img/azomite-front.webp",
+   "img": "/img/azomite-front.webp?v=2",
    "sizes": {
     "2lb": {
      "label": "2 lb (0.9 kg)",
@@ -455,7 +455,7 @@
   },
   "kms": {
    "name": "KMS 0-0-21.5 0-0-21.5",
-   "img": "/img/kms-front.webp",
+   "img": "/img/kms-front.webp?v=2",
    "sizes": {
     "2lb": {
      "label": "2 lb (0.9 kg)",
@@ -476,7 +476,7 @@
   },
   "cover-crop": {
    "name": "Cover Crop",
-   "img": "/img/covercrop-front.webp",
+   "img": "/img/covercrop-front.webp?v=2",
    "sizes": {
     "1lb": {
      "label": "1 lb (0.45 kg)",
@@ -487,7 +487,7 @@
   },
   "yucca-powder": {
    "name": "Yucca Powder",
-   "img": "/img/yucca-front.webp",
+   "img": "/img/yucca-front.webp?v=2",
    "sizes": {
     "1lb": {
      "label": "1 lb (0.45 kg)",
@@ -498,7 +498,7 @@
   },
   "insect-frass": {
    "name": "Insect Frass 3-1-3",
-   "img": "/img/frass-front.webp",
+   "img": "/img/frass-front.webp?v=2",
    "sizes": {
     "2lb": {
      "label": "2 lb (0.9 kg)",
@@ -519,7 +519,7 @@
   },
   "karanja-cake": {
    "name": "Karanja Cake 4-2-1",
-   "img": "/img/karanja-front.webp",
+   "img": "/img/karanja-front.webp?v=2",
    "sizes": {
     "1lb": {
      "label": "1 lb (0.45 kg)",

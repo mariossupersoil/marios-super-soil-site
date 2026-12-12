@@ -214,7 +214,7 @@ def sync_prices():
             m = re.match(r"(\d+) lb \(.*= (\d+) x 5 lb", lab)
             if m:  # packed as several 5 lb bags: stock comes from the 5lb size; the price is set by hand (bulk discount)
                 sizes[k]["pack_of"] = int(m.group(2)); sizes[k]["pack_from"] = "5lb"
-        prods[p["slug"]] = {"name": full_name(p), "img": f"/img/{p['f']}-front.webp", "sizes": sizes}
+        prods[p["slug"]] = {"name": full_name(p), "img": f"/img/{p['f']}-front.webp?v=2", "sizes": sizes}
     kit = next((b for b in SITE["blends"] if b["id"] == "starter-pack"), None)
     if kit and kit.get("kit_sizes"):
         ks = {}
@@ -326,7 +326,7 @@ def blend_cards():
         if prod:
             rows = price_rows(prod["slug"])
             fr = f'<span class="from">From ${min(x[1] for x in rows):,.2f}</span>' if rows else ""
-            cards += (f'<a class="bcard" href="/products/{prod["slug"]}/" style="--accent:{b["accent"]}"><span class="pair" aria-hidden="true"><img class="pb" src="/img/{prod["f"]}-back.webp" width="170" height="220" alt=""><img class="pf" src="/img/{prod["f"]}-front.webp" width="170" height="220" alt=""></span><span class="sr">{esc(full_name(prod))} natural dry amendment pouch, front and back</span>'
+            cards += (f'<a class="bcard" href="/products/{prod["slug"]}/" style="--accent:{b["accent"]}"><span class="pair" aria-hidden="true"><img class="pb" src="/img/{prod["f"]}-back.webp?v=2" width="170" height="220" alt=""><img class="pf" src="/img/{prod["f"]}-front.webp?v=2" width="170" height="220" alt=""></span><span class="sr">{esc(full_name(prod))} natural dry amendment pouch, front and back</span>'
                       f'<span class="bt"><span class="nm"><b>{esc(b["a"])}</b> <i>{esc(b["b"])}</i></span><span class="bsub">{esc(b["tagline"])}</span>{fr}<span class="btn solid">See the bag</span></span></a>')
         else:
             fr = (f'<span class="from">{esc(b["price_label"])}</span>' if b.get("price_label") else f'<span class="from">From ${b["from"]:,.2f}</span>' if b.get("from") else "")
@@ -337,7 +337,7 @@ def blend_cards():
                 bags = ""
                 for sl in ("level-up", "flower-power", "kelp-meal", "alfalfa-meal", "compost-blend", "worm-castings"):
                     q = next(x for x in PRODUCTS if x["slug"] == sl)
-                    bags += (f'<li style="--i:{len(bags.split("<li")) - 1}"><a href="/products/{sl}/"><img src="/img/{q["f"]}-front.webp" width="90" height="117" loading="lazy" alt="{esc(full_name(q))} bag">'
+                    bags += (f'<li style="--i:{len(bags.split("<li")) - 1}"><a href="/products/{sl}/"><img src="/img/{q["f"]}-front.webp?v=2" width="90" height="117" loading="lazy" alt="{esc(full_name(q))} bag">'
                              f'<span>{esc(full_name(q))}</span></a></li>')
                 cards += (f'<div class="bcard kit" style="--accent:{b["accent"]}"><span class="bt"><a class="nm kitname" href="/products/super-starter-pack/"><b>{esc(b["a"])}</b> <i>{esc(b["b"])}</i></a>'
                           f'<span class="bsub">{esc(b["tagline"])} Six bags in one kit:</span></span><div class="kitwrap kitwrap6"><span class="kbox kbb" aria-hidden="true"><span class="kglow"></span><span class="kb-back"></span></span><ul class="kitbags">{bags}</ul><span class="kbox kbf" aria-hidden="true"><span class="kbeam"></span><span class="kb-lid l1"></span><span class="kb-lid l2"></span><span class="kb-front"><b>Super Starter</b> Pack</span></span></div>'
@@ -355,13 +355,13 @@ def room_html():
         bags = ""
         for n, p in enumerate(q for q in PRODUCTS if q.get("cat") == k):
             bags += (f'<li class="rbag" style="--accent:{p["accent"]};--k:{(0.8 + (len(groups) + n * 7) % 5 * 0.1):.1f}"><button type="button" data-slug="{p["slug"]}" aria-label="Take down {esc(full_name(p))}">'
-                     f'<span class="hook" aria-hidden="true"></span><img src="/img/{p["f"]}-front.webp" width="230" height="298" loading="eager" alt="">'
+                     f'<span class="hook" aria-hidden="true"></span><img src="/img/{p["f"]}-front.webp?v=2" width="230" height="298" loading="eager" alt="">'
                      f'<span class="rn">{name_html(p)}</span></button></li>')
             rows = price_rows(p["slug"])
             fr = f'From ${min(x[1] for x in rows):,.2f}' if rows else ""
             chips = "".join(f"<li>{esc(x)}</li>" for x in p["ben"])
             chip = "" if p.get("npk_label") else f'<span class="gk">{esc(npk_dash(p))}</span>'
-            details += (f'<div class="dtpl" data-slug="{p["slug"]}" hidden style="--accent:{p["accent"]}"><img src="/img/{p["f"]}-front.webp" width="380" height="492" alt="{esc(full_name(p))} pouch, front">'
+            details += (f'<div class="dtpl" data-slug="{p["slug"]}" hidden style="--accent:{p["accent"]}"><img src="/img/{p["f"]}-front.webp?v=2" width="380" height="492" alt="{esc(full_name(p))} pouch, front">'
                         f'<div class="dbody"><h3 class="nm">{name_html(p)} {chip}</h3><p class="dline">{esc(p.get("use", ""))}</p><ul class="dchips">{chips}</ul>'
                         f'<p class="dprice">{esc(fr)}</p><p class="dact"><a class="btn solid" href="/products/{p["slug"]}/">View and buy</a></p></div></div>')
         if bags:
@@ -406,7 +406,7 @@ def ring_html():
 def picker_item(p, eager=False):
     load = "" if eager else ' loading="lazy"'
     return (f'<li><a class="pick" data-slug="{p["slug"]}" href="/products/{p["slug"]}/" style="--accent:{p["accent"]}">'
-            f'<img src="/img/{p["f"]}-front.webp" width="170" height="250"{load} alt="{esc(full_name(p))} natural dry amendment stand-up pouch">'
+            f'<img src="/img/{p["f"]}-front.webp?v=2" width="170" height="250"{load} alt="{esc(full_name(p))} natural dry amendment stand-up pouch">'
             f'<span class="nm">{name_html(p)}</span><span class="npk">{esc(npk_text(p))}</span>'
             + (f'<span class="from">From ${min(x[1] for x in price_rows(p["slug"])):,.2f}</span>' if price_rows(p["slug"]) else '')
             + '</a></li>')
@@ -718,7 +718,7 @@ def build_product(p):
     ld = [org_ld(),
           {"@context": "https://schema.org", "@type": "Product", **({"offers": offers} if offers else {}),
            "name": full_name(p), "description": p["meta"], "url": abs_url(path),
-           "image": [abs_url(f"/img/{p['f']}-front.webp"), abs_url(f"/img/{p['f']}-back.webp")],
+           "image": [abs_url(f"/img/{p['f']}-front.webp?v=2"), abs_url(f"/img/{p['f']}-back.webp?v=2")],
            "brand": {"@type": "Brand", "name": SITE["name"]}, "category": "Natural dry amendment",
            "size": ", ".join(p["sizes"]),
            "countryOfOrigin": {"@type": "Country", "name": "Canada"}},
@@ -727,7 +727,7 @@ def build_product(p):
               {"@type": "ListItem", "position": 2, "name": "Products", "item": BASE + "/#products"},
               {"@type": "ListItem", "position": 3, "name": plain_name(p), "item": abs_url(path)}]}]
     size_opts = ''.join(f'<option value="{esc(size_key(x))}">{esc(x)}</option>' for x in p['sizes'])
-    out = head(p["title"], p["meta"], path, og_image=f"/img/{p['f']}-front.webp", jsonld=ld)
+    out = head(p["title"], p["meta"], path, og_image=f"/img/{p['f']}-front.webp?v=2", jsonld=ld)
     out += header(accent=p["accent"])
     ben = "".join(f'<li><img src="/img/ic-{p["f"]}-{i + 1}.webp" alt="" width="60" height="60" loading="lazy"><span>{esc(t)}</span></li>'
                   for i, t in enumerate(p["ben"]))
@@ -740,8 +740,8 @@ def build_product(p):
       <div class="viewer">
         <div class="stage">
           <div class="glow"><div class="pair">
-            <img src="/img/{p['f']}-front.webp" width="380" height="560" alt="{esc(full_name(p))} natural dry amendment stand-up pouch, front">
-            <img src="/img/{p['f']}-back.webp" width="380" height="560" loading="lazy" alt="Back of the {esc(plain_name(p))} pouch with ingredients and directions">
+            <img src="/img/{p['f']}-front.webp?v=2" width="380" height="560" alt="{esc(full_name(p))} natural dry amendment stand-up pouch, front">
+            <img src="/img/{p['f']}-back.webp?v=2" width="380" height="560" loading="lazy" alt="Back of the {esc(plain_name(p))} pouch with ingredients and directions">
           </div></div>
         </div>
         <div class="info">
@@ -1262,7 +1262,7 @@ def build_kit_page():
     lo = min(v for _, v in kp); hi = max(v for _, v in kp)
     ld = [org_ld(),
           {"@context": "https://schema.org", "@type": "Product", "name": "Super Starter Pack", "description": meta, "url": abs_url(KIT_PATH),
-           "image": [abs_url("/img/starter-kit.webp")] + [abs_url(f"/img/{q['f']}-front.webp") for q in prods],
+           "image": [abs_url("/img/starter-kit.webp")] + [abs_url(f"/img/{q['f']}-front.webp?v=2") for q in prods],
            "brand": {"@type": "Brand", "name": SITE["name"]}, "category": "Natural dry amendment kit",
            "countryOfOrigin": {"@type": "Country", "name": "Canada"},
            "offers": {"@type": "AggregateOffer", "priceCurrency": "CAD", "lowPrice": f"{lo:.2f}", "highPrice": f"{hi:.2f}", "offerCount": len(kp), "url": abs_url(KIT_PATH)}},
@@ -1270,9 +1270,9 @@ def build_kit_page():
               {"@type": "ListItem", "position": 1, "name": "Home", "item": BASE + "/"},
               {"@type": "ListItem", "position": 2, "name": "Products", "item": BASE + "/#products"},
               {"@type": "ListItem", "position": 3, "name": "Super Starter Pack", "item": abs_url(KIT_PATH)}]}]
-    bags = "".join(f'<li style="--i:{n};--c:{n % 3};--r:{n // 3}"><a href="/products/{q["slug"]}/"><img src="/img/{q["f"]}-front.webp" width="170" height="220" alt="{esc(full_name(q))} bag"><span>{esc(full_name(q))}</span></a></li>' for n, q in enumerate(prods))
+    bags = "".join(f'<li style="--i:{n};--c:{n % 3};--r:{n // 3}"><a href="/products/{q["slug"]}/"><img src="/img/{q["f"]}-front.webp?v=2" width="170" height="220" alt="{esc(full_name(q))} bag"><span>{esc(full_name(q))}</span></a></li>' for n, q in enumerate(prods))
     rows = "".join(
-        f'<li><a href="/products/{q["slug"]}/"><img src="/img/{q["f"]}-front.webp" width="64" height="83" loading="lazy" alt=""><span class="kt"><strong>{name_html(q)}</strong>'
+        f'<li><a href="/products/{q["slug"]}/"><img src="/img/{q["f"]}-front.webp?v=2" width="64" height="83" loading="lazy" alt=""><span class="kt"><strong>{name_html(q)}</strong>'
         f'<small>{esc(q["use"])}. {esc(q["when"])}</small></span></a></li>' for q in prods)
     soon_k = soon_labels("super-starter-pack")
     prices = "".join((f'<li><span>{esc(z["label"])}</span><strong>Coming soon</strong></li>' if z["key"].replace("lb", " lb") in soon_k else
@@ -1280,7 +1280,7 @@ def build_kit_page():
     size_opts = "".join(f'<option value="{z["key"]}">{esc(z["label"])}</option>' for z in sp["kit_sizes"])
     sub = "Super Starter Pack order"
     mail = f"mailto:{SITE['email']}?subject={sub.replace(' ', '%20')}&body=Hi%20Mario%2C%0A%0AI%20would%20like%20to%20order%20the%20Super%20Starter%20Pack.%0AKit%20size%20(2%20lb%20or%205%20lb)%3A%20%0AName%3A%20%0AShipping%20address%3A%20%0A"
-    out = head(title, meta, KIT_PATH, og_image="/img/levelup-front.webp", jsonld=ld) + header()
+    out = head(title, meta, KIT_PATH, og_image="/img/levelup-front.webp?v=2", jsonld=ld) + header()
     out += f"""  <section class="pdp kitpage" style="--accent:{sp['accent']}">
     <div class="wrap">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/#products">Products</a> / <span aria-current="page">Super Starter Pack</span></nav>
@@ -1786,12 +1786,12 @@ def search_index():
     items = []
     for p in PRODUCTS:
         rows = price_rows(p["slug"])
-        items.append({"t": full_name(p), "u": f"/products/{p['slug']}/", "i": f"/img/{p['f']}-front.webp",
+        items.append({"t": full_name(p), "u": f"/products/{p['slug']}/", "i": f"/img/{p['f']}-front.webp?v=2",
                       "d": p["use"] + (", from $%.2f" % min(x[1] for x in rows) if rows else ""),
                       "k": " ".join([p["use"], npk_text(p), dict(CATS).get(p.get("cat"), ""), SEARCH_KW.get(p["slug"], ""), " ".join(p["ben"])])})
     sp = next((b for b in SITE["blends"] if b["id"] == "starter-pack"), None)
     if sp:
-        items.append({"t": "Super Starter Pack", "u": KIT_PATH, "i": "/img/levelup-front.webp", "d": " · ".join(f"{l} ${v:,.2f}" for l, v in price_rows("super-starter-pack")),
+        items.append({"t": "Super Starter Pack", "u": KIT_PATH, "i": "/img/levelup-front.webp?v=2", "d": " · ".join(f"{l} ${v:,.2f}" for l, v in price_rows("super-starter-pack")),
                       "k": "starter kit beginner gift bundle level up flower power kelp alfalfa compost worm castings"})
     for g in guides():
         items.append({"t": g["h1"][0] + " " + g["h1"][1], "u": f"/guides/{g['slug']}/", "g": "Guide", "d": g["short"], "k": g["title"]})
