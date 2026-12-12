@@ -70,6 +70,13 @@ if ($action === 'verify_code') {
     out_json(['ok' => true]);
 }
 
+if ($action === 'whoami') {   // for the review form: who is logged in and which products they bought
+    $email = acct_session_email();
+    if ($email === '') fail(401, 'Please log in.');
+    $name = ''; foreach (array_reverse(store()['orders'] ?? []) as $o) { if (acct_email((string)($o['email'] ?? '')) === $email && trim((string)($o['name'] ?? '')) !== '') { $name = (string)$o['name']; break; } }
+    out_json(['email' => $email, 'first' => trim(explode(' ', trim($name))[0] ?? ''), 'bought' => verified_buyer_slugs($email)]);
+}
+
 if ($action === 'orders') {
     $email = acct_session_email();
     if ($email === '') fail(401, 'Please log in.');

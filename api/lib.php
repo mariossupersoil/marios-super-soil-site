@@ -368,7 +368,7 @@ function settings(): array {
         'gift' => ['enabled' => true, 'threshold' => 120.0, 'name' => 'Free 2 lb bag', 'weight_kg' => 0.91, 'stock' => null,
             'choices' => [['id' => 'level-up', 'name' => 'Level Up 3-3-3 (2 lb)'], ['id' => 'flower-power', 'name' => 'Flower Power 2-6-4 (2 lb)']]],
         'reminders' => ['enabled' => true, 'days' => 60],
-        'review_requests' => ['enabled' => true, 'days' => 7, 'start_on' => '2026-12-16'],
+        'review_requests' => ['enabled' => true, 'days' => 7, 'start_on' => '2026-12-16', 'reward' => 5.0, 'reward_min' => 40.0],
         'promo' => ['enabled' => false, 'title' => 'Black Friday', 'text' => '25% off everything', 'code' => 'BlackFriday', 'ends' => ''],
         'tax' => ['enabled' => (bool)(cfg()['automatic_tax'] ?? true)],
     ];
@@ -602,8 +602,10 @@ function review_requests_run(bool $dry = false): array {
         $one = count($links) === 1; $firstLink = reset($links);
         $subject = $one ? 'How is your ' . $firstLink['name'] . ' working?' : 'How are your plants doing?';
         $body = 'Hi' . ($first !== '' ? " $first" : '') . ",\n\nIt's Mario from Mario's Super Soil in Mississauga. It has been " . $when . " since your order shipped, so I'm curious how things are going.\n\n"
-            . "If you have a minute, a quick review of " . ($one ? 'it' : 'what you bought') . " helps other gardeners and a small local business like mine:\n\n";
+            . "If you have a minute, a quick review of " . ($one ? 'it' : 'what you bought') . " helps other gardeners and a small local business like mine. You will log in with the email you ordered with (we send you a 6-digit code), then write your review on the product page:\n\n";
         foreach ($links as $l) $body .= $l['name'] . ': ' . $l['url'] . "\n";
+        $rw = (float)($set['reward'] ?? 0); $rwMin = (float)($set['reward_min'] ?? 0);
+        if ($rw > 0) $body .= "\nAs a thank-you, everyone who sends a review gets a $" . number_format($rw, 0) . " code for their next order" . ($rwMin > 0 ? " of $" . number_format($rwMin, 0) . " or more" : '') . ", whatever rating you give. We email it to you as soon as you send your review.\n";
         $body .= "\nAnd if something is not working the way you hoped, just reply to this email and I will help.\n\nThank you for growing with us.\n\nMario\nMario's Super Soil\n$addr\n\n"
             . "You are getting this because you bought from us. Unsubscribe any time: " . site_url() . '/api/unsubscribe.php?t=' . $tok[$email] . "\n";
         if ($dry) { $planned[] = ['to' => substr($email, 0, 1) . '***@' . (explode('@', $email)[1] ?? ''), 'subject' => $subject, 'products' => array_column($links, 'name')]; continue; }
@@ -611,6 +613,49 @@ function review_requests_run(bool $dry = false): array {
     }
     if (!$dry && $asked) store_update(function (array $s) use ($asked) { foreach ($s['orders'] ?? [] as $i => $o) { if (isset($asked[(string)($o['id'] ?? '')])) $s['orders'][$i]['review_asked'] = date('c'); } return $s; });
     return $dry ? ['dry_run' => true, 'would_send' => $planned, 'skipped_unsubscribed_or_no_token' => $skipped] : ['sent' => $sent, 'skipped' => $skipped];
+}
+
+/** Product slugs this customer has bought (paid, not a test, not fully refunded). Used to let only real buyers review. */
+function verified_buyer_slugs(string $email): array {
+    $email = acct_email($email); $out = [];
+    foreach (store()['orders'] ?? [] as $o) {
+        if (!empty($o['test']) || acct_email((string)($o['email'] ?? '')) !== $email || order_net($o) <= 0) continue;
+        foreach ($o['items'] ?? [] as $it) if (!empty($it['slug'])) $out[(string)$it['slug']] = 1;
+    }
+    return array_keys($out);
+}
+
+/**
+ * A thank-you code for a customer's review: one per order (the first review of anything on that order), single use, tied to their email.
+ * It does not depend on the rating or the text, and is paid when the review is sent, not when it is approved. Returns the code info, or null if none was due.
+ */
+function issue_review_reward(string $email, string $slug): ?array {
+    $set = settings()['review_requests']; $amt = (float)($set['reward'] ?? 0); $min = (float)($set['reward_min'] ?? 0);
+    if ($amt <= 0) return null;
+    $email = acct_email($email); $info = null;
+    store_update(function (array $st) use ($email, $slug, $amt, $min, &$info) {
+        $pick = null;
+        foreach (array_reverse(array_keys($st['orders'] ?? [])) as $i) {
+            $o = $st['orders'][$i];
+            if (!empty($o['test']) || !empty($o['review_reward']) || acct_email((string)($o['email'] ?? '')) !== $email || order_net($o) <= 0) continue;
+            foreach ($o['items'] ?? [] as $it) if (($it['slug'] ?? '') === $slug) { $pick = $i; break 2; }
+        }
+        if ($pick === null) return $st;
+        $code = 'REVIEW-' . strtoupper(bin2hex(random_bytes(3)));
+        $exp = (new DateTime('now', new DateTimeZone('America/Toronto')))->modify('+60 days')->format('Y-m-d');
+        $st['discounts'][] = ['code' => $code, 'type' => 'fixed', 'value' => $amt, 'active' => true, 'min_subtotal' => $min, 'starts' => '', 'expires' => $exp, 'max_uses' => 1, 'uses' => 0, 'free_shipping' => false, 'review_reward' => true, 'for' => $email];
+        $st['orders'][$pick]['review_reward'] = $code;
+        $info = ['code' => $code, 'expires' => $exp, 'amount' => $amt, 'min' => $min];
+        return $st;
+    });
+    if ($info) {
+        $tok = ''; foreach (store()['customers'] ?? [] as $c) { if (acct_email((string)$c['email']) === $email) { $tok = (string)$c['token']; break; } }
+        $body = "Thank you for your review!\n\nAs promised, here is $" . number_format($info['amount'], 0) . " off your next order.\n\nYour code: " . $info['code'] . "\nIt takes $" . number_format($info['amount'], 0) . " off an order of $" . number_format($info['min'], 0) . " or more (before shipping and tax), works once, and is good until " . $info['expires'] . ".\n\n"
+              . "Enter it in your cart at " . site_url() . "/cart/\n\nMario's Super Soil\n"
+              . ($tok !== '' ? "\nYou are getting this because you bought from us. Unsubscribe any time: " . site_url() . '/api/unsubscribe.php?t=' . $tok . "\n" : '');
+        send_mail($email, "Thank you! Here is your $" . number_format($info['amount'], 0) . " code", $body, null, reply_email());
+    }
+    return $info;
 }
 
 /** Called from shop.php (every cart and shop page load) so reminders still go out without a cron job. */

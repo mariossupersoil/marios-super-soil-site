@@ -158,7 +158,9 @@ if ($action === 'save_settings') {
     $days = (int)($r['days'] ?? 60); if ($days < 7 || $days > 365) fail(400, 'Reminder days must be between 7 and 365.');
     $rdays = (int)($rr['days'] ?? 7); if ($rdays < 3 || $rdays > 30) fail(400, 'Review request days must be between 3 and 30.');
     $rstart = trim((string)($rr['start_on'] ?? '')); if ($rstart !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $rstart)) fail(400, 'The review request start date looks wrong.');
-    $set = ['gift' => ['enabled' => !empty($g['enabled']), 'threshold' => round($thr, 2), 'name' => $name, 'choices' => $chs, 'weight_kg' => round($wt, 2), 'stock' => $stk], 'reminders' => ['enabled' => !empty($r['enabled']), 'days' => $days], 'review_requests' => ['enabled' => !empty($rr['enabled']), 'days' => $rdays, 'start_on' => $rstart]];
+    $rwd = (float)($rr['reward'] ?? 0); if ($rwd < 0 || $rwd > 50) fail(400, 'The review thank-you amount must be between $0 and $50 (0 turns it off).');
+    $rwdMin = (float)($rr['reward_min'] ?? 0); if ($rwdMin < 0 || $rwdMin > 500) fail(400, 'The review thank-you minimum order must be between $0 and $500.');
+    $set = ['gift' => ['enabled' => !empty($g['enabled']), 'threshold' => round($thr, 2), 'name' => $name, 'choices' => $chs, 'weight_kg' => round($wt, 2), 'stock' => $stk], 'reminders' => ['enabled' => !empty($r['enabled']), 'days' => $days], 'review_requests' => ['enabled' => !empty($rr['enabled']), 'days' => $rdays, 'start_on' => $rstart, 'reward' => round($rwd, 2), 'reward_min' => round($rwdMin, 2)]];
     store_update(function ($st) use ($set) { $st['settings'] = array_merge($st['settings'] ?? [], $set); return $st; }) ? out_json(['ok' => true]) : fail(500, 'Could not save.');
 }
 if ($action === 'save_tax') {
