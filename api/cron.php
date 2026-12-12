@@ -7,6 +7,7 @@ $key = (string)(cfg()['cron_key'] ?? '');
 if (strlen($key) < 12 || str_contains($key, 'PASTE') || !hash_equals($key, (string)($_GET['key'] ?? ''))) fail(403, 'Not allowed.');
 $log = [];
 if (($_GET['job'] ?? '') === 'carts') { out_json(['ok' => true, 'reminders_sent' => cart_reminders_run()]); }   // run every 15 minutes if you like
+if (($_GET['job'] ?? '') === 'reviews') { out_json(review_requests_run(isset($_GET['dry']))); }   // ?job=reviews&dry=1 shows who would get one, sends nothing
 $st = store(); $set = settings(); $today = today_toronto();
 
 // ---- restock reminders
@@ -39,6 +40,9 @@ if (!empty($set['reminders']['enabled'])) {
     if ($emails) store_update(function (array $s) use ($emails) { foreach ($s['customers'] ?? [] as $i => $c) { if (in_array($c['email'], $emails, true) && empty($c['reminded']) && $c['remind_on'] <= today_toronto()) $s['customers'][$i]['reminded'] = true; } return $s; });
     $log[] = "reminders sent: " . ($sent ?? 0);
 }
+
+// ---- review requests (a week or so after an order ships)
+try { $log[] = 'review requests: ' . json_encode(review_requests_run()); } catch (Throwable $e) { $log[] = 'review requests failed: ' . $e->getMessage(); }
 
 // ---- weekly backup (Sundays, once per week): saved on the server and emailed to the owner
 $dow = (new DateTime('now', new DateTimeZone('America/Toronto')))->format('N');
