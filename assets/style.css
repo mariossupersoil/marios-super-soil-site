@@ -724,3 +724,23 @@ body>header,body>main,body>footer,body>.topbar,.topbar,main,footer{position:rela
 .remind{display:block;margin:14px 0 0;font-size:15px;cursor:pointer}.remind input{width:18px;height:18px;vertical-align:-3px;accent-color:var(--leaf,#8fd673)}
 .remind-email{display:block;margin:10px 0 0;max-width:340px;width:100%;padding:10px 12px;font:inherit;color:inherit;background:transparent;border:1px solid var(--line,#555);border-radius:8px}
 .remind-ov{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:16px}.remind-box{background:#111;color:#fff;border:2px solid var(--leaf,#8fd673);border-radius:14px;padding:22px;max-width:420px;width:100%}.remind-box h2{margin:0 0 8px;font-size:26px}.remind-box p{margin:0 0 12px}.remind-box .btn{display:block;width:100%;margin-top:10px;text-align:center}.remind-box .remind-email{max-width:none;margin:0 0 6px}
+/* Bag outlines: every bag photo gets a thin outline in its own colour (--accent) so the dark pouches stand out
+   on the dark page. On hover or focus the line thickens (and the existing glow still fires). */
+.pick img,.bcard .pair img,.glow img,.kitbags img,.rbag img{
+  filter:drop-shadow(1px 0 0 var(--accent)) drop-shadow(-1px 0 0 var(--accent)) drop-shadow(0 1px 0 var(--accent)) drop-shadow(0 -1px 0 var(--accent)) drop-shadow(0 0 0 transparent) drop-shadow(0 0 0 transparent);
+}
+.glow img{transition:opacity .16s,filter .25s}
+.kitbags img{transition:filter .25s}
+.rbag img{transition:filter .25s;filter:drop-shadow(1px 0 0 var(--accent)) drop-shadow(-1px 0 0 var(--accent)) drop-shadow(0 1px 0 var(--accent)) drop-shadow(0 -1px 0 var(--accent)) drop-shadow(0 14px 14px rgba(0,0,0,.65)) drop-shadow(0 0 0 transparent)}
+.pick:hover img,.pick:focus-visible img,.pick[aria-pressed="true"] img,
+.bcard:hover .pair img,.bcard:focus-visible .pair img,
+.glow:hover img{
+  filter:drop-shadow(3px 0 0 var(--accent)) drop-shadow(-3px 0 0 var(--accent)) drop-shadow(0 3px 0 var(--accent)) drop-shadow(0 -3px 0 var(--accent)) drop-shadow(0 0 14px var(--accent)) drop-shadow(0 0 34px var(--accent));
+}
+.kitbags a:hover img,.kitbags a:focus-visible img{
+  filter:drop-shadow(3px 0 0 var(--accent)) drop-shadow(-3px 0 0 var(--accent)) drop-shadow(0 3px 0 var(--accent)) drop-shadow(0 -3px 0 var(--accent)) drop-shadow(0 0 0 transparent) drop-shadow(0 0 0 transparent);
+}
+.rbag button:hover img,.rbag button:focus-visible img,.rbag.sel img{
+  filter:drop-shadow(3px 0 0 var(--accent)) drop-shadow(-3px 0 0 var(--accent)) drop-shadow(0 3px 0 var(--accent)) drop-shadow(0 -3px 0 var(--accent)) drop-shadow(0 14px 14px rgba(0,0,0,.65)) drop-shadow(0 0 0 transparent);
+}
+@media (prefers-reduced-motion:reduce){.glow img,.kitbags img,.rbag img{transition:none}}
