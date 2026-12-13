@@ -92,6 +92,13 @@ function ship_price(float $kg, array $tiers): ?float {
 function norm_code(string $c): string { return strtoupper(preg_replace('/[^A-Za-z0-9_-]/', '', trim($c))); }
 
 /** Validate cart items against the catalog. Returns lines + totals, or fails with a message. */
+// Starter Pack add-on: with a 2 lb Super Starter Pack in the cart, one 2.5 L Worm Castings per kit is this price
+// (set only when it is lower than the castings' normal or sale price). Applies to the 2 lb kit only, so the 5 lb kit's shipping tier never changes.
+const ADDON_KIT = ['super-starter-pack', '2lb'];
+const ADDON_ITEM = ['worm-castings', '2.5l'];
+const ADDON_PRICE = 9.99;
+const ADDON_LABEL = ' (Starter Pack add-on price)';
+
 function price_cart(array $items, array $cat, string $giftChoice = ''): array {
     $items = array_slice($items, 0, 30); if (!$items) fail(400, 'Your cart is empty.');
     $lines = []; $sub = 0; $kg = 0.0;
@@ -107,6 +114,21 @@ function price_cart(array $items, array $cat, string $giftChoice = ''): array {
         $cents = (int)round(($s['sale_price'] ?? $s['price']) * 100);
         $lines[] = ['name' => $p['name'] . ' - ' . $s['label'], 'unit_cents' => $cents, 'qty' => $qty, 'slug' => $slug, 'key' => $key];
         $sub += $cents * $qty; $kg += $s['weight_kg'] * $qty;
+    }
+    // Starter Pack add-on: one castings bag per 2 lb kit at ADDON_PRICE, the rest at the normal price. Split into two lines so Stripe charges exactly this.
+    $kits = 0; $addonCents = (int)round(ADDON_PRICE * 100);
+    foreach ($lines as $l) { if ($l['slug'] === ADDON_KIT[0] && $l['key'] === ADDON_KIT[1]) $kits += $l['qty']; }
+    if ($kits > 0) {
+        $split = [];
+        foreach ($lines as $l) {
+            if ($l['slug'] === ADDON_ITEM[0] && $l['key'] === ADDON_ITEM[1] && $kits > 0 && $addonCents < $l['unit_cents']) {
+                $n = min($kits, $l['qty']); $kits -= $n;
+                $split[] = ['name' => $l['name'] . ADDON_LABEL, 'unit_cents' => $addonCents, 'qty' => $n, 'slug' => $l['slug'], 'key' => $l['key']];
+                $sub -= ($l['unit_cents'] - $addonCents) * $n;
+                if ($l['qty'] > $n) { $l['qty'] -= $n; $split[] = $l; }
+            } else $split[] = $l;
+        }
+        $lines = $split;
     }
     $gift = settings()['gift']; $giftOn = false;
     if (!empty($gift['enabled']) && $sub >= (int)round($gift['threshold'] * 100) && ($gift['stock'] === null || $gift['stock'] > 0)) {
@@ -148,6 +170,24 @@ function order_net(array $o): float {
     return max(0.0, $goods - (float)($o['refunded'] ?? 0));
 }
 
+/** Orders that used a partner (commission) code, with the commission on each. Commission is on goods paid after the discount, not shipping or tax, and refunds come off. */
+function partner_stats(array $d, array $orders): array {
+    $code = norm_code((string)($d['code'] ?? '')); $pct = (float)($d['commission'] ?? 0); $rows = []; $sales = 0.0; $earned = 0.0;
+    foreach (array_reverse($orders) as $o) {
+        if ($code === '' || norm_code((string)($o['code'] ?? '')) !== $code) continue;
+        $net = round(order_net($o), 2); $c = round($net * $pct / 100, 2); $sales += $net; $earned += $c;
+        $rows[] = ['number' => (int)($o['number'] ?? 0), 'date' => (string)($o['date'] ?? ''), 'sale' => $net, 'refunded' => round((float)($o['refunded'] ?? 0), 2), 'commission' => $c];
+    }
+    $paid = round((float)($d['paid_out'] ?? 0), 2); $earned = round($earned, 2);
+    return ['code' => $code, 'percent' => $pct, 'orders' => count($rows), 'sales' => round($sales, 2), 'earned' => $earned, 'paid' => $paid, 'owed' => round(max(0, $earned - $paid), 2), 'rows' => $rows];
+}
+/** The commission codes that belong to this email address. */
+function partner_codes(string $email): array {
+    $out = []; if ($email === '') return $out;
+    foreach (store()['discounts'] ?? [] as $d) { if (acct_email((string)($d['affiliate_email'] ?? '')) === $email) $out[] = $d; }
+    return $out;
+}
+
 /** Index in LOYALTY_TIERS for an amount spent. */
 function loyalty_rank(float $spent): int { $r = 0; foreach (LOYALTY_TIERS as $i => $t) { if ($spent + 0.001 >= $t['at']) $r = $i; } return $r; }
 
@@ -175,10 +215,18 @@ function best_discount(string $raw, int $subtotalCents): array {
 }
 
 /** Check a discount code against the store. Returns ['d'=>discount row,'amount_cents'=>int,'free_shipping'=>bool] or fails. */
+/** Friend codes: every customer has a personal code. A friend gets $10 off a first order of $50+; the customer gets a $10 code once that order ships. */
+const REFERRAL_FRIEND_OFF = 10.0; const REFERRAL_MIN = 50.0; const REFERRAL_REWARD = 10.0;
 function apply_code(string $raw, int $subtotalCents): array {
     $code = norm_code($raw);
     $d = null;
     foreach (store()['discounts'] ?? [] as $x) { if (norm_code((string)($x['code'] ?? '')) === $code && $code !== '') { $d = $x; break; } }
+    if (!$d && $code !== '' && isset((store()['referrals'] ?? [])[$code])) {   // a friend's personal referral code
+        $ref = store()['referrals'][$code]; $me = acct_session_email();
+        if ($me !== '' && $me === acct_email((string)$ref['email'])) fail(400, 'That is your own friend code. Share it with a friend instead.');
+        if ($me !== '') foreach (store()['orders'] ?? [] as $po) { if (empty($po['test']) && acct_email((string)($po['email'] ?? '')) === $me) fail(400, 'Friend codes are for a first order only.'); }
+        $d = ['code' => $code, 'type' => 'fixed', 'value' => REFERRAL_FRIEND_OFF, 'active' => true, 'min_subtotal' => REFERRAL_MIN, 'referral' => true];
+    }
     if (!$d || empty($d['active'])) fail(400, 'That discount code is not valid.');
     $today = (new DateTime('now', new DateTimeZone('America/Toronto')))->format('Y-m-d');
     if (!empty($d['starts']) && $today < $d['starts']) fail(400, 'That discount code is not active yet.');
@@ -237,6 +285,7 @@ function forward_order_to_n8n(array $o): void {
 function record_paid_session(array $s): void {
     if (($s['payment_status'] ?? '') !== 'paid' || empty($s['id'])) return;
     $sid = (string)$s['id']; $md = is_array($s['metadata'] ?? null) ? $s['metadata'] : [];
+    if (!empty($md['cart'])) cart_mark_paid((string)$md['cart']);
     $code = norm_code((string)($md['discount_code'] ?? ''));
     $items = [];
     foreach ($md as $k => $v) {
@@ -249,7 +298,7 @@ function record_paid_session(array $s): void {
     $cat0 = catalog(true); $oitems = []; $lines = [];
     foreach ($items as [$slug, $key, $qty]) {
         $nm = $cat0[$slug]['name'] ?? $slug; $lb = $cat0[$slug]['sizes'][$key]['label'] ?? $key;
-        $oitems[] = ['slug' => $slug, 'size' => $key, 'qty' => $qty, 'name' => $nm, 'label' => $lb];
+        $oitems[] = ['slug' => $slug, 'size' => $key, 'qty' => $qty, 'name' => $nm, 'label' => $lb, 'price' => (float)($cat0[$slug]['sizes'][$key]['sale_price'] ?? $cat0[$slug]['sizes'][$key]['price'] ?? 0)];
         $lines[] = $qty . ' x ' . $nm . ' - ' . $lb;
     }
     $gname = '';
@@ -269,6 +318,11 @@ function record_paid_session(array $s): void {
         if (in_array($sid, $done, true)) return $st;
         $new = true; $done[] = $sid; $st['processed_sessions'] = array_slice($done, -500);
         $seq = (int)($st['order_seq'] ?? 1000) + 1; $st['order_seq'] = $seq; $orderRec['number'] = $seq;
+        $refc = $st['referrals'][$code] ?? null; $buyer = acct_email($orderRec['email']);   // a friend's first order earns the referrer a reward when it ships
+        if ($refc && $code !== '' && $buyer !== '' && $buyer !== acct_email((string)$refc['email'])) {
+            $prior = false; foreach ($st['orders'] ?? [] as $po) { if (empty($po['test']) && acct_email((string)($po['email'] ?? '')) === $buyer) { $prior = true; break; } }
+            if (!$prior) $orderRec['referral'] = ['code' => $code, 'referrer' => acct_email((string)$refc['email']), 'rewarded' => false];
+        }
         $before = 0.0; foreach ($st['orders'] ?? [] as $po) { if (acct_email((string)($po['email'] ?? '')) === acct_email($orderRec['email'])) $before += order_net($po); }
         $st['orders'] = array_slice(array_merge($st['orders'] ?? [], [$orderRec]), -3000);
         $em = acct_email($orderRec['email']);
@@ -314,6 +368,7 @@ function settings(): array {
         'gift' => ['enabled' => true, 'threshold' => 120.0, 'name' => 'Free 2 lb bag', 'weight_kg' => 0.91, 'stock' => null,
             'choices' => [['id' => 'level-up', 'name' => 'Level Up 3-3-3 (2 lb)'], ['id' => 'flower-power', 'name' => 'Flower Power 2-6-4 (2 lb)']]],
         'reminders' => ['enabled' => true, 'days' => 60],
+        'review_requests' => ['enabled' => true, 'days' => 7, 'start_on' => '2026-12-16', 'reward' => 5.0, 'reward_min' => 40.0],
         'promo' => ['enabled' => false, 'title' => 'Black Friday', 'text' => '25% off everything', 'code' => 'BlackFriday', 'ends' => ''],
         'tax' => ['enabled' => (bool)(cfg()['automatic_tax'] ?? true)],
     ];
@@ -347,7 +402,7 @@ function valid_email(string $e): bool { return strlen($e) <= 120 && filter_var($
 function clean_line(string $s, int $max): string { return mb_substr(trim(preg_replace('/[\r\n\t]+/', ' ', $s)), 0, $max); }
 
 /** Plain-text email (optionally with one attachment). Always sends From owner_email() (mario@mariossupersoil.ca). Uses PHP mail() unless smtp_* is set in config.php. */
-function send_mail(string $to, string $subject, string $body, ?array $attach = null, ?string $replyTo = null): bool {
+function send_mail(string $to, string $subject, string $body, ?array $attach = null, ?string $replyTo = null, ?string $html = null): bool {
     if (!valid_email($to)) return false;
     $host = parse_url(site_url(), PHP_URL_HOST) ?: 'localhost';
     $from = owner_email();
@@ -358,7 +413,12 @@ function send_mail(string $to, string $subject, string $body, ?array $attach = n
         $b = bin2hex(random_bytes(8));
         $h[] = "Content-Type: multipart/mixed; boundary=\"$b\"";
         $msg = "--$b\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($body))
-             . "--$b\r\nContent-Type: application/json; name=\"{$attach['name']}\"\r\nContent-Transfer-Encoding: base64\r\nContent-Disposition: attachment; filename=\"{$attach['name']}\"\r\n\r\n" . chunk_split(base64_encode($attach['data'])) . "--$b--";
+             . "--$b\r\nContent-Type: " . ($attach['type'] ?? 'application/json') . "; name=\"{$attach['name']}\"\r\nContent-Transfer-Encoding: base64\r\nContent-Disposition: attachment; filename=\"{$attach['name']}\"\r\n\r\n" . chunk_split(base64_encode($attach['data'])) . "--$b--";
+    } elseif ($html !== null) {   // text + clickable HTML version; mail apps show the HTML one
+        $b = bin2hex(random_bytes(8));
+        $h[] = "Content-Type: multipart/alternative; boundary=\"$b\"";
+        $msg = "--$b\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($body))
+             . "--$b\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($html)) . "--$b--\r\n";
     } else {
         $h[] = 'Content-Type: text/plain; charset=UTF-8'; $h[] = 'Content-Transfer-Encoding: base64';
         $msg = chunk_split(base64_encode($body));
@@ -443,13 +503,176 @@ function send_tier_email(string $to, string $name, int $rank): bool {
     return send_mail($to, "You reached " . $t['name'] . ": " . $t['percent'] . "% off every order", $body);
 }
 
+/** Abandoned-cart reminders. When a shopper ticks "email me a reminder" and gives an email in the cart, checkout.php saves the cart here.
+ *  An hour later (if they still have not paid) we email them a link that puts the same items back in their cart. Nobody is emailed twice in a week. */
+function cart_pending_add(string $token, string $email, array $items, string $code, bool $pickup): void {
+    store_update(function (array $st) use ($token, $email, $items, $code, $pickup) {
+        $cut = time() - 30 * 86400; $st['carts'] = array_filter($st['carts'] ?? [], fn($c) => (int)($c['at'] ?? 0) > $cut);
+        $st['carts'][$token] = ['email' => $email, 'items' => $items, 'code' => $code, 'pickup' => $pickup, 'at' => time(), 'status' => 'pending'];
+        return $st;
+    });
+}
+function cart_mark_paid(string $token): void {
+    if (!preg_match('/^[a-f0-9]{32}$/', $token)) return;
+    store_update(function (array $st) use ($token) { if (isset($st['carts'][$token])) $st['carts'][$token]['status'] = 'paid'; return $st; });
+}
+/** Send due reminders (at most 20 per run). Returns how many went out. */
+function cart_reminders_run(?string $only = null): int {
+    $st = store(); $now = time(); $cat = catalog(); $sent = 0; $done = [];
+    $unsub = []; foreach (array_merge($st['customers'] ?? [], $st['subscribers'] ?? []) as $c) if (!empty($c['unsub'])) $unsub[strtolower((string)$c['email'])] = 1;
+    $why = []; $force = $only !== null;   // "send now" from admin skips the 1 hour wait and the weekly limit
+    foreach ($st['carts'] ?? [] as $tok => $c) {
+        if ($force && $tok !== $only) continue;
+        if ((!$force && !in_array($c['status'] ?? '', ['pending', 'failed'], true)) || ($force && !in_array($c['status'] ?? '', ['pending', 'failed', 'skipped', 'sent'], true)) || (!$force && $now - (int)$c['at'] < 3600) || $sent >= 20) continue;
+        $email = strtolower((string)$c['email']); $reason = '';
+        if (!$force && $now - (int)$c['at'] > 3 * 86400) { $reason = 'expired'; $why[$tok] = 'older than 3 days'; }
+        elseif (isset($unsub[$email])) { $reason = 'skipped'; $why[$tok] = 'unsubscribed'; }
+        else {
+            if (!$force) {
+                foreach ($st['orders'] ?? [] as $o) if (strtolower((string)($o['email'] ?? '')) === $email && strtotime((string)($o['date'] ?? '')) >= (int)$c['at'] - 86400) { $reason = 'paid'; $why[$tok] = 'they ordered since'; break; }
+                foreach ($st['carts'] as $t2 => $c2) if ($t2 !== $tok && strtolower((string)$c2['email']) === $email && ($c2['status'] ?? '') === 'sent' && $now - (int)($c2['sent_at'] ?? 0) < 7 * 86400) { $reason = 'skipped'; $why[$tok] = 'already emailed this week'; break; }
+            }
+        }
+        if ($reason === '') {
+            $lines = [];
+            foreach ($c['items'] as $it) { $pr = $cat[$it['slug']] ?? null; if ($pr) $lines[] = (int)$it['qty'] . ' x ' . $pr['name'] . ' - ' . ($pr['sizes'][$it['size']]['label'] ?? $it['size']); }
+            if (!$lines) { $reason = 'skipped'; $why[$tok] = 'items no longer for sale'; }
+            else {
+                $body = "Hi,\n\nYou left a few things in your Mario's Super Soil cart:\n\n" . implode("\n", $lines) . "\n\nYour cart is saved. Pick up where you left off:\n" . site_url() . "/cart/?restore=$tok\n\n"
+                    . "Not sure which size or blend you need? Just reply to this email and I will help you pick.\n\nMario\nMario's Super Soil\n\n"
+                    . "You are getting this one reminder because you ticked the box in your cart. Reply STOP and I will not email you again.\n";
+                $link = site_url() . "/cart/?restore=$tok"; $e = fn($x) => htmlspecialchars((string)$x, ENT_QUOTES, 'UTF-8');
+                $html = '<div style="font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.5;color:#111;max-width:520px"><p>Hi,</p><p>You left a few things in your Mario\'s Super Soil cart:</p><ul>'
+                    . implode('', array_map(fn($l) => '<li>' . $e($l) . '</li>', $lines)) . '</ul>'
+                    . '<p><a href="' . $e($link) . '" style="display:inline-block;background:#8fd673;color:#111;font-weight:bold;text-decoration:none;padding:12px 22px;border-radius:6px">Go back to my cart</a></p>'
+                    . '<p style="font-size:14px;color:#555">Button not working? Copy this link into your browser:<br><a href="' . $e($link) . '">' . $e($link) . '</a></p>'
+                    . '<p>Not sure which size or blend you need? Just reply to this email and I will help you pick.</p><p>Mario<br>Mario\'s Super Soil</p>'
+                    . '<p style="font-size:13px;color:#777">You are getting this one reminder because you ticked the box in your cart. Reply STOP and I will not email you again.</p></div>';
+                if (send_mail($email, "You left something in your cart", $body, null, reply_email(), $html)) { $reason = 'sent'; $sent++; $why[$tok] = ''; } else { $reason = 'failed'; $why[$tok] = 'email could not be sent: ' . ($GLOBALS['mail_err'] ?? 'unknown'); error_log('cart reminder email failed'); }
+            }
+        }
+        if ($reason !== '') $done[$tok] = $reason;
+    }
+    if ($done) store_update(function (array $st) use ($done, $now, $why) { foreach ($done as $t => $r) if (isset($st['carts'][$t])) { $st['carts'][$t]['status'] = $r; $st['carts'][$t]['why'] = $why[$t] ?? ''; if ($r === 'sent') $st['carts'][$t]['sent_at'] = $now; } return $st; });
+    return $sent;
+}
+/**
+ * Review requests: one email per customer, N days after their order ships, asking for a review of each product they bought
+ * (a link straight to that product's review section). Skips test, unshipped and fully refunded orders, unsubscribed people,
+ * products they already reviewed, and orders that shipped more than 30 days before the due date. Each order is asked once.
+ * $dry = true sends nothing and changes nothing; it just reports who would get an email.
+ */
+function review_requests_run(bool $dry = false): array {
+    $set = settings()['review_requests'];
+    if (empty($set['enabled'])) return ['sent' => 0, 'note' => 'review requests are off'];
+    $days = max(3, min(30, (int)($set['days'] ?? 7)));
+    $startOn = (string)($set['start_on'] ?? '');   // nothing is sent before this date (lets you hold the first round back)
+    if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $startOn) && today_toronto() < $startOn) return ['sent' => 0, 'note' => "waiting until $startOn"];
+    $st = store(); $cat = catalog(); $tz = new DateTimeZone('America/Toronto');
+    $today = new DateTime('today', $tz); $oldest = (clone $today)->modify('-30 days');
+    $unsub = []; $tok = [];
+    foreach (['customers', 'subscribers'] as $k) foreach ($st[$k] ?? [] as $c) { $e = strtolower((string)($c['email'] ?? '')); if (!empty($c['unsub'])) $unsub[$e] = 1; if ($k === 'customers' && !isset($tok[$e])) $tok[$e] = (string)($c['token'] ?? ''); }
+    $reviewed = [];
+    foreach ($st['reviews'] ?? [] as $r) { $e = strtolower((string)($r['contact'] ?? '')); if ($e !== '') $reviewed[$e][(string)$r['slug']] = 1; }
+    $due = [];
+    foreach ($st['orders'] ?? [] as $o) {
+        if (!empty($o['test']) || !empty($o['review_asked'])) continue;
+        if (($o['status'] ?? '') !== 'shipped' || empty($o['shipped_at'])) continue;
+        $email = strtolower(trim((string)($o['email'] ?? ''))); if (!valid_email($email)) continue;
+        if (order_net($o) <= 0) continue;
+        try { $dueOn = (new DateTime(substr((string)$o['shipped_at'], 0, 10), $tz))->modify("+$days days"); } catch (Throwable $e) { continue; }
+        if ($dueOn > $today || $dueOn < $oldest) continue;
+        $due[$email][] = $o;
+    }
+    $site = json_decode((string)@file_get_contents(__DIR__ . '/../data/site.json'), true) ?: [];
+    $a = $site['address'] ?? []; $addr = trim(($a['street'] ?? '') . ', ' . ($a['city'] ?? '') . ' ' . ($a['region'] ?? '') . ', Canada', ' ,');
+    $sent = 0; $skipped = 0; $planned = []; $asked = [];
+    foreach ($due as $email => $orders) {
+        if ($sent + count($planned) >= 25) break;
+        if (isset($unsub[$email]) || ($tok[$email] ?? '') === '') { $skipped++; foreach ($orders as $o) $asked[(string)$o['id']] = 1; continue; }
+        $links = [];
+        foreach ($orders as $o) foreach ($o['items'] ?? [] as $it) {
+            $slug = (string)($it['slug'] ?? ''); if ($slug === '' || !isset($cat[$slug]) || isset($reviewed[$email][$slug])) continue;
+            $links[$slug] = ['name' => (string)($cat[$slug]['name'] ?? $it['name'] ?? $slug), 'url' => site_url() . '/products/' . $slug . '/#reviews'];
+        }
+        foreach ($orders as $o) $asked[(string)$o['id']] = 1;
+        if (!$links) continue;
+        $first = trim(explode(' ', trim((string)($orders[0]['name'] ?? '')))[0] ?? '');
+        $when = $days <= 9 ? 'about a week' : ($days <= 16 ? 'about two weeks' : 'a few weeks');
+        $one = count($links) === 1; $firstLink = reset($links);
+        $subject = $one ? 'How is your ' . $firstLink['name'] . ' working?' : 'How are your plants doing?';
+        $body = 'Hi' . ($first !== '' ? " $first" : '') . ",\n\nIt's Mario from Mario's Super Soil in Mississauga. It has been " . $when . " since your order shipped, so I'm curious how things are going.\n\n"
+            . "If you have a minute, a quick review of " . ($one ? 'it' : 'what you bought') . " helps other gardeners and a small local business like mine. You will log in with the email you ordered with (we send you a 6-digit code), then write your review on the product page:\n\n";
+        foreach ($links as $l) $body .= $l['name'] . ': ' . $l['url'] . "\n";
+        $rw = (float)($set['reward'] ?? 0); $rwMin = (float)($set['reward_min'] ?? 0);
+        if ($rw > 0) $body .= "\nAs a thank-you, everyone who sends a review gets a $" . number_format($rw, 0) . " code for their next order" . ($rwMin > 0 ? " of $" . number_format($rwMin, 0) . " or more" : '') . ", whatever rating you give. We email it to you as soon as you send your review.\n";
+        $body .= "\nAnd if something is not working the way you hoped, just reply to this email and I will help.\n\nThank you for growing with us.\n\nMario\nMario's Super Soil\n$addr\n\n"
+            . "You are getting this because you bought from us. Unsubscribe any time: " . site_url() . '/api/unsubscribe.php?t=' . $tok[$email] . "\n";
+        if ($dry) { $planned[] = ['to' => substr($email, 0, 1) . '***@' . (explode('@', $email)[1] ?? ''), 'subject' => $subject, 'products' => array_column($links, 'name')]; continue; }
+        if (send_mail($email, $subject, $body, null, reply_email())) $sent++; else { foreach ($orders as $o) unset($asked[(string)$o['id']]); }
+    }
+    if (!$dry && $asked) store_update(function (array $s) use ($asked) { foreach ($s['orders'] ?? [] as $i => $o) { if (isset($asked[(string)($o['id'] ?? '')])) $s['orders'][$i]['review_asked'] = date('c'); } return $s; });
+    return $dry ? ['dry_run' => true, 'would_send' => $planned, 'skipped_unsubscribed_or_no_token' => $skipped] : ['sent' => $sent, 'skipped' => $skipped];
+}
+
+/** Product slugs this customer has bought (paid, not a test, not fully refunded). Used to let only real buyers review. */
+function verified_buyer_slugs(string $email): array {
+    $email = acct_email($email); $out = [];
+    foreach (store()['orders'] ?? [] as $o) {
+        if (!empty($o['test']) || acct_email((string)($o['email'] ?? '')) !== $email || order_net($o) <= 0) continue;
+        foreach ($o['items'] ?? [] as $it) if (!empty($it['slug'])) $out[(string)$it['slug']] = 1;
+    }
+    return array_keys($out);
+}
+
+/**
+ * A thank-you code for a customer's review: one per order (the first review of anything on that order), single use, tied to their email.
+ * It does not depend on the rating or the text, and is paid when the review is sent, not when it is approved. Returns the code info, or null if none was due.
+ */
+function issue_review_reward(string $email, string $slug): ?array {
+    $set = settings()['review_requests']; $amt = (float)($set['reward'] ?? 0); $min = (float)($set['reward_min'] ?? 0);
+    if ($amt <= 0) return null;
+    $email = acct_email($email); $info = null;
+    store_update(function (array $st) use ($email, $slug, $amt, $min, &$info) {
+        $pick = null;
+        foreach (array_reverse(array_keys($st['orders'] ?? [])) as $i) {
+            $o = $st['orders'][$i];
+            if (!empty($o['test']) || !empty($o['review_reward']) || acct_email((string)($o['email'] ?? '')) !== $email || order_net($o) <= 0) continue;
+            foreach ($o['items'] ?? [] as $it) if (($it['slug'] ?? '') === $slug) { $pick = $i; break 2; }
+        }
+        if ($pick === null) return $st;
+        $code = 'REVIEW-' . strtoupper(bin2hex(random_bytes(3)));
+        $exp = (new DateTime('now', new DateTimeZone('America/Toronto')))->modify('+60 days')->format('Y-m-d');
+        $st['discounts'][] = ['code' => $code, 'type' => 'fixed', 'value' => $amt, 'active' => true, 'min_subtotal' => $min, 'starts' => '', 'expires' => $exp, 'max_uses' => 1, 'uses' => 0, 'free_shipping' => false, 'review_reward' => true, 'for' => $email];
+        $st['orders'][$pick]['review_reward'] = $code;
+        $info = ['code' => $code, 'expires' => $exp, 'amount' => $amt, 'min' => $min];
+        return $st;
+    });
+    if ($info) {
+        $tok = ''; foreach (store()['customers'] ?? [] as $c) { if (acct_email((string)$c['email']) === $email) { $tok = (string)$c['token']; break; } }
+        $body = "Thank you for your review!\n\nAs promised, here is $" . number_format($info['amount'], 0) . " off your next order.\n\nYour code: " . $info['code'] . "\nIt takes $" . number_format($info['amount'], 0) . " off an order of $" . number_format($info['min'], 0) . " or more (before shipping and tax), works once, and is good until " . $info['expires'] . ".\n\n"
+              . "Enter it in your cart at " . site_url() . "/cart/\n\nMario's Super Soil\n"
+              . ($tok !== '' ? "\nYou are getting this because you bought from us. Unsubscribe any time: " . site_url() . '/api/unsubscribe.php?t=' . $tok . "\n" : '');
+        send_mail($email, "Thank you! Here is your $" . number_format($info['amount'], 0) . " code", $body, null, reply_email());
+    }
+    return $info;
+}
+
+/** Called from shop.php (every cart and shop page load) so reminders still go out without a cron job. */
+function cart_reminders_maybe(): void {
+    $st = store(); if (time() - (int)($st['carts_checked_at'] ?? 0) < 300) return;
+    store_update(function (array $st) { $st['carts_checked_at'] = time(); return $st; });
+    try { cart_reminders_run(); } catch (Throwable $e) { error_log('cart reminders: ' . $e->getMessage()); }
+}
+
 /** Tell a local-pickup customer their order is ready, with the pickup details the owner typed in. */
 function send_pickup_ready_email(array $o, string $note): bool {
     $lines = []; foreach ($o['items'] as $i) $lines[] = $i['qty'] . ' x ' . $i['name'] . ' - ' . $i['label'];
     if (!empty($o['gift'])) $lines[] = '1 x ' . $o['gift'] . ' (free gift)';
     $body = 'Hi' . ($o['name'] !== '' ? ' ' . $o['name'] : '') . ",\n\nYour Mario's Super Soil order #" . $o['number'] . " is ready for local pickup.\n\n" . implode("\n", $lines) . "\n\n"
         . "Pickup details:\n" . trim($note) . "\n\nPlease bring this email or your order number. If the time does not work, just reply to this email.\n\nThank you for growing with us.\nMario's Super Soil\n";
-    return send_mail($o['email'], "Your Mario's Super Soil order #" . $o['number'] . ' is ready for pickup', $body, null, reply_email());
+    $inv = order_invoice_attachment($o); if ($inv) $body = str_replace("\n\nThank you for growing with us.", "\n\nYour invoice is attached to this email.\n\nThank you for growing with us.", $body);
+    return send_mail($o['email'], "Your Mario's Super Soil order #" . $o['number'] . ' is ready for pickup', $body, $inv, reply_email());
 }
 
 function send_shipped_email(array $o): bool {
@@ -462,5 +685,131 @@ function send_shipped_email(array $o): bool {
     // unsubscribe link (stops restock reminders and sale emails; this shipping notice is only sent once per order)
     $tok = ''; foreach (store()['customers'] ?? [] as $c) { if (strtolower($c['email']) === strtolower((string)$o['email'])) { $tok = (string)$c['token']; break; } }
     if ($tok !== '') $body .= "\nDon't want sale or restock emails from us? Unsubscribe any time: " . site_url() . '/api/unsubscribe.php?t=' . $tok . "\n";
-    return send_mail($o['email'], "Your Mario's Super Soil order #" . $o['number'] . ' has shipped', $body, null, reply_email());
+    $inv = order_invoice_attachment($o); if ($inv) $body = str_replace("\n\nThank you for growing with us.", "\n\nYour invoice is attached to this email.\n\nThank you for growing with us.", $body);
+    return send_mail($o['email'], "Your Mario's Super Soil order #" . $o['number'] . ' has shipped', $body, $inv, reply_email());
+}
+
+/** The invoice PDF for an order, ready to attach to an email. Returns null (and the email goes without it) if the PDF could not be made. */
+function order_invoice_attachment(array $o): ?array {
+    try { require_once __DIR__ . '/invoice.php'; return ['name' => 'Invoice-' . $o['number'] . '.pdf', 'data' => invoice_pdf($o), 'type' => 'application/pdf']; }
+    catch (Throwable $e) { error_log('invoice pdf: ' . $e->getMessage()); return null; }
+}
+
+/** The customer's personal friend code (made the first time it is asked for). */
+function referral_code_for(string $email): string {
+    $email = acct_email($email); if ($email === '') return '';
+    foreach (store()['referrals'] ?? [] as $c => $r) { if (($r['email'] ?? '') === $email) return (string)$c; }
+    $code = '';
+    store_update(function (array $st) use ($email, &$code) {
+        foreach ($st['referrals'] ?? [] as $c => $r) { if (($r['email'] ?? '') === $email) { $code = (string)$c; return $st; } }
+        for ($i = 0; $i < 20; $i++) {
+            $c = 'GROW-' . strtoupper(substr(bin2hex(random_bytes(4)), 0, 5));
+            if (!isset($st['referrals'][$c])) { $st['referrals'][$c] = ['email' => $email, 'created' => today_toronto()]; $code = $c; break; }
+        }
+        return $st;
+    });
+    return $code;
+}
+
+/** When a friend's first order ships, give the referrer a one-time $10 code (orders of $50+) and email it. Safe to call again: it only pays once per order. */
+function issue_referral_reward(string $orderId): ?array {
+    $info = null;
+    store_update(function (array $st) use ($orderId, &$info) {
+        foreach ($st['orders'] ?? [] as $i => $o) {
+            if (($o['id'] ?? '') !== $orderId) continue;
+            $r = $o['referral'] ?? null;
+            if (!$r || !empty($r['rewarded']) || !empty($o['test']) || (float)($o['refunded'] ?? 0) >= (float)($o['total'] ?? 0) - 0.005 && (float)($o['total'] ?? 0) > 0) break;
+            $code = 'THANKS-' . strtoupper(bin2hex(random_bytes(3)));
+            $exp = (new DateTime('now', new DateTimeZone('America/Toronto')))->modify('+120 days')->format('Y-m-d');
+            $st['discounts'][] = ['code' => $code, 'type' => 'fixed', 'value' => REFERRAL_REWARD, 'active' => true, 'min_subtotal' => REFERRAL_MIN, 'starts' => '', 'expires' => $exp, 'max_uses' => 1, 'uses' => 0, 'free_shipping' => false, 'referral_reward' => true, 'for' => (string)$r['referrer']];
+            $st['orders'][$i]['referral']['rewarded'] = true; $st['orders'][$i]['referral']['reward_code'] = $code;
+            $info = ['to' => (string)$r['referrer'], 'code' => $code, 'expires' => $exp];
+            break;
+        }
+        return $st;
+    });
+    if ($info && valid_email($info['to'])) {
+        $body = "Good news: a friend you referred just had their first order shipped.\n\nThank you for spreading the word. Here is your thank-you: " . number_format(REFERRAL_REWARD, 0) . " dollars off your next order.\n\n"
+              . "Your code: " . $info['code'] . "\nIt takes $" . number_format(REFERRAL_REWARD, 0) . " off an order of $" . number_format(REFERRAL_MIN, 0) . " or more (before shipping and tax), works once, and is good until " . $info['expires'] . ".\n\n"
+              . "Enter it in your cart at " . site_url() . "/cart/\n\nYour own friend code is still on your account page, so you can keep sharing: " . site_url() . "/account/\n\nMario's Super Soil\n";
+        send_mail($info['to'], "Thank you! Here is your $" . number_format(REFERRAL_REWARD, 0) . " reward", $body, null, reply_email());
+    }
+    return $info;
+}
+
+/** Add an address to the email list unless it is already on it (subscriber or customer, including people who unsubscribed). A brand-new address gets the welcome email. Returns true when it was added. */
+function subscribe_new(string $email, string $source): bool {
+    $email = strtolower(trim($email)); if (!valid_email($email)) return false;
+$newToken = null;
+store_update(function (array $st) use ($email, $source, &$newToken) {
+    foreach ($st['subscribers'] ?? [] as $s) { if ($s['email'] === $email) return $st; }
+    if ($source === 'account login') foreach ($st['customers'] ?? [] as $c) { if (strtolower((string)($c['email'] ?? '')) === $email) return $st; }   // customers are already on the list; a login must not re-add someone who unsubscribed
+    $newToken = bin2hex(random_bytes(12));
+    $st['subscribers'][] = ['email' => $email, 'date' => today_toronto(), 'token' => $newToken, 'unsub' => false, 'source' => $source];
+    return $st;
+});
+// Welcome email: only for a brand-new address (so repeat sign-ups can't be used to spam someone). A failed send never breaks the signup.
+if ($newToken !== null) {
+    $u = site_url();
+    $a = ['street' => '', 'city' => '', 'region' => ''];
+    $site = json_decode((string)@file_get_contents(__DIR__ . '/../data/site.json'), true) ?: [];
+    $a = array_merge($a, $site['address'] ?? []);
+    $addr = trim($a['street'] . ', ' . $a['city'] . ' ' . $a['region'] . ', Canada', ' ,');
+    $promo = active_promo();
+    $g = settings()['gift'];
+    $body = "Welcome to Mario's Super Soil!\n\n"
+        . "Thanks for joining. We make natural dry soil amendments in Mississauga, Ontario, and ship across Canada. Here is how to get started.\n\n"
+        . ($promo ? "RIGHT NOW: " . $promo['title'] . ": " . $promo['text'] . ". Use code " . $promo['code'] . " at checkout.\n\n" : '')
+        . "NEW TO GROWING?\nThe Super Starter Pack has six of our bags in one kit, so you can feed your plants from seed to harvest:\n" . $u . "/products/super-starter-pack/\n\n"
+        . "THE QUICK VERSION\n"
+        . "- Level Up 3-3-3 is our all-round blend. Flower Power 2-6-4 is for blooms and fruit.\n"
+        . "- Both use about 1 tablespoon per gallon of soil. The directions are printed on every bag, in English and French.\n\n"
+        . "NOT SURE HOW MUCH TO USE?\nThe soil amendment calculator works it out for your pots or bed:\n" . $u . "/soil-calculator/\n\n"
+        . "GROWING QUESTIONS?\nAsk Mario, the chat on our site, answers growing questions any time. Our guides are here: " . $u . "/guides/\n\n"
+        . (!empty($g['enabled']) ? "FREE GIFT\nOrders of $" . number_format((float)$g['threshold'], 0) . " or more include a free 2 lb bag of Level Up or Flower Power.\n\n" : '')
+        . "You will hear from us now and then with sale alerts, planting tips and restock reminders. No spam.\n\n"
+        . "Happy growing,\nMario's Super Soil\n" . $addr . "\nReply to this email any time. We read every one.\n\n"
+        . "Unsubscribe any time: " . $u . '/api/unsubscribe.php?t=' . $newToken . "\n";
+    if (!send_mail($email, "Welcome to Mario's Super Soil", $body, null, reply_email())) error_log('welcome email failed');
+    // Tell the owner about the new sign-up (never blocks the signup).
+    @send_mail(notify_email(), 'New email subscriber: ' . $email, "Someone just joined your email list (" . $source . ").\n\nEmail: " . $email . "\nDate: " . today_toronto() . "\n\nThey have been sent the welcome email.\n");
+}
+
+    return $newToken !== null;
+}
+
+/** Pass an address to the owner's n8n email-list webhook (the Google Drive list), if one is set in config.php. Never blocks or breaks the caller. */
+function forward_subscribe_to_n8n(string $email, string $source): void {
+$c = cfg();
+if (!empty($c['n8n_subscribe_url']) && function_exists('curl_init')) {
+    $ch = curl_init((string)$c['n8n_subscribe_url']);
+    curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 5, CURLOPT_CONNECTTIMEOUT => 3,
+        CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'X-Site-Secret: ' . (string)($c['n8n_secret'] ?? '')],
+        CURLOPT_POSTFIELDS => json_encode(['email' => $email, 'source' => $source, 'date' => today_toronto()])]);
+    $r = curl_exec($ch); $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
+    if ($r === false || $code >= 300) error_log("n8n subscribe forward failed: HTTP $code");
+}
+}
+
+const REFERRAL_KIT_VALUE = 59.99;   // the 2 lb Super Starter Pack
+
+/** The customer friend code typed in a wholesale "referred by" box, or '' (e.g. "grow-5e0d8" -> "GROW-5E0D8"). */
+function referral_code_in(string $text): string {
+    return preg_match('/GROW-[A-Z0-9]{5}/i', $text, $m) ? strtoupper($m[0]) : '';
+}
+
+/** A customer sent a store that paid a $300+ first order: give them a one-time code for a free 2 lb Super Starter Pack and email it. */
+function issue_store_referral_kit(string $customerEmail, string $business): ?string {
+    $code = 'KIT-' . strtoupper(bin2hex(random_bytes(3)));
+    $exp = (new DateTime('now', new DateTimeZone('America/Toronto')))->modify('+90 days')->format('Y-m-d');
+    store_update(function (array $st) use ($code, $exp, $customerEmail) {
+        $st['discounts'][] = ['code' => $code, 'type' => 'fixed', 'value' => REFERRAL_KIT_VALUE, 'active' => true, 'min_subtotal' => REFERRAL_KIT_VALUE, 'starts' => '', 'expires' => $exp, 'max_uses' => 1, 'uses' => 0, 'free_shipping' => true, 'referral_reward' => true, 'for' => $customerEmail];
+        return $st;
+    });
+    if (!valid_email($customerEmail)) return $code;
+    $body = "Thank you! The store you sent our way, " . $business . ", just placed its first order with us.\n\nAs promised, here is your free 2 lb Super Starter Pack (six of our bags in one kit):\n\nYour code: " . $code . "\n\n"
+          . "How to use it: add the 2 lb kit to your cart at " . site_url() . "/products/super-starter-pack/ , enter the code in your cart, and it comes free with free shipping. The code works once and is good until " . $exp . ".\n\n"
+          . "You can see all your referrals on your account page: " . site_url() . "/account/\n\nThank you for spreading the word.\nMario's Super Soil\n";
+    send_mail($customerEmail, "Your free Super Starter Pack", $body, null, reply_email());
+    return $code;
 }

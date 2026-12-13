@@ -16,7 +16,7 @@
   function render(d){
     login.hidden=true; box.hidden=false; say('');
     $('acct-hello').textContent=d.name?('Welcome back, '+d.name.split(' ')[0]+'.'):'Welcome back.';
-    $('acct-count').textContent=d.count===1?'You have 1 order with us.':'You have '+d.count+' orders with us.';
+    $('acct-count').textContent=d.count===0?'You have not placed an order yet. Your friend code is below.':d.count===1?'You have 1 order with us.':'You have '+d.count+' orders with us.';
     var rw=$('acct-reward'), L=d.loyalty;
     if(rw&&L){
       rw.textContent=''; rw.appendChild(el('strong','','Your tier: '+L.tier+(L.percent?' ('+L.percent+'% off every order)':'')));
@@ -25,6 +25,31 @@
       var ul=el('ul','acct-tiers'); L.tiers.forEach(function(t,i){ul.appendChild(el('li',i===L.rank?'on':'',t.name+' - '+(t.at?money(t.at)+' spent':'your account')+' - '+(t.percent?t.percent+'% off':'order history and tracking')));}); rw.appendChild(ul);
       rw.appendChild(el('p','acct-tiernote','The discount applies automatically in your cart when you are logged in. It is not combined with discount codes: you get whichever saves you more. Shipping and tax do not count, and refunds come off.'));
       rw.hidden=false;
+    }
+    var rf=$('acct-refer'), R=d.referral;
+    if(rf&&R&&R.code){
+      rf.textContent=''; rf.appendChild(el('strong','','Give $'+R.friend_off.toFixed(0)+', get $'+R.reward.toFixed(0)));
+      rf.appendChild(el('p','','Share your personal code. A friend gets $'+R.friend_off.toFixed(0)+' off their first order of $'+R.min.toFixed(0)+' or more. When their order ships, we email you a $'+R.reward.toFixed(0)+' code for your next order.'));
+      rf.appendChild(el('div','rc',R.code));
+      var link='https://mariossupersoil.ca/?ref='+R.code, cp=el('button','btn','Copy share link'); cp.type='button';
+      cp.addEventListener('click',function(){var done=function(){cp.textContent='Copied!';};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(link).then(done,function(){cp.textContent=link;});}else{cp.textContent=link;}});
+      var wrap=el('p',''); wrap.appendChild(cp); rf.appendChild(wrap);
+      rf.appendChild(el('p','',R.friends===1?'1 friend has ordered with your code so far.':R.friends+' friends have ordered with your code so far.'));
+      (R.rewards||[]).forEach(function(w){rf.appendChild(el('p','','Your reward code '+w.code+(w.used?' (used)':' - $'+R.reward.toFixed(0)+' off an order of $'+R.min.toFixed(0)+'+, good until '+day(w.expires)+'. Enter it in your cart.')));});
+      var sb=$('acct-store');
+      if(sb){
+        sb.textContent=''; sb.appendChild(el('span','big','Refer a store, get a free 2 lb Super Starter Pack'));
+        sb.appendChild(el('p','','Worth $'+R.kit_value.toFixed(2)+', six of our bags in one kit, with free shipping. Know a garden centre, hydroponics shop or feed store near you?'));
+        sb.appendChild(el('p','step','1. Tell the store to type your code in the "Referred by" box on mariossupersoil.ca/wholesale:'));
+        sb.appendChild(el('div','rc',R.code));
+        sb.appendChild(el('p','step','2. When the store pays a first order of $300 or more, we email you your free pack code.'));
+        var ST=R.stores||[];
+        sb.appendChild(el('strong','','Your stores'));
+        if(!ST.length) sb.appendChild(el('p','','No stores have used your code yet.'));
+        ST.forEach(function(x){var t=x.business+(x.date?' (applied '+day(x.date)+')':'')+': '+(x.status==='rewarded'?'first order paid. Your free pack code'+(x.reward_code?' is '+x.reward_code:' was emailed to you')+'.':x.status==='qualified'?'first order paid, your reward is on its way.':'applied, waiting for the first order of $300 or more.');sb.appendChild(el('p','',t));});
+        sb.hidden=false;
+      }
+      rf.hidden=false;
     }
     list.textContent='';
     d.orders.forEach(function(o){
@@ -48,14 +73,14 @@
       }
       list.appendChild(c);
     });
-    if(!d.orders.length) list.appendChild(el('p','lede','No orders found yet.'));
+    if(!d.orders.length) list.appendChild(el('p','lede','No orders yet. When you order, it will show up here with tracking.'));
   }
   function showLogin(){box.hidden=true;login.hidden=false;fe.hidden=false;fc.hidden=true;}
   function sendCode(){
     say('Sending...');
     return api('request_code',{email:email}).then(function(){
       fe.hidden=true; fc.hidden=false; $('acct-code').value=''; $('acct-code').focus();
-      say('If that email has an order with us, a 6-digit code is on its way. It can take a minute. Check your junk folder too.','ok');
+      say('A 6-digit code is on its way to that email. It can take a minute. Check your junk folder too.','ok');
     }).catch(fail);
   }
   fe.addEventListener('submit',function(e){e.preventDefault();email=$('acct-email').value.trim().toLowerCase();sendCode();});

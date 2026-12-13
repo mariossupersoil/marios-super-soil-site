@@ -11,6 +11,7 @@ $f = [
     'city' => clean_line((string)($in['city'] ?? ''), 80), 'type' => clean_line((string)($in['type'] ?? ''), 40),
     'volume' => clean_line((string)($in['volume'] ?? ''), 40), 'website_url' => clean_line((string)($in['site'] ?? ''), 120),
     'message' => mb_substr(trim((string)($in['message'] ?? '')), 0, 1500),
+    'referred_by' => clean_line((string)($in['referred_by'] ?? ''), 100),
 ];
 if ($f['business'] === '' || $f['contact'] === '') fail(400, 'Please enter your business name and your name.');
 if (!valid_email($f['email'])) fail(400, 'Please enter a valid email address.');
@@ -18,5 +19,6 @@ if ($f['phone'] === '') fail(400, 'Please enter a phone number.');
 $f['id'] = bin2hex(random_bytes(5)); $f['date'] = today_toronto(); $f['status'] = 'new';
 store_update(function (array $st) use ($f) { $st['wholesale_leads'][] = $f; $st['wholesale_leads'] = array_slice($st['wholesale_leads'], -500); return $st; });
 $body = "New wholesale application\n\nBusiness: {$f['business']}\nContact: {$f['contact']}\nEmail: {$f['email']}\nPhone: {$f['phone']}\nCity: {$f['city']}\nType of store: {$f['type']}\nExpected monthly order: {$f['volume']}\nWebsite: {$f['website_url']}\n\nMessage:\n{$f['message']}\n";
+if ($f['referred_by'] !== '') $body = "REFERRED BY: {$f['referred_by']}\nReferral deal: if this store's first order is $300 or more, both stores get 6 free 2 lb bags (3 Level Up + 3 Flower Power). Track it under Wholesale applications in the admin.\n\n" . $body;
 send_mail(notify_email(), 'Wholesale application: ' . $f['business'], $body, null, $f['email']);
 out_json(['ok' => true]);

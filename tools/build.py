@@ -71,7 +71,7 @@ def head(title, description, path, og_image="/img/og-image.jpg?v=3", jsonld=None
 <link rel="apple-touch-icon" href="/img/apple-touch-icon.png?v=3">
 <link rel="preload" href="/assets/fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/oswald-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/style.css?v=70">
+<link rel="stylesheet" href="/assets/style.css?v=80">
 {ld}</head>
 <body id="top">
 """
@@ -171,12 +171,12 @@ def footer():
 <script src="/assets/room.js?v=1" defer></script>
 <script src="/assets/guide.js?v=1" defer></script>
 <script src="/assets/rail.js?v=1" defer></script>
-<script src="/assets/cart.js?v=12" defer></script>
+<script src="/assets/cart.js?v=17" defer></script>
 <script src="/assets/social.js?v=1" defer></script>
 <script src="/assets/signup.js?v=1" defer></script>
 <script src="/assets/plants.js?v=4" defer></script>
 <script src="/assets/promo.js?v=2" defer></script>
-<script src="/assets/popup.js?v=4" defer></script>
+<script src="/assets/popup.js?v=6" defer></script>
 <script src="/assets/chat.js?v=2" defer></script>
 <script src="/assets/search.js?v=2" defer></script>
 </body>
@@ -214,7 +214,7 @@ def sync_prices():
             m = re.match(r"(\d+) lb \(.*= (\d+) x 5 lb", lab)
             if m:  # packed as several 5 lb bags: stock comes from the 5lb size; the price is set by hand (bulk discount)
                 sizes[k]["pack_of"] = int(m.group(2)); sizes[k]["pack_from"] = "5lb"
-        prods[p["slug"]] = {"name": full_name(p), "img": f"/img/{p['f']}-front.webp", "sizes": sizes}
+        prods[p["slug"]] = {"name": full_name(p), "img": f"/img/{p['f']}-front.webp?v=2", "sizes": sizes}
     kit = next((b for b in SITE["blends"] if b["id"] == "starter-pack"), None)
     if kit and kit.get("kit_sizes"):
         ks = {}
@@ -326,7 +326,7 @@ def blend_cards():
         if prod:
             rows = price_rows(prod["slug"])
             fr = f'<span class="from">From ${min(x[1] for x in rows):,.2f}</span>' if rows else ""
-            cards += (f'<a class="bcard" href="/products/{prod["slug"]}/" style="--accent:{b["accent"]}"><span class="pair" aria-hidden="true"><img class="pb" src="/img/{prod["f"]}-back.webp" width="170" height="220" alt=""><img class="pf" src="/img/{prod["f"]}-front.webp" width="170" height="220" alt=""></span><span class="sr">{esc(full_name(prod))} natural dry amendment pouch, front and back</span>'
+            cards += (f'<a class="bcard" href="/products/{prod["slug"]}/" style="--accent:{b["accent"]}"><span class="pair" aria-hidden="true"><img class="pb" src="/img/{prod["f"]}-back.webp?v=2" width="170" height="220" alt=""><img class="pf" src="/img/{prod["f"]}-front.webp?v=2" width="170" height="220" alt=""></span><span class="sr">{esc(full_name(prod))} natural dry amendment pouch, front and back</span>'
                       f'<span class="bt"><span class="nm"><b>{esc(b["a"])}</b> <i>{esc(b["b"])}</i></span><span class="bsub">{esc(b["tagline"])}</span>{fr}<span class="btn solid">See the bag</span></span></a>')
         else:
             fr = (f'<span class="from">{esc(b["price_label"])}</span>' if b.get("price_label") else f'<span class="from">From ${b["from"]:,.2f}</span>' if b.get("from") else "")
@@ -337,7 +337,7 @@ def blend_cards():
                 bags = ""
                 for sl in ("level-up", "flower-power", "kelp-meal", "alfalfa-meal", "compost-blend", "worm-castings"):
                     q = next(x for x in PRODUCTS if x["slug"] == sl)
-                    bags += (f'<li style="--i:{len(bags.split("<li")) - 1};--accent:{q["accent"]}"><a href="/products/{sl}/"><img src="/img/{q["f"]}-front.webp" width="90" height="117" loading="lazy" alt="{esc(full_name(q))} bag">'
+                    bags += (f'<li style="--i:{len(bags.split("<li")) - 1};--accent:{q["accent"]}"><a href="/products/{sl}/"><img src="/img/{q["f"]}-front.webp?v=2" width="90" height="117" loading="lazy" alt="{esc(full_name(q))} bag">'
                              f'<span>{esc(full_name(q))}</span></a></li>')
                 cards += (f'<div class="bcard kit" style="--accent:{b["accent"]}"><span class="bt"><a class="nm kitname" href="/products/super-starter-pack/"><b>{esc(b["a"])}</b> <i>{esc(b["b"])}</i></a>'
                           f'<span class="bsub">{esc(b["tagline"])} Six bags in one kit:</span></span><div class="kitwrap kitwrap6"><span class="kbox kbb" aria-hidden="true"><span class="kglow"></span><span class="kb-back"></span></span><ul class="kitbags">{bags}</ul><span class="kbox kbf" aria-hidden="true"><span class="kbeam"></span><span class="kb-lid l1"></span><span class="kb-lid l2"></span><span class="kb-front"><b>Super Starter</b> Pack</span></span></div>'
@@ -355,13 +355,13 @@ def room_html():
         bags = ""
         for n, p in enumerate(q for q in PRODUCTS if q.get("cat") == k):
             bags += (f'<li class="rbag" style="--accent:{p["accent"]};--k:{(0.8 + (len(groups) + n * 7) % 5 * 0.1):.1f}"><button type="button" data-slug="{p["slug"]}" aria-label="Take down {esc(full_name(p))}">'
-                     f'<span class="hook" aria-hidden="true"></span><img src="/img/{p["f"]}-front.webp" width="230" height="298" loading="eager" alt="">'
+                     f'<span class="hook" aria-hidden="true"></span><img src="/img/{p["f"]}-front.webp?v=2" width="230" height="298" loading="eager" alt="">'
                      f'<span class="rn">{name_html(p)}</span></button></li>')
             rows = price_rows(p["slug"])
             fr = f'From ${min(x[1] for x in rows):,.2f}' if rows else ""
             chips = "".join(f"<li>{esc(x)}</li>" for x in p["ben"])
             chip = "" if p.get("npk_label") else f'<span class="gk">{esc(npk_dash(p))}</span>'
-            details += (f'<div class="dtpl" data-slug="{p["slug"]}" hidden style="--accent:{p["accent"]}"><img src="/img/{p["f"]}-front.webp" width="380" height="492" alt="{esc(full_name(p))} pouch, front">'
+            details += (f'<div class="dtpl" data-slug="{p["slug"]}" hidden style="--accent:{p["accent"]}"><img src="/img/{p["f"]}-front.webp?v=2" width="380" height="492" alt="{esc(full_name(p))} pouch, front">'
                         f'<div class="dbody"><h3 class="nm">{name_html(p)} {chip}</h3><p class="dline">{esc(p.get("use", ""))}</p><ul class="dchips">{chips}</ul>'
                         f'<p class="dprice">{esc(fr)}</p><p class="dact"><a class="btn solid" href="/products/{p["slug"]}/">View and buy</a></p></div></div>')
         if bags:
@@ -406,7 +406,7 @@ def ring_html():
 def picker_item(p, eager=False):
     load = "" if eager else ' loading="lazy"'
     return (f'<li><a class="pick" data-slug="{p["slug"]}" href="/products/{p["slug"]}/" style="--accent:{p["accent"]}">'
-            f'<img src="/img/{p["f"]}-front.webp" width="170" height="250"{load} alt="{esc(full_name(p))} natural dry amendment stand-up pouch">'
+            f'<img src="/img/{p["f"]}-front.webp?v=2" width="170" height="250"{load} alt="{esc(full_name(p))} natural dry amendment stand-up pouch">'
             f'<span class="nm">{name_html(p)}</span><span class="npk">{esc(npk_text(p))}</span>'
             + (f'<span class="from">From ${min(x[1] for x in price_rows(p["slug"])):,.2f}</span>' if price_rows(p["slug"]) else '')
             + '</a></li>')
@@ -718,7 +718,7 @@ def build_product(p):
     ld = [org_ld(),
           {"@context": "https://schema.org", "@type": "Product", **({"offers": offers} if offers else {}),
            "name": full_name(p), "description": p["meta"], "url": abs_url(path),
-           "image": [abs_url(f"/img/{p['f']}-front.webp"), abs_url(f"/img/{p['f']}-back.webp")],
+           "image": [abs_url(f"/img/{p['f']}-front.webp?v=2"), abs_url(f"/img/{p['f']}-back.webp?v=2")],
            "brand": {"@type": "Brand", "name": SITE["name"]}, "category": "Natural dry amendment",
            "size": ", ".join(p["sizes"]),
            "countryOfOrigin": {"@type": "Country", "name": "Canada"}},
@@ -727,7 +727,7 @@ def build_product(p):
               {"@type": "ListItem", "position": 2, "name": "Products", "item": BASE + "/#products"},
               {"@type": "ListItem", "position": 3, "name": plain_name(p), "item": abs_url(path)}]}]
     size_opts = ''.join(f'<option value="{esc(size_key(x))}">{esc(x)}</option>' for x in p['sizes'])
-    out = head(p["title"], p["meta"], path, og_image=f"/img/{p['f']}-front.webp", jsonld=ld)
+    out = head(p["title"], p["meta"], path, og_image=f"/img/{p['f']}-front.webp?v=2", jsonld=ld)
     out += header(accent=p["accent"])
     ben = "".join(f'<li><img src="/img/ic-{p["f"]}-{i + 1}.webp" alt="" width="60" height="60" loading="lazy"><span>{esc(t)}</span></li>'
                   for i, t in enumerate(p["ben"]))
@@ -740,8 +740,8 @@ def build_product(p):
       <div class="viewer">
         <div class="stage">
           <div class="glow"><div class="pair">
-            <img src="/img/{p['f']}-front.webp" width="380" height="560" alt="{esc(full_name(p))} natural dry amendment stand-up pouch, front">
-            <img src="/img/{p['f']}-back.webp" width="380" height="560" loading="lazy" alt="Back of the {esc(plain_name(p))} pouch with ingredients and directions">
+            <img src="/img/{p['f']}-front.webp?v=2" width="380" height="560" alt="{esc(full_name(p))} natural dry amendment stand-up pouch, front">
+            <img src="/img/{p['f']}-back.webp?v=2" width="380" height="560" loading="lazy" alt="Back of the {esc(plain_name(p))} pouch with ingredients and directions">
           </div></div>
         </div>
         <div class="info">
@@ -777,12 +777,12 @@ def build_product(p):
       <p id="rv-summary" aria-live="polite">Loading reviews...</p>
       <div id="rv-list"></div>
       <p><button class="btn" type="button" id="rv-open">Write a review</button></p>
+      <div class="rvgate" id="rv-gate" hidden></div>
       <form class="rvform" id="rv-form" hidden>
         <div><label for="rv-name">Your name</label><input id="rv-name" type="text" maxlength="40" required autocomplete="given-name"></div>
         <div><label for="rv-rating">Rating</label><select id="rv-rating" name="rating" required><option value="">Choose</option><option value="5">5 stars - Excellent</option><option value="4">4 stars - Good</option><option value="3">3 stars - Okay</option><option value="2">2 stars - Poor</option><option value="1">1 star - Bad</option></select></div>
         <div><label for="rv-title">Headline (optional)</label><input id="rv-title" type="text" maxlength="80"></div>
         <div><label for="rv-text">Your review</label><textarea id="rv-text" maxlength="1000" required></textarea></div>
-        <div><label for="rv-email">Email (optional, never shown)</label><input id="rv-email" type="email" maxlength="120" autocomplete="email"></div>
         <input class="hp" id="rv-hp" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
         <div><button class="btn solid" type="submit">Send review</button></div>
       </form>
@@ -790,7 +790,7 @@ def build_product(p):
       <p class="rv-msg" id="rv-msg" role="status"></p>
     </div>
   </section>
-  <script src="/assets/reviews.js?v=2" defer></script>
+  <script src="/assets/reviews.js?v=3" defer></script>
   <section class="sec">
     <div class="wrap">
       <h2>More from Mario's Super Soil</h2>
@@ -814,7 +814,7 @@ def build_calculator():
           {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
               {"@type": "ListItem", "position": 1, "name": "Home", "item": BASE + "/"},
               {"@type": "ListItem", "position": 2, "name": "Soil amendment calculator", "item": abs_url(path)}]}]
-    out = head(title, desc, path, jsonld=ld).replace('<link rel="stylesheet" href="/assets/style.css?v=70">', '<link rel="stylesheet" href="/assets/style.css?v=18">\n<link rel="stylesheet" href="/assets/calculator.css">')
+    out = head(title, desc, path, jsonld=ld).replace('<link rel="stylesheet" href="/assets/style.css?v=80">', '<link rel="stylesheet" href="/assets/style.css?v=18">\n<link rel="stylesheet" href="/assets/calculator.css">')
     out += header()
     body = (ROOT / "data/calculator-body.inc").read_text()
     out += f"""  <section class="sec"><div class="wrap">
@@ -841,7 +841,7 @@ def build_drmario():
           {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
               {"@type": "ListItem", "position": 1, "name": "Home", "item": BASE + "/"},
               {"@type": "ListItem", "position": 2, "name": "Plant Dr. Mario", "item": abs_url(path)}]}]
-    out = head(title, desc, path, jsonld=ld).replace('<link rel="stylesheet" href="/assets/style.css?v=70">', '<link rel="stylesheet" href="/assets/style.css?v=18">\n<link rel="stylesheet" href="/assets/drmario.css?v=1">')
+    out = head(title, desc, path, jsonld=ld).replace('<link rel="stylesheet" href="/assets/style.css?v=80">', '<link rel="stylesheet" href="/assets/style.css?v=18">\n<link rel="stylesheet" href="/assets/drmario.css?v=1">')
     out += header()
     out += """  <section class="sec"><div class="wrap">
     <h1 class="nm" style="font-size:clamp(40px,7vw,88px)"><b>Plant</b> <i>Dr. Mario</i></h1>
@@ -909,16 +909,48 @@ def build_order_complete():
     return out
 
 
+def build_partner():
+    out = head("Partner login | Mario's Super Soil", "Partners: see how many orders your code has brought in and what you have earned.", "/partner/", noindex=True)
+    out += header()
+    out += """  <section class="sec"><div class="wrap">
+    <h1 class="nm" style="font-size:clamp(40px,7vw,88px)"><b>Partner</b> <i>login</i></h1>
+    <style>.acct-order{border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:14px 0;max-width:720px}.acct-head{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center}.acct-pill{border:1px solid var(--line);border-radius:99px;padding:2px 12px;font-size:13px}.acct-pill.ok{border-color:#2f7d32;color:#2f7d32}.acct-track{margin:8px 0 0;font-size:15px}.pt-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:14px 0}.pt-stat{border:1px solid var(--line);border-radius:10px;padding:10px 12px}.pt-stat span{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.75}.pt-stat strong{font-size:22px}.pt-row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:10px 0;border-top:1px solid var(--line);font-size:15px}.pt-row div{display:flex;flex-direction:column;gap:2px}.pt-r{text-align:right}.acct-links{display:flex;flex-wrap:wrap;gap:10px}</style>
+    <div id="pt-login">
+      <p class="lede">For people who share a Mario&rsquo;s Super Soil code. See how many orders your code has brought in and what you have earned. There is no password: we email you a 6-digit code. Use the email address we have set up for your code.</p>
+      <form class="wsform" id="pt-form-email">
+        <div><label for="pt-email">Your partner email</label><input id="pt-email" type="email" maxlength="120" required autocomplete="email"></div>
+        <div><button class="btn solid" type="submit">Email me a code</button></div>
+        <p class="ws-note" style="font-size:14px;opacity:.8;max-width:520px">By logging in you are automatically added to our email list for sale alerts, planting tips and restock reminders. You can unsubscribe at any time with the link in every email.</p>
+      </form>
+      <form class="wsform" id="pt-form-code" hidden>
+        <div><label for="pt-code">6-digit code from your email</label><input id="pt-code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="one-time-code"></div>
+        <div class="acct-links"><button class="btn solid" type="submit">Log in</button><button class="btn" type="button" id="pt-resend">Send a new code</button><button class="btn" type="button" id="pt-change">Use a different email</button></div>
+      </form>
+    </div>
+    <div id="pt-box" hidden>
+      <div id="pt-list"></div>
+      <p class="ctas" style="margin-top:24px"><button class="btn" type="button" id="pt-logout">Log out</button></p>
+      <p style="margin-top:14px;font-size:14px;opacity:.8">Sales are what customers paid for products after the discount, not shipping or tax. Refunded amounts come off. We do not show customer names or details.</p>
+    </div>
+    <p class="ws-msg" id="pt-msg" role="status"></p>
+    <p style="margin-top:18px">Questions? Email <a href="mailto:__EMAIL__">__EMAIL__</a>.</p>
+  </div></section>
+<script src="/assets/partner.js?v=3" defer></script>
+""".replace("__EMAIL__", SITE["email"])
+    out += footer()
+    return out
+
+
 def build_account():
     out = head("My account | Mario's Super Soil", "Log in to see your past Mario's Super Soil orders.", "/account/", noindex=True)
     out += header()
     out += """  <section class="sec"><div class="wrap">
     <h1 class="nm" style="font-size:clamp(40px,7vw,88px)"><b>My</b> <i>account</i></h1>
-    <style>.acct-order{border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:14px 0;max-width:720px}.acct-head{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center}.acct-pill{font:500 13px/1 var(--text);letter-spacing:.06em;text-transform:uppercase;padding:6px 10px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}.acct-pill.ok{color:var(--leaf);border-color:var(--leaf)}.acct-items{margin:12px 0 8px;padding-left:20px}.acct-total,.acct-track{margin:6px 0}.acct-reward{max-width:720px;padding:12px 16px;border:1px solid var(--leaf);border-radius:12px}.acct-tiernote{margin:8px 0}.acct-bar{height:10px;border-radius:99px;border:1px solid var(--line);overflow:hidden;margin:8px 0}.acct-bar span{display:block;height:100%;background:var(--leaf)}.acct-tiers{margin:10px 0;padding-left:20px}.acct-tiers .on{font-weight:700;color:var(--leaf)}#acct-list{margin-top:18px}.acct-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}</style>
+    <style>.acct-order{border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:14px 0;max-width:720px}.acct-head{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center}.acct-pill{font:500 13px/1 var(--text);letter-spacing:.06em;text-transform:uppercase;padding:6px 10px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}.acct-pill.ok{color:var(--leaf);border-color:var(--leaf)}.acct-items{margin:12px 0 8px;padding-left:20px}.acct-total,.acct-track{margin:6px 0}.acct-reward{max-width:720px;padding:12px 16px;border:1px solid var(--leaf);border-radius:12px}.acct-tiernote{margin:8px 0}.acct-bar{height:10px;border-radius:99px;border:1px solid var(--line);overflow:hidden;margin:8px 0}.acct-bar span{display:block;height:100%;background:var(--leaf)}.acct-tiers{margin:10px 0;padding-left:20px}.acct-tiers .on{font-weight:700;color:var(--leaf)}#acct-list{margin-top:18px}.acct-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px}.acct-refer{border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:18px 0;max-width:720px}.acct-store{border:2px solid #8be36c;background:rgba(139,227,108,.08);border-radius:14px;padding:20px 22px;margin:18px 0;max-width:720px}.acct-store .big{display:block;font-family:Anton,sans-serif;font-size:1.7rem;letter-spacing:.02em;text-transform:uppercase;color:#8be36c;line-height:1.1;margin-bottom:6px}.acct-store .rc{display:inline-block;font-family:Anton,sans-serif;font-size:1.4rem;letter-spacing:.08em;border:1px dashed #8be36c;border-radius:8px;padding:6px 14px;margin:4px 0 8px}.acct-store .step{margin:4px 0}.acct-refer .rc{display:inline-block;font:700 28px/1 Oswald,sans-serif;letter-spacing:.08em;padding:10px 16px;border:2px dashed #8be36c;border-radius:10px;margin:8px 0}.acct-refer p{margin:6px 0}</style>
     <div id="acct-login">
-      <p class="lede">See your past orders and tracking. There is no password: we email you a 6-digit code. Your account is created automatically when you place an order, so use the same email you ordered with.</p>
+      <p class="lede">Log in to get your personal friend code and see your orders and tracking. No order needed and no password: we email you a 6-digit code, and your account is created the first time you log in.</p>
       <form class="wsform" id="acct-form-email">
-        <div><label for="acct-email">Email you ordered with</label><input id="acct-email" type="email" maxlength="120" required autocomplete="email"></div>
+        <div><label for="acct-email">Your email</label><input id="acct-email" type="email" maxlength="120" required autocomplete="email"></div>
         <div><button class="btn solid" type="submit">Email me a code</button></div>
       </form>
       <form class="wsform" id="acct-form-code" hidden>
@@ -930,20 +962,22 @@ def build_account():
       <p class="lede" id="acct-hello"></p>
       <p id="acct-count"></p>
       <p class="acct-reward" id="acct-reward" hidden></p>
+      <div class="acct-store" id="acct-store" hidden></div>
+      <div class="acct-refer" id="acct-refer" hidden></div>
       <div id="acct-list"></div>
       <p class="ctas" style="margin-top:24px"><button class="btn" type="button" id="acct-logout">Log out</button> <a class="btn solid" href="/#products">Shop again</a></p>
     </div>
     <p class="ws-msg" id="acct-msg" role="status"></p>
     <p style="margin-top:18px">Questions about an order? Email <a href="mailto:__EMAIL__">__EMAIL__</a> or call __PHONE__.</p>
   </div></section>
-<script src="/assets/account.js?v=6" defer></script>
+<script src="/assets/account.js?v=10" defer></script>
 """.replace("__EMAIL__", SITE["email"]).replace("__PHONE__", SITE["phone"])
     out += footer()
     return out
 
 
 def build_admin():
-    out = head("Owner admin | Mario's Super Soil", "Owner admin page.", "/admin/", noindex=True).replace('<link rel="stylesheet" href="/assets/style.css?v=70">', '<link rel="stylesheet" href="/assets/style.css?v=18">\n<link rel="stylesheet" href="/assets/owner.css?v=1">')
+    out = head("Owner admin | Mario's Super Soil", "Owner admin page.", "/admin/", noindex=True).replace('<link rel="stylesheet" href="/assets/style.css?v=80">', '<link rel="stylesheet" href="/assets/style.css?v=18">\n<link rel="stylesheet" href="/assets/owner.css?v=2">')
     out = out.replace('<meta name="robots" content="noindex, nofollow">\n', '').replace('<meta name="viewport"', '<meta name="robots" content="noindex, nofollow">\n<meta name="viewport"', 1) if 'noindex' not in out else out
     out += header()
     out += """  <section class="sec"><div class="wrap">
@@ -958,7 +992,7 @@ def build_admin():
       <p id="own-msg" style="color:#ffb4a8;margin:10px 0 0;font:16px sans-serif"></p>
     </form></div>
   </div></section>
-<script src="/assets/owner-app.js?v=9" defer></script>
+<script src="/assets/owner-app.js?v=17" defer></script>
 """
     out += footer()
     return out
@@ -1177,6 +1211,8 @@ def build_wholesale():
       <li><strong>Direct from the maker</strong><br>Order straight from us in Mississauga, Ontario, and talk to a real person.</li>
       <li><strong>Retail-ready bags</strong><br>Stand-up pouches with clear directions in English and French, in 2 lb and 5 lb sizes. Bulk sacks are available on request.</li>
     </ul>
+    <h2>Refer a store, stock up for free</h2>
+    <p class="lede">Know a store that should carry Mario's Super Soil? Tell them to name your store on their application. When their first order is $300 or more, <strong>you each get 6 free 2 lb bags</strong> (3 Level Up and 3 Flower Power) with your orders. Refer as many stores as you like. Customers can refer a store too: log in at <a href="/account/">My account</a> to get your code, and when the store you send pays a first order of $300 or more you get a free 2 lb Super Starter Pack.</p>
     <h2>Apply for a wholesale account</h2>
     <p class="lede">Tell us about your store. We will review your application and contact you by email or phone with the price list and next steps.</p>
     <form class="wsform" id="ws-form">
@@ -1190,13 +1226,14 @@ def build_wholesale():
         <div><label for="ws-type">Type of store</label><select id="ws-type" name="type"><option value="">Choose</option><option>Garden centre</option><option>Hydroponics shop</option><option>Farm or feed store</option><option>Hardware or general store</option><option>Online retailer</option><option>Other</option></select></div>
         <div><label for="ws-volume">Expected order size</label><select id="ws-volume" name="volume"><option value="">Choose</option><option>Not sure yet</option><option>1 to 24 units</option><option>25 to 75 units</option><option>More than 75 units</option></select></div>
       </div>
+      <div><label for="ws-referrer">Referred by a store we work with, or a friend code like GROW-XXXXX? (optional)</label><input id="ws-referrer" name="referred_by" type="text" maxlength="100"></div>
       <div><label for="ws-message">Anything else we should know? (optional)</label><textarea id="ws-message" name="message" maxlength="1500"></textarea></div>
       <input class="hp" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
       <div><button class="btn solid" type="submit">Send application</button></div>
     </form>
     <p class="ws-msg" id="ws-msg" role="status"></p>
   </div></section>
-<script src="/assets/wholesale.js?v=1" defer></script>
+<script src="/assets/wholesale.js?v=2" defer></script>
 """
     return out + footer()
 
@@ -1225,7 +1262,7 @@ def build_kit_page():
     lo = min(v for _, v in kp); hi = max(v for _, v in kp)
     ld = [org_ld(),
           {"@context": "https://schema.org", "@type": "Product", "name": "Super Starter Pack", "description": meta, "url": abs_url(KIT_PATH),
-           "image": [abs_url("/img/starter-kit.webp")] + [abs_url(f"/img/{q['f']}-front.webp") for q in prods],
+           "image": [abs_url("/img/starter-kit.webp")] + [abs_url(f"/img/{q['f']}-front.webp?v=2") for q in prods],
            "brand": {"@type": "Brand", "name": SITE["name"]}, "category": "Natural dry amendment kit",
            "countryOfOrigin": {"@type": "Country", "name": "Canada"},
            "offers": {"@type": "AggregateOffer", "priceCurrency": "CAD", "lowPrice": f"{lo:.2f}", "highPrice": f"{hi:.2f}", "offerCount": len(kp), "url": abs_url(KIT_PATH)}},
@@ -1233,9 +1270,9 @@ def build_kit_page():
               {"@type": "ListItem", "position": 1, "name": "Home", "item": BASE + "/"},
               {"@type": "ListItem", "position": 2, "name": "Products", "item": BASE + "/#products"},
               {"@type": "ListItem", "position": 3, "name": "Super Starter Pack", "item": abs_url(KIT_PATH)}]}]
-    bags = "".join(f'<li style="--i:{n};--c:{n % 3};--r:{n // 3};--accent:{q["accent"]}"><a href="/products/{q["slug"]}/"><img src="/img/{q["f"]}-front.webp" width="170" height="220" alt="{esc(full_name(q))} bag"><span>{esc(full_name(q))}</span></a></li>' for n, q in enumerate(prods))
+    bags = "".join(f'<li style="--i:{n};--c:{n % 3};--r:{n // 3};--accent:{q["accent"]}"><a href="/products/{q["slug"]}/"><img src="/img/{q["f"]}-front.webp?v=2" width="170" height="220" alt="{esc(full_name(q))} bag"><span>{esc(full_name(q))}</span></a></li>' for n, q in enumerate(prods))
     rows = "".join(
-        f'<li><a href="/products/{q["slug"]}/"><img src="/img/{q["f"]}-front.webp" width="64" height="83" loading="lazy" alt=""><span class="kt"><strong>{name_html(q)}</strong>'
+        f'<li><a href="/products/{q["slug"]}/"><img src="/img/{q["f"]}-front.webp?v=2" width="64" height="83" loading="lazy" alt=""><span class="kt"><strong>{name_html(q)}</strong>'
         f'<small>{esc(q["use"])}. {esc(q["when"])}</small></span></a></li>' for q in prods)
     soon_k = soon_labels("super-starter-pack")
     prices = "".join((f'<li><span>{esc(z["label"])}</span><strong>Coming soon</strong></li>' if z["key"].replace("lb", " lb") in soon_k else
@@ -1243,7 +1280,7 @@ def build_kit_page():
     size_opts = "".join(f'<option value="{z["key"]}">{esc(z["label"])}</option>' for z in sp["kit_sizes"])
     sub = "Super Starter Pack order"
     mail = f"mailto:{SITE['email']}?subject={sub.replace(' ', '%20')}&body=Hi%20Mario%2C%0A%0AI%20would%20like%20to%20order%20the%20Super%20Starter%20Pack.%0AKit%20size%20(2%20lb%20or%205%20lb)%3A%20%0AName%3A%20%0AShipping%20address%3A%20%0A"
-    out = head(title, meta, KIT_PATH, og_image="/img/levelup-front.webp", jsonld=ld) + header()
+    out = head(title, meta, KIT_PATH, og_image="/img/levelup-front.webp?v=2", jsonld=ld) + header()
     out += f"""  <section class="pdp kitpage" style="--accent:{sp['accent']}">
     <div class="wrap">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/#products">Products</a> / <span aria-current="page">Super Starter Pack</span></nav>
@@ -1749,12 +1786,12 @@ def search_index():
     items = []
     for p in PRODUCTS:
         rows = price_rows(p["slug"])
-        items.append({"t": full_name(p), "u": f"/products/{p['slug']}/", "i": f"/img/{p['f']}-front.webp",
+        items.append({"t": full_name(p), "u": f"/products/{p['slug']}/", "i": f"/img/{p['f']}-front.webp?v=2",
                       "d": p["use"] + (", from $%.2f" % min(x[1] for x in rows) if rows else ""),
                       "k": " ".join([p["use"], npk_text(p), dict(CATS).get(p.get("cat"), ""), SEARCH_KW.get(p["slug"], ""), " ".join(p["ben"])])})
     sp = next((b for b in SITE["blends"] if b["id"] == "starter-pack"), None)
     if sp:
-        items.append({"t": "Super Starter Pack", "u": KIT_PATH, "i": "/img/levelup-front.webp", "d": " · ".join(f"{l} ${v:,.2f}" for l, v in price_rows("super-starter-pack")),
+        items.append({"t": "Super Starter Pack", "u": KIT_PATH, "i": "/img/levelup-front.webp?v=2", "d": " · ".join(f"{l} ${v:,.2f}" for l, v in price_rows("super-starter-pack")),
                       "k": "starter kit beginner gift bundle level up flower power kelp alfalfa compost worm castings"})
     for g in guides():
         items.append({"t": g["h1"][0] + " " + g["h1"][1], "u": f"/guides/{g['slug']}/", "g": "Guide", "d": g["short"], "k": g["title"]})
@@ -1792,7 +1829,7 @@ def chat_kb():
 
 def main():
     sync_prices()
-    pages = {"index.html": build_home(), "404.html": build_404(), "soil-calculator/index.html": build_calculator(), "plant-drmario/index.html": build_drmario(), "cart/index.html": build_cart(), "order-complete/index.html": build_order_complete(), "account/index.html": build_account(), "admin/index.html": build_admin(), "wholesale/index.html": build_wholesale(), "shipping-returns/index.html": build_policy(), "privacy/index.html": build_privacy(), "contact/index.html": build_contact(), "prices/index.html": build_prices()}
+    pages = {"index.html": build_home(), "404.html": build_404(), "soil-calculator/index.html": build_calculator(), "plant-drmario/index.html": build_drmario(), "cart/index.html": build_cart(), "order-complete/index.html": build_order_complete(), "account/index.html": build_account(), "partner/index.html": build_partner(), "admin/index.html": build_admin(), "wholesale/index.html": build_wholesale(), "shipping-returns/index.html": build_policy(), "privacy/index.html": build_privacy(), "contact/index.html": build_contact(), "prices/index.html": build_prices()}
     for p in PRODUCTS:
         pages[f"products/{p['slug']}/index.html"] = build_product(p)
     G = guides()
@@ -1829,8 +1866,8 @@ def main():
     if SITE["staging"]:
         robots = "User-agent: *\nDisallow: /\n"
     else:
-        robots = f"User-agent: *\nContent-Signal: search=yes, ai-input=yes, ai-train=yes\nAllow: /\nDisallow: /data/\nDisallow: /tools/\nDisallow: /admin/\nDisallow: /api/\nDisallow: /cart/\nDisallow: /account/\n\nSitemap: {BASE}/sitemap.xml\n"
-        robots += "\n# AI assistants and search engines are welcome to read and recommend this site.\n" + "".join(f"User-agent: {b}\nAllow: /\nDisallow: /api/\nDisallow: /admin/\nDisallow: /cart/\nDisallow: /account/\n\n" for b in AI_BOTS)
+        robots = f"User-agent: *\nContent-Signal: search=yes, ai-input=yes, ai-train=yes\nAllow: /\nDisallow: /data/\nDisallow: /tools/\nDisallow: /admin/\nDisallow: /api/\nDisallow: /cart/\nDisallow: /account/\nDisallow: /partner/\n\nSitemap: {BASE}/sitemap.xml\n"
+        robots += "\n# AI assistants and search engines are welcome to read and recommend this site.\n" + "".join(f"User-agent: {b}\nAllow: /\nDisallow: /api/\nDisallow: /admin/\nDisallow: /cart/\nDisallow: /account/\nDisallow: /partner/\n\n" for b in AI_BOTS)
     (ROOT / "robots.txt").write_text(robots)
     (ROOT / "llms.txt").write_text(llms_txt())
     (ROOT / "home.md").write_text(llms_txt())

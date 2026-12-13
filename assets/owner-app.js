@@ -74,22 +74,25 @@
 
   function discountsCard(){
     var card=el('div','own-card'); card.appendChild(el('h2',null,'Discount codes'));
-    card.appendChild(el('p','hint','Customers type the code in their cart. A percent code takes that % off the products. A dollar code takes that amount off the products. Neither changes shipping unless "Free shipping" is ticked. Set a Starts date to prepare a code ahead of time: it switches on that morning and off after the Expires date (Toronto time), as long as Active is ticked. The "Used" count goes up when a paid order uses the code.'));
-    var list=el('div','codes');
+    card.appendChild(el('p','hint','Customers type the code in their cart. A percent code takes that % off the products. A dollar code takes that amount off the products. Neither changes shipping unless "Free shipping" is ticked. Set a Starts date to prepare a code ahead of time: it switches on that morning and off after the Expires date (Toronto time), as long as Active is ticked. The "Used" count goes up when a paid order uses the code. For a partner (commission) code, add their email and the % they earn: they can then log in at mariossupersoil.ca/partner/ and see their orders and earnings. Commission is worked out on the goods the customer paid for (after the discount, not shipping or tax) and refunds come off. Put what you have paid them so far in "Paid out so far".'));
+    var list=el('div','codes'); function money(n){return '$'+Number(n||0).toFixed(2);}
     function addRow(d){
-      d=d||{type:'percent',active:true,value:'',min_subtotal:'',starts:'',expires:'',max_uses:'',uses:0,free_shipping:false,code:''};
+      d=d||{type:'percent',active:true,value:'',min_subtotal:'',starts:'',expires:'',max_uses:'',uses:0,affiliate_email:'',commission:'',paid_out:'',free_shipping:false,code:''};
       var r=el('div','row'), code=inp('text',d.code,{maxlength:30,autocapitalize:'characters',placeholder:'SPRING10'}), type=el('select'), val=inp('number',d.value,{min:0,step:'0.01',inputmode:'decimal'});
       [['percent','Percent off (%)'],['fixed','Dollars off ($)']].forEach(function(o){var op=el('option',null,o[1]);op.value=o[0];type.appendChild(op);}); type.value=d.type;
       var min=inp('number',d.min_subtotal||'',{min:0,step:'0.01',inputmode:'decimal',placeholder:'none'}), st=inp('date',d.starts||''), exp=inp('date',d.expires||''), mx=inp('number',d.max_uses||'',{min:1,step:'1',inputmode:'numeric',placeholder:'unlimited'});
+      var aem=inp('email',d.affiliate_email||'',{maxlength:120,placeholder:'blank = not a partner code'}), com=inp('number',d.commission||'',{min:0,max:100,step:'0.01',inputmode:'decimal',placeholder:'0'}), paid=inp('number',d.paid_out||'',{min:0,step:'0.01',inputmode:'decimal',placeholder:'0'});
       var act=chk('Active',d.active), fs=chk('Free shipping',d.free_shipping), x=el('button','x','Delete'); x.type='button'; x.addEventListener('click',function(){r.remove();});
       r.appendChild(field('Code',code)); r.appendChild(field('Type',type)); r.appendChild(field('Amount',val)); r.appendChild(field('Minimum order ($)',min)); r.appendChild(field('Starts (blank = now)',st)); r.appendChild(field('Expires (last day)',exp)); r.appendChild(field('Max uses',mx));
+      r.appendChild(field('Partner email (can log in at /partner/)',aem)); r.appendChild(field('Partner commission (%)',com)); r.appendChild(field('Paid out so far ($)',paid));
+      if(d.stats&&d.stats.percent>0) r.appendChild(el('span','used','Partner: '+d.stats.orders+' orders, '+money(d.stats.sales)+' sales, earned '+money(d.stats.earned)+', owed '+money(d.stats.owed)));
       r.appendChild(act); r.appendChild(fs); r.appendChild(el('span','used','Used: '+(d.uses||0))); r.appendChild(x);
-      r.f={code:code,type:type,val:val,min:min,st:st,exp:exp,mx:mx,act:act,fs:fs}; list.appendChild(r);
+      r.f={aem:aem,com:com,paid:paid,code:code,type:type,val:val,min:min,st:st,exp:exp,mx:mx,act:act,fs:fs}; list.appendChild(r);
     }
     S.discounts.forEach(addRow); card.appendChild(list);
     var add=el('button','btn','Add a code'); add.type='button'; add.addEventListener('click',function(){addRow(null);});
     var b=el('button','btn solid','Save discount codes'); b.type='button'; var m=msgBox(), bar=el('div','bar'); bar.appendChild(add); bar.appendChild(b); bar.appendChild(m); card.appendChild(bar);
-    saver(b,m,function(){return call('save_discounts',{discounts:Array.prototype.map.call(list.children,function(r){var f=r.f;return{code:f.code.value,type:f.type.value,value:f.val.value,min_subtotal:f.min.value,starts:f.st.value,expires:f.exp.value,max_uses:f.mx.value,active:f.act.cb.checked,free_shipping:f.fs.cb.checked};})});});
+    saver(b,m,function(){return call('save_discounts',{discounts:Array.prototype.map.call(list.children,function(r){var f=r.f;return{code:f.code.value,type:f.type.value,value:f.val.value,min_subtotal:f.min.value,starts:f.st.value,expires:f.exp.value,max_uses:f.mx.value,affiliate_email:f.aem.value,commission:f.com.value,paid_out:f.paid.value,active:f.act.cb.checked,free_shipping:f.fs.cb.checked};})});});
     return card;
   }
 
@@ -127,38 +130,66 @@
     var row2=el('div','row'); row2.style.gridTemplateColumns='repeat(auto-fill,minmax(180px,1fr))';
     var ron=chk('Restock reminders are on',r.enabled), days=inp('number',r.days,{min:7,max:365,step:'1',inputmode:'numeric'});
     row2.appendChild(ron); row2.appendChild(field('Days after the order',days)); card.appendChild(row2);
+    card.appendChild(el('p','hint','Review requests: customers get one email this many days after their order ships, asking for a review of each product they bought. Reviews need a login with the email they ordered with, and only customers who bought that product can review it. Everyone who sends a review gets a one-use thank-you code by email (one per order, whatever the rating). Each order is asked once, and people who unsubscribed are skipped. It sends when the daily job runs.'));
+    var rq=S.settings.review_requests||{enabled:true,days:7}, row4=el('div','row'); row4.style.gridTemplateColumns='repeat(auto-fill,minmax(180px,1fr))';
+    var qon=chk('Review requests are on',rq.enabled), qdays=inp('number',rq.days,{min:3,max:30,step:'1',inputmode:'numeric'}), qstart=inp('date',rq.start_on||'',{}), qrw=inp('number',rq.reward==null?5:rq.reward,{min:0,max:50,step:'0.5',inputmode:'decimal'}), qrm=inp('number',rq.reward_min==null?40:rq.reward_min,{min:0,max:500,step:'1',inputmode:'numeric'});
+    row4.appendChild(qon); row4.appendChild(field('Days after it ships',qdays)); row4.appendChild(field('Do not send before (blank = no wait)',qstart)); row4.appendChild(field('Thank-you code ($, 0 = none)',qrw)); row4.appendChild(field('Code needs an order of ($)',qrm)); card.appendChild(row4);
     card.appendChild(el('p','hint','Sales tax: when this is on, Stripe adds GST/HST on top of the price at checkout. Only turn it on after Stripe Tax is set up in your Stripe account.'));
     var tx=S.settings.tax||{enabled:true}, ton=chk('Charge tax at checkout (Stripe Tax)',tx.enabled);
     var row3=el('div','row'); row3.style.gridTemplateColumns='repeat(auto-fill,minmax(180px,1fr))'; row3.appendChild(ton); card.appendChild(row3);
     var tb=el('button','btn','Save tax setting'); tb.type='button'; var tm=msgBox(), tbar=el('div','bar'); tbar.appendChild(tb); tbar.appendChild(tm); card.appendChild(tbar);
     saver(tb,tm,function(){return call('save_tax',{enabled:ton.cb.checked});});
     var b=el('button','btn solid','Save'); b.type='button'; var m=msgBox(), bar=el('div','bar'); bar.appendChild(b); bar.appendChild(m); card.appendChild(bar);
-    saver(b,m,function(){return call('save_settings',{gift:{enabled:gon.cb.checked,threshold:thr.value,choices:[{id:(g.choices[0]||{}).id||'level-up',name:ch0.value},{id:(g.choices[1]||{}).id||'flower-power',name:ch1.value}],weight_kg:wt.value,stock:stk.value},reminders:{enabled:ron.cb.checked,days:days.value}});});
+    saver(b,m,function(){return call('save_settings',{gift:{enabled:gon.cb.checked,threshold:thr.value,choices:[{id:(g.choices[0]||{}).id||'level-up',name:ch0.value},{id:(g.choices[1]||{}).id||'flower-power',name:ch1.value}],weight_kg:wt.value,stock:stk.value},reminders:{enabled:ron.cb.checked,days:days.value},review_requests:{enabled:qon.cb.checked,days:qdays.value,start_on:qstart.value,reward:qrw.value,reward_min:qrm.value}});});
     return card;
   }
 
+  function monthName(ym){var p=ym.split('-');return ['January','February','March','April','May','June','July','August','September','October','November','December'][(+p[1]||1)-1]+' '+p[0];}
   function ordersCard(){
     var card=el('div','own-card'); card.appendChild(el('h2',null,'Orders'));
     card.appendChild(el('p','hint','New paid orders show up here, newest first. When you ship one, pick the carrier, add the tracking number, leave "Email the customer" ticked, and click Mark as shipped. The customer gets an email with the tracking link. Orders placed before this section existed are in Stripe.'));
     var list=el('div'), m=msgBox(), filt='todo', q='';
+    var xb=el('div','bar'); xb.style.cssText='margin:6px 0 14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center';
+    var ms=el('select'); (S.order_months||[]).forEach(function(o){var op=el('option',null,monthName(o.ym)+' ('+o.count+' order'+(o.count===1?'':'s')+')');op.value=o.ym;ms.appendChild(op);});
+    var dm=el('a','btn solid','Download this month (CSV)'), da=el('a','btn','Download all orders (CSV)'); da.href='/api/admin.php?action=export_orders&month=all';
+    function setMonth(){dm.href='/api/admin.php?action=export_orders&month='+encodeURIComponent(ms.value||'');dm.style.display=ms.value?'':'none';} ms.addEventListener('change',setMonth); setMonth();
+    xb.appendChild(el('strong',null,'Download order details:')); if((S.order_months||[]).length) xb.appendChild(ms); xb.appendChild(dm); xb.appendChild(da); card.appendChild(xb);
     var bar=el('div','row'); bar.style.gridTemplateColumns='repeat(auto-fill,minmax(180px,1fr))';
     var sel=el('select'); [['todo','To ship'],['shipped','Shipped'],['all','All orders']].forEach(function(o){var op=el('option',null,o[1]);op.value=o[0];sel.appendChild(op);});
     var sb=inp('text','',{placeholder:'Name, email or order number'});
     bar.appendChild(field('Show',sel)); bar.appendChild(field('Search',sb)); card.appendChild(bar);
-    var tb=el('div','row'); tb.style.gridTemplateColumns='repeat(auto-fill,minmax(220px,1fr))'; var te=inp('email','',{placeholder:'your@email.com',maxlength:120}); var tbtn=el('button','btn','Add $0 test order'); tbtn.type='button'; var tm=msgBox();
-    tbtn.addEventListener('click',function(){tbtn.disabled=true;call('order_test_add',{email:te.value}).then(function(){flash(tm,true,'Test order added. Now go to /account/ and request a login code with that email.');tbtn.disabled=false;return refresh();}).catch(function(e){tbtn.disabled=false;flash(tm,false,e.message);});});
-    tb.appendChild(field('Try the customer login: add a test order for this email',te)); card.appendChild(tb); var tbar=el('div','bar'); tbar.appendChild(tbtn); tbar.appendChild(tm); card.appendChild(tbar);
+    var tbox=el('details'); tbox.style.cssText='margin:10px 0;border:1px solid #3a3a3c;border-radius:12px;padding:10px 14px'; tbox.appendChild(el('summary',null,'Make a test order (nothing is charged) to try the emails and invoice'));
+    var te=inp('email','',{placeholder:'your@email.com',maxlength:120}), tnm=inp('text','',{placeholder:'Customer name (optional)',maxlength:80});
+    var tlines=el('div'), tm=msgBox(), tbtn=el('button','btn solid','Create test order'); tbtn.type='button';
+    var tdis=inp('number','',{min:0,step:'0.01',placeholder:'0.00'}), tshp=inp('number','',{min:0,step:'0.01',placeholder:'0.00'}), ttax=inp('number','',{min:0,step:'0.01',placeholder:'0.00'}), tpk=chk('Local pickup order',false);
+    function addLine(){
+      var r=el('div','row'); r.style.gridTemplateColumns='2fr 2fr 1fr'; var ps=el('select'), ss=el('select'), qn=inp('number','1',{min:1,step:'1'});
+      Object.keys(S.catalog).forEach(function(sl){var op=el('option',null,S.catalog[sl].name);op.value=sl;ps.appendChild(op);});
+      function fill(){ss.innerHTML='';var sz=S.catalog[ps.value].sizes;Object.keys(sz).forEach(function(k){var pr=sz[k].sale_price||sz[k].price;var op=el('option',null,sz[k].label+(pr?' - $'+Number(pr).toFixed(2):''));op.value=k;ss.appendChild(op);});}
+      ps.addEventListener('change',fill); fill(); r.appendChild(field('Product',ps)); r.appendChild(field('Size',ss)); r.appendChild(field('Qty',qn)); r._g=function(){return {slug:ps.value,size:ss.value,qty:parseInt(qn.value,10)||0};}; tlines.appendChild(r);
+    }
+    addLine();
+    var tadd=el('button','btn','+ Add another item'); tadd.type='button'; tadd.addEventListener('click',addLine);
+    var tg=el('div','row'); tg.style.gridTemplateColumns='repeat(auto-fill,minmax(150px,1fr))'; tg.appendChild(field('Discount $',tdis)); tg.appendChild(field('Shipping $',tshp)); tg.appendChild(field('Tax $',ttax));
+    tbtn.addEventListener('click',function(){tbtn.disabled=true;var items=[].slice.call(tlines.children).map(function(r){return r._g();});
+      call('order_test_add',{email:te.value,name:tnm.value,items:items,discount:tdis.value,shipping:tshp.value,tax:ttax.value,pickup:tpk.cb.checked}).then(function(){flash(tm,true,'Test order created at the top of the list (filter: To ship). Open it to download the invoice or send yourself the test email.');tbtn.disabled=false;return refresh();}).catch(function(e){tbtn.disabled=false;flash(tm,false,e.message);});});
+    tbox.appendChild(field('Your email (the test email goes here)',te)); tbox.appendChild(field('Name',tnm)); tbox.appendChild(tlines); tbox.appendChild(tadd); tbox.appendChild(tg); tbox.appendChild(tpk);
+    var tbar=el('div','bar'); tbar.appendChild(tbtn); tbar.appendChild(tm); tbox.appendChild(tbar); card.appendChild(tbox);
     var CARR=['Canada Post','Purolator','Canpar','UPS','FedEx','DHL','Other'];
     function money(n){return '$'+Number(n||0).toFixed(2);}
     function addr(a){a=a||{};var l=[a.line1,a.line2,[a.city,a.state].filter(Boolean).join(', '),a.postal_code,a.country].filter(Boolean);return l;}
     function refresh(){return call('state').then(function(j){S.orders=j.orders||[];draw();});}
+    function invLink(o){var a=el('a','btn','Download invoice (PDF)');a.href='/api/admin.php?action=invoice&id='+encodeURIComponent(o.id);a.target='_blank';a.rel='noopener';return a;}
     function row(o){
       var d=el('div','ordrow'); d.style.cssText='border:1px solid #3a3a3c;border-radius:12px;padding:14px;margin:12px 0';
       var head=el('div'); head.style.cssText='display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:baseline';
       head.appendChild(el('strong',null,'#'+o.number+' \u00b7 '+(o.name||'(no name)')+' \u00b7 '+money(o.total)+(o.refunded>0?' \u00b7 refunded '+money(o.refunded):'')));
       var st=el('span',null,o.test?'TEST ORDER \u00b7 '+o.email:o.pickup?(o.status==='shipped'?'Ready for pickup '+(o.shipped_at||'').slice(0,10):'PICKUP \u00b7 '+o.date):(o.status==='shipped'?'Shipped '+(o.shipped_at||'').slice(0,10):'To ship \u00b7 '+o.date)); st.style.cssText='padding:3px 10px;border-radius:999px;font-size:14px;background:'+(o.status==='shipped'?'#2f5d2f':'#7a5a12')+';color:#fff'; head.appendChild(st); d.appendChild(head);
-      if(o.test){var tdel=el('button','btn','Delete this test order'); tdel.type='button'; var tdm=msgBox(); var tr=el('div','bar'); tr.appendChild(tdel); tr.appendChild(tdm); d.appendChild(tr);
+      if(o.test){var tul=el('ul'); tul.style.margin='8px 0'; (o.items||[]).forEach(function(i){tul.appendChild(el('li',null,i.qty+' x '+i.name+' - '+i.label));}); d.appendChild(tul); d.appendChild(el('p','hint','Paid '+money(o.total)+(o.discount?' \u00b7 discount -'+money(o.discount):'')+' \u00b7 shipping '+money(o.shipping)+' \u00b7 tax '+money(o.tax)+(o.pickup?' \u00b7 pickup':'')));
+        var tem=el('button','btn solid','Send me the test email'); tem.type='button'; var tmm=msgBox(); tem.addEventListener('click',function(){tem.disabled=true;flash(tmm,true,'Sending...');call('order_test_email',{id:o.id}).then(function(r){tem.disabled=false;flash(tmm,true,'Sent to '+r.sent_to+' with the invoice PDF attached.');}).catch(function(e){tem.disabled=false;flash(tmm,false,e.message);});}); var tir=el('div','bar'); tir.appendChild(invLink(o)); tir.appendChild(tem); tir.appendChild(tmm); d.appendChild(tir);
+      var tdel=el('button','btn','Delete this test order'); tdel.type='button'; var tdm=msgBox(); var tr=el('div','bar'); tr.appendChild(tdel); tr.appendChild(tdm); d.appendChild(tr);
         tdel.addEventListener('click',function(){tdel.disabled=true;call('order_test_delete',{id:o.id}).then(refresh).catch(function(e){tdel.disabled=false;flash(tdm,false,e.message);});}); return d;}
+      head.appendChild(invLink(o));
       var ul=el('ul'); ul.style.margin='8px 0'; (o.items||[]).forEach(function(i){ul.appendChild(el('li',null,i.qty+' x '+i.name+' - '+i.label));});
       if(o.gift){var g=el('li',null,'FREE GIFT TO PACK: '+o.gift); g.style.fontWeight='700'; ul.appendChild(g);} d.appendChild(ul);
       var info=el('p','hint',''); info.style.whiteSpace='pre-line';
@@ -264,6 +295,19 @@
         d.appendChild(el('strong',null,(l.status==='new'?'NEW: ':'Contacted: ')+l.business+' - '+l.contact+' ('+l.date+')'));
         d.appendChild(el('span',null,l.email+' | '+l.phone+' | '+(l.city||'')+' | '+(l.type||'')+' | '+(l.volume||'')+(l.website_url?' | '+l.website_url:'')));
         if(l.message) d.appendChild(el('span','used',l.message));
+        if(l.referred_by){
+          var rs=l.referral_status||'', yr=(new Date()).getFullYear()+'', n=0, who=l.referred_by.trim().toLowerCase();
+          S.leads.forEach(function(o){if(o.referral_status&&(o.referral_status==='qualified'||o.referral_status==='rewarded')&&(o.referral_date||'').slice(0,4)===yr&&o.referred_by&&o.referred_by.trim().toLowerCase()===who)n++;});
+          var box=el('div'); box.style.cssText='margin:6px 0;padding:8px 10px;border:1px dashed #8be36c;border-radius:8px';
+          box.appendChild(el('strong',null,'Referred by: '+l.referred_by+(rs==='qualified'?'  -  QUALIFIED: rewards owed':rs==='rewarded'?'  -  rewards given'+(l.referral_rewarded_date?' ('+l.referral_rewarded_date+')':''):'  -  waiting for first order')));
+          if(l.ref_customer) box.appendChild(el('p','hint','CUSTOMER referral (code belongs to '+l.ref_customer+'). When this store pays a first order of $300 or more, click the button: the customer is emailed a free 2 lb Super Starter Pack code automatically. The new store still gets 6 free 2 lb bags (3 Level Up + 3 Flower Power) as $0 lines on its invoice.'));
+          else box.appendChild(el('p','hint','Deal: when this store pays a first order of $300 or more, give BOTH stores 6 free 2 lb bags (3 Level Up + 3 Flower Power): put them as $0 lines on this store\'s invoice and on '+l.referred_by+'\'s next invoice. '+l.referred_by+' has had '+n+' referral reward'+(n===1?'':'s')+' this year.'));
+          var rb=el('div','bar');
+          if(rs!=='qualified'&&rs!=='rewarded'){var q=el('button','btn solid',l.ref_customer?'First order $300+ paid: send the customer their pack code':'First order $300+ paid: rewards owed'); q.type='button'; q.onclick=function(){act(l.id,'ref_qualified');}; rb.appendChild(q);}
+          if(rs==='qualified'&&!l.ref_customer){var g=el('button','btn solid','I gave both stores their 6 bags'); g.type='button'; g.onclick=function(){act(l.id,'ref_rewarded');}; rb.appendChild(g);}
+          if(rs){var u=el('button','btn','Undo'); u.type='button'; u.onclick=function(){act(l.id,'ref_reset');}; rb.appendChild(u);}
+          box.appendChild(rb); d.appendChild(box);
+        }
         var bar=el('div','bar'); bar.style.marginTop='4px';
         var a=el('button','btn',l.status==='new'?'Mark contacted':'Mark new'); a.type='button'; a.onclick=function(){act(l.id,l.status==='new'?'contacted':'new');}; bar.appendChild(a);
         var x=el('button','x','Delete'); x.type='button'; x.onclick=function(){if(confirm('Delete this application?'))act(l.id,'delete');}; bar.appendChild(x);
@@ -271,6 +315,21 @@
       });
     }
     draw(); card.appendChild(list); card.appendChild(m); return card;
+  }
+
+  function cartsCard(){
+    var card=el('div','own-card'); card.appendChild(el('h2',null,'Abandoned carts'));
+    card.appendChild(el('p','hint','Shoppers who ticked the reminder box and went to checkout. A reminder email goes out about an hour later if they have not ordered. "Send now" emails one straight away.'));
+    var list=el('div'), m=msgBox(), lab={pending:'Waiting (reminder due in an hour)',sent:'Reminder sent',paid:'Ordered',skipped:'Skipped',failed:'Email failed (will retry)',expired:'Too old'};
+    function load(){call('carts_list',{}).then(function(j){list.innerHTML=''; if(!j.carts.length) list.appendChild(el('p','hint','No saved carts yet.'));
+      j.carts.forEach(function(c){var d=el('div','row'); d.style.gridTemplateColumns='1fr';
+        d.appendChild(el('strong',null,c.email+' - '+c.count+' item'+(c.count===1?'':'s')+' - '+c.when));
+        d.appendChild(el('span','used',(lab[c.status]||c.status)+(c.why?': '+c.why:'')));
+        var bar=el('div','bar'); bar.style.marginTop='4px'; var b=el('button','btn','Send reminder now'); b.type='button';
+        b.onclick=function(){b.disabled=true;call('carts_send',{token:c.token}).then(function(r){flash(m,r.status==='sent',r.status==='sent'?'Reminder sent to '+c.email+'.':'Not sent: '+(r.why||r.status));load();}).catch(function(e){b.disabled=false;flash(m,false,e.message);});};
+        bar.appendChild(b); d.appendChild(bar); list.appendChild(d);});
+    }).catch(function(e){flash(m,false,e.message);});}
+    load(); var rf=el('button','btn','Refresh'); rf.type='button'; rf.onclick=load; card.appendChild(rf); card.appendChild(list); card.appendChild(m); return card;
   }
 
   function emailCard(){
@@ -292,7 +351,7 @@
       var top=el('p'); var out=el('button','btn','Log out'); out.type='button'; out.addEventListener('click',function(){call('logout',{}).then(function(){location.reload();});}); top.appendChild(out); root.appendChild(top);
       var n=0; try{n=Object.keys(S.catalog).length;}catch(e){}
       if(!n) root.appendChild(el('p','lede','No products were found in the shop catalog (api/prices.json may be missing on the server).'));
-      [['Orders',ordersCard],['Products and prices',productsCard],['Sales',salesCard],['Shipping rates',shippingCard],['Discount codes',discountsCard],['Deal of the month',promoCard],['Free gift and reminders',settingsCard],['Customer reviews',reviewsCard],['Wholesale applications',leadsCard],['Email list and backup',emailCard]].forEach(function(c){
+      [['Orders',ordersCard],['Products and prices',productsCard],['Sales',salesCard],['Shipping rates',shippingCard],['Discount codes',discountsCard],['Abandoned carts',cartsCard],['Deal of the month',promoCard],['Free gift and reminders',settingsCard],['Customer reviews',reviewsCard],['Wholesale applications',leadsCard],['Email list and backup',emailCard]].forEach(function(c){
         try{root.appendChild(c[1]());}catch(e){root.appendChild(el('p','lede','The "'+c[0]+'" section could not load: '+e.message));}
       });
     }).catch(function(e){ if(e.status===401) login(); else if(e.status===503){root.innerHTML='';root.appendChild(el('p','lede',e.message));} else login(e.message); });

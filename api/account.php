@@ -29,8 +29,6 @@ if ($action === 'request_code') {
     store_update(function (array $st) use ($email, &$code, &$send) {
         $now = time();
         $st['login_codes'] = array_filter($st['login_codes'] ?? [], fn($c) => (int)($c['exp'] ?? 0) > $now - 3600);
-        $has = false; foreach ($st['orders'] ?? [] as $o) { if (acct_email((string)($o['email'] ?? '')) === $email) { $has = true; break; } }
-        if (!$has) return $st;
         $rec = $st['login_codes'][$email] ?? ['sent' => []];
         $sent = array_values(array_filter($rec['sent'] ?? [], fn($t) => $t > $now - 900));
         if (count($sent) >= 3) return $st;   // at most 3 codes per address per 15 minutes
@@ -67,7 +65,16 @@ if ($action === 'verify_code') {
     });
     if (!$ok) fail(400, 'That code is not right or has expired. Ask for a new one.');
     acct_set_cookie($token, time() + ACCT_SESSION_DAYS * 86400);
+    // Logging in puts the address on the email list (the login code proves it is theirs); a brand-new address also gets the welcome email.
+    try { if (subscribe_new($email, 'account login')) forward_subscribe_to_n8n($email, 'account-login'); } catch (Throwable $e) { error_log('login subscribe error'); }
     out_json(['ok' => true]);
+}
+
+if ($action === 'whoami') {   // for the review form: who is logged in and which products they bought
+    $email = acct_session_email();
+    if ($email === '') fail(401, 'Please log in.');
+    $name = ''; foreach (array_reverse(store()['orders'] ?? []) as $o) { if (acct_email((string)($o['email'] ?? '')) === $email && trim((string)($o['name'] ?? '')) !== '') { $name = (string)$o['name']; break; } }
+    out_json(['email' => $email, 'first' => trim(explode(' ', trim($name))[0] ?? ''), 'bought' => verified_buyer_slugs($email)]);
 }
 
 if ($action === 'orders') {
@@ -88,7 +95,28 @@ if ($action === 'orders') {
             'total' => (float)($o['total'] ?? 0), 'refunded' => round((float)($o['refunded'] ?? 0), 2), 'discount' => (float)($o['discount'] ?? 0), 'shipping' => (float)($o['shipping'] ?? 0), 'tax' => (float)($o['tax'] ?? 0),
         ];   // the address, phone and Stripe id are never sent
     }
-    out_json(['email' => $email, 'name' => $name, 'count' => count($rows), 'spent' => round($spent, 2), 'loyalty' => loyalty_status($email), 'orders' => $rows]);
+    $friends = 0; $earned = 0; foreach ($st['orders'] ?? [] as $o) { if (empty($o['test']) && acct_email((string)($o['referral']['referrer'] ?? '')) === $email) { $friends++; if (!empty($o['referral']['rewarded'])) $earned++; } }
+    $rewards = []; foreach ($st['discounts'] ?? [] as $d) { if (!empty($d['referral_reward']) && acct_email((string)($d['for'] ?? '')) === $email) $rewards[] = ['code' => (string)$d['code'], 'expires' => (string)($d['expires'] ?? ''), 'used' => (int)($d['uses'] ?? 0) >= 1]; }
+    $myCode = referral_code_for($email); $stores = [];
+    foreach (array_reverse($st['wholesale_leads'] ?? []) as $l) {
+        if ($myCode === '' || referral_code_in((string)($l['referred_by'] ?? '')) !== $myCode) continue;
+        $rs = (string)($l['referral_status'] ?? '');
+        $stores[] = ['business' => (string)($l['business'] ?? ''), 'date' => (string)($l['date'] ?? ''), 'status' => $rs === 'rewarded' ? 'rewarded' : ($rs === 'qualified' ? 'qualified' : 'applied'), 'reward_code' => (string)($l['referral_reward_code'] ?? '')];
+    }
+    $referral = ['code' => $myCode, 'friends' => $friends, 'earned' => $earned, 'stores' => $stores, 'kit_value' => REFERRAL_KIT_VALUE, 'friend_off' => REFERRAL_FRIEND_OFF, 'reward' => REFERRAL_REWARD, 'min' => REFERRAL_MIN, 'rewards' => $rewards];
+    out_json(['email' => $email, 'name' => $name, 'count' => count($rows), 'spent' => round($spent, 2), 'loyalty' => loyalty_status($email), 'referral' => $referral, 'orders' => $rows]);
+}
+
+if ($action === 'partner') {
+    $email = acct_session_email();
+    if ($email === '') fail(401, 'Please log in.');
+    $codes = partner_codes($email); if (!$codes) fail(403, 'This email does not have a partner code.');
+    $orders = store()['orders'] ?? []; $out = [];
+    foreach ($codes as $d) {
+        $r = partner_stats($d, $orders);
+        $out[] = $r + ['active' => !empty($d['active']), 'discount' => ($d['type'] ?? '') === 'fixed' ? ('$' . number_format((float)$d['value'], 2) . ' off') : ((float)$d['value'] . '% off'), 'expires' => (string)($d['expires'] ?? '')];
+    }
+    out_json(['email' => $email, 'codes' => $out]);   // customer names, emails and addresses are never sent
 }
 
 if ($action === 'logout') {

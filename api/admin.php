@@ -34,9 +34,9 @@ if ($action === 'logout') { session_destroy(); out_json(['ok' => true]); }
 
 if ($action === 'state') {
     $st = store();
-    out_json(['auth' => true, 'csrf' => $_SESSION['csrf'], 'catalog' => catalog(true), 'tiers' => tiers(), 'discounts' => $st['discounts'] ?? [], 'sales' => $st['sales'] ?? [],
-        'settings' => settings(), 'reviews' => array_reverse($st['reviews'] ?? []), 'leads' => array_reverse($st['wholesale_leads'] ?? []),
-        'orders' => array_slice(array_reverse($st['orders'] ?? []), 0, 300), 'subscribers' => count($st['subscribers'] ?? []), 'customers' => count($st['customers'] ?? []), 'last_backup' => $st['last_backup_week'] ?? '']);
+    out_json(['auth' => true, 'csrf' => $_SESSION['csrf'], 'catalog' => catalog(true), 'tiers' => tiers(), 'discounts' => array_map(fn($d) => $d + ['stats' => array_diff_key(partner_stats($d, $st['orders'] ?? []), ['rows' => 1])], $st['discounts'] ?? []), 'sales' => $st['sales'] ?? [],
+        'settings' => settings(), 'reviews' => array_reverse($st['reviews'] ?? []), 'leads' => array_map(function ($l) use ($st) { $c = referral_code_in((string)($l['referred_by'] ?? '')); return $l + ['ref_customer' => $c !== '' && isset(($st['referrals'] ?? [])[$c]) ? (string)$st['referrals'][$c]['email'] : '']; }, array_reverse($st['wholesale_leads'] ?? [])),
+        'orders' => array_slice(array_reverse($st['orders'] ?? []), 0, 300), 'subscribers' => count($st['subscribers'] ?? []), 'customers' => count($st['customers'] ?? []), 'last_backup' => $st['last_backup_week'] ?? '', 'order_months' => (function () { require_once __DIR__ . '/invoice.php'; return order_months(); })()]);
 }
 
 if ($action === 'export_subscribers') {
@@ -46,6 +46,20 @@ if ($action === 'export_subscribers') {
     header('Content-Type: text/csv; charset=utf-8'); header('Content-Disposition: attachment; filename="mario-email-list-' . today_toronto() . '.csv"');
     $o = fopen('php://output', 'w'); fputcsv($o, ['email', 'name', 'date', 'source', 'status']);
     foreach ($rows as $r) { $r[0] = preg_match('/^[=+\-@]/', $r[0]) ? "'" . $r[0] : $r[0]; fputcsv($o, $r); } exit;
+}
+
+if ($action === 'export_orders') {
+    require_once __DIR__ . '/invoice.php'; $ym = (string)($_GET['month'] ?? 'all');
+    if ($ym !== 'all' && !preg_match('/^\d{4}-\d{2}$/', $ym)) fail(400, 'Bad month.');
+    header('Content-Type: text/csv; charset=utf-8'); header('Content-Disposition: attachment; filename="mario-orders-' . $ym . '.csv"'); header('Cache-Control: no-store');
+    echo orders_csv($ym); exit;
+}
+if ($action === 'invoice') {
+    require_once __DIR__ . '/invoice.php'; $id = (string)($_GET['id'] ?? ''); $found = null;
+    foreach (store()['orders'] ?? [] as $o) { if (($o['id'] ?? '') === $id) { $found = $o; break; } }
+    if (!$found) fail(404, 'Order not found.');
+    header('Content-Type: application/pdf'); header('Content-Disposition: inline; filename="Invoice-' . preg_replace('/[^0-9A-Za-z_-]/', '', (string)$found['number']) . '.pdf"'); header('Cache-Control: no-store');
+    echo invoice_pdf($found); exit;
 }
 
 // everything below changes data: POST + CSRF token
@@ -103,9 +117,14 @@ if ($action === 'save_discounts') {
         $exp = (string)($r['expires'] ?? ''); if ($exp !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $exp)) fail(400, "Code $code has a bad expiry date.");
         $start = (string)($r['starts'] ?? ''); if ($start !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $start)) fail(400, "Code $code has a bad start date.");
         if ($start !== '' && $exp !== '' && $start > $exp) fail(400, "Code $code starts after it expires. Check the dates.");
+        $aff = acct_email((string)($r['affiliate_email'] ?? '')); $com = round(max(0, (float)($r['commission'] ?? 0)), 2); $paid = round(max(0, (float)($r['paid_out'] ?? 0)), 2);
+        if ($aff !== '' && !valid_email($aff)) fail(400, "Code $code: the partner email is not a valid address.");
+        if ($com > 100) fail(400, "Code $code: commission cannot be over 100%.");
+        if ($com > 0 && $aff === '') fail(400, "Code $code has a commission but no partner email. Add their email so they can log in.");
         $new[] = ['code' => $code, 'type' => $type, 'value' => $val, 'free_shipping' => $free,
             'min_subtotal' => max(0, (float)($r['min_subtotal'] ?? 0)), 'starts' => $start, 'expires' => $exp,
             'max_uses' => ((int)($r['max_uses'] ?? 0)) > 0 ? (int)$r['max_uses'] : null,
+            'affiliate_email' => $aff, 'commission' => $com, 'paid_out' => $paid,
             'uses' => (int)($old[$code]['uses'] ?? 0), 'active' => !empty($r['active']), 'note' => mb_substr((string)($r['note'] ?? ''), 0, 120)];
     }
     store_update(function ($st) use ($new) { $st['discounts'] = $new; return $st; }) ? out_json(['ok' => true, 'discounts' => $new]) : fail(500, 'Could not save.');
@@ -128,7 +147,7 @@ if ($action === 'save_sales') {
     store_update(function ($st) use ($out) { $st['sales'] = $out; return $st; }) ? out_json(['ok' => true]) : fail(500, 'Could not save.');
 }
 if ($action === 'save_settings') {
-    $g = $in['gift'] ?? []; $r = $in['reminders'] ?? [];
+    $g = $in['gift'] ?? []; $r = $in['reminders'] ?? []; $rr = $in['review_requests'] ?? [];
     $thr = (float)($g['threshold'] ?? 0); if ($thr < 1 || $thr > 100000) fail(400, 'The free gift order amount must be at least $1.');
     $chs = [];
     foreach (($g['choices'] ?? []) as $i => $ch) { $n = clean_line((string)($ch['name'] ?? ''), 80); if ($n === '') continue; $chs[] = ['id' => preg_replace('/[^a-z-]/', '', strtolower((string)($ch['id'] ?? ''))) ?: ('gift-' . ($i + 1)), 'name' => $n]; }
@@ -137,7 +156,11 @@ if ($action === 'save_settings') {
     $wt = (float)($g['weight_kg'] ?? 0); if ($wt < 0 || $wt > 50) fail(400, 'The gift weight looks wrong.');
     $stk = $g['stock'] ?? ''; $stk = ($stk === '' || $stk === null) ? null : ((is_numeric($stk) && $stk >= 0 && (int)$stk == $stk) ? (int)$stk : fail(400, 'Gift stock must be a whole number or blank.'));
     $days = (int)($r['days'] ?? 60); if ($days < 7 || $days > 365) fail(400, 'Reminder days must be between 7 and 365.');
-    $set = ['gift' => ['enabled' => !empty($g['enabled']), 'threshold' => round($thr, 2), 'name' => $name, 'choices' => $chs, 'weight_kg' => round($wt, 2), 'stock' => $stk], 'reminders' => ['enabled' => !empty($r['enabled']), 'days' => $days]];
+    $rdays = (int)($rr['days'] ?? 7); if ($rdays < 3 || $rdays > 30) fail(400, 'Review request days must be between 3 and 30.');
+    $rstart = trim((string)($rr['start_on'] ?? '')); if ($rstart !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $rstart)) fail(400, 'The review request start date looks wrong.');
+    $rwd = (float)($rr['reward'] ?? 0); if ($rwd < 0 || $rwd > 50) fail(400, 'The review thank-you amount must be between $0 and $50 (0 turns it off).');
+    $rwdMin = (float)($rr['reward_min'] ?? 0); if ($rwdMin < 0 || $rwdMin > 500) fail(400, 'The review thank-you minimum order must be between $0 and $500.');
+    $set = ['gift' => ['enabled' => !empty($g['enabled']), 'threshold' => round($thr, 2), 'name' => $name, 'choices' => $chs, 'weight_kg' => round($wt, 2), 'stock' => $stk], 'reminders' => ['enabled' => !empty($r['enabled']), 'days' => $days], 'review_requests' => ['enabled' => !empty($rr['enabled']), 'days' => $rdays, 'start_on' => $rstart, 'reward' => round($rwd, 2), 'reward_min' => round($rwdMin, 2)]];
     store_update(function ($st) use ($set) { $st['settings'] = array_merge($st['settings'] ?? [], $set); return $st; }) ? out_json(['ok' => true]) : fail(500, 'Could not save.');
 }
 if ($action === 'save_tax') {
@@ -157,13 +180,31 @@ if ($action === 'save_promo') {
     store_update(function ($st) use ($on, $title, $text, $code, $ends) { $st['settings']['promo'] = ['enabled' => $on, 'title' => $title, 'text' => $text, 'code' => $code, 'ends' => $ends]; return $st; }) ? out_json(['ok' => true]) : fail(500, 'Could not save.');
 }
 if ($action === 'order_test_add') {
-    // A $0 test order so you can try the customer login and emails with your own address. It never counts toward tiers or sales.
+    // A test order (nothing is charged) so you can try the customer login, the emails and the invoice with your own address. It never counts toward tiers or sales.
     $email = strtolower(trim((string)($in['email'] ?? ''))); if (!valid_email($email)) fail(400, 'Enter a valid email address.');
-    $rec = ['id' => 'test_' . bin2hex(random_bytes(5)), 'created' => date('c'), 'date' => today_toronto(), 'number' => 'TEST', 'name' => 'Test order', 'email' => $email, 'phone' => '',
-        'address' => ['line1' => '', 'line2' => '', 'city' => '', 'state' => '', 'postal_code' => '', 'country' => ''], 'items' => [], 'gift' => '', 'code' => '', 'total' => 0.0, 'discount' => 0.0,
-        'shipping' => 0.0, 'tax' => 0.0, 'status' => 'new', 'carrier' => '', 'tracking' => '', 'shipped_at' => '', 'notified' => false, 'refunded' => 0.0, 'pi' => '', 'pickup' => false, 'test' => true];
+    $cat = catalog(true); $items = []; $goods = 0.0;
+    foreach (array_slice((array)($in['items'] ?? []), 0, 20) as $it) {
+        $slug = (string)($it['slug'] ?? ''); $key = (string)($it['size'] ?? ''); $qty = max(0, min(999, (int)($it['qty'] ?? 0)));
+        $sz = $cat[$slug]['sizes'][$key] ?? null; if (!$sz || $qty < 1) continue;
+        $price = (float)($sz['sale_price'] ?? $sz['price'] ?? 0); $goods += $price * $qty;
+        $items[] = ['slug' => $slug, 'size' => $key, 'qty' => $qty, 'name' => $cat[$slug]['name'], 'label' => $sz['label'], 'price' => $price];
+    }
+    $money = fn($k) => round(max(0, min(100000, (float)($in[$k] ?? 0))), 2);
+    $disc = min($money('discount'), round($goods, 2)); $ship = $money('shipping'); $tax = $money('tax'); $total = round($goods - $disc + $ship + $tax, 2);
+    $rec = ['id' => 'test_' . bin2hex(random_bytes(5)), 'created' => date('c'), 'date' => today_toronto(), 'number' => 'TEST', 'name' => clean_line((string)($in['name'] ?? ''), 80) ?: 'Test order', 'email' => $email, 'phone' => '',
+        'address' => ['line1' => '', 'line2' => '', 'city' => '', 'state' => '', 'postal_code' => '', 'country' => ''], 'items' => $items, 'gift' => '', 'code' => $disc > 0 ? 'TESTCODE' : '', 'total' => $total, 'discount' => $disc,
+        'shipping' => $ship, 'tax' => $tax, 'status' => 'new', 'carrier' => '', 'tracking' => '', 'shipped_at' => '', 'notified' => false, 'refunded' => 0.0, 'pi' => '', 'pickup' => !empty($in['pickup']), 'test' => true];
     store_update(function ($st) use ($rec) { $st['orders'] = array_slice(array_merge($st['orders'] ?? [], [$rec]), -3000); return $st; });
     out_json(['ok' => true]);
+}
+if ($action === 'order_test_email') {
+    // sends the real shipped / ready-for-pickup email (with the invoice PDF) for a TEST order to its own address
+    $found = null; foreach (store()['orders'] ?? [] as $o) { if (($o['id'] ?? '') === (string)($in['id'] ?? '') && !empty($o['test'])) { $found = $o; break; } }
+    if (!$found) fail(404, 'Test order not found.');
+    if (!empty($found['pickup'])) $ok = send_pickup_ready_email($found, 'TEST: pickup details would go here. Pickup address and times.');
+    else { $found['carrier'] = 'Canada Post'; $found['tracking'] = '1234567890123456'; $ok = send_shipped_email($found); }
+    if (!$ok) fail(500, 'The email could not be sent.');
+    out_json(['ok' => true, 'sent_to' => $found['email']]);
 }
 if ($action === 'order_test_delete') {
     $id = (string)($in['id'] ?? ''); $gone = false;
@@ -192,6 +233,7 @@ if ($action === 'order_ship' || $action === 'order_unship') {
             $found = $o; break; }
         unset($o); return $st; });
     if (!$found) fail(404, 'Order not found.');
+    if ($action === 'order_ship') { try { issue_referral_reward($id); } catch (Throwable $e) { error_log('referral reward: ' . $e->getMessage()); } }
     $sent = null;
     if ($action === 'order_ship' && $notify) {
         if (!valid_email((string)$found['email'])) fail(400, 'Marked as shipped, but this order has no valid customer email, so nothing was sent.');
@@ -223,10 +265,22 @@ if ($action === 'add_review') {
 }
 if ($action === 'lead_action') {
     $id = (string)($in['id'] ?? ''); $op = (string)($in['op'] ?? '');
-    if (!in_array($op, ['contacted', 'new', 'delete'], true)) fail(400, 'Bad action.');
+    if (!in_array($op, ['contacted', 'new', 'delete', 'ref_qualified', 'ref_rewarded', 'ref_reset'], true)) fail(400, 'Bad action.');
     store_update(function ($st) use ($id, $op) {
-        foreach ($st['wholesale_leads'] ?? [] as $i => $l) { if ($l['id'] !== $id) continue; if ($op === 'delete') unset($st['wholesale_leads'][$i]); else $st['wholesale_leads'][$i]['status'] = $op; }
+        foreach ($st['wholesale_leads'] ?? [] as $i => $l) { if ($l['id'] !== $id) continue; if ($op === 'delete') unset($st['wholesale_leads'][$i]);
+            elseif ($op === 'ref_qualified') { $st['wholesale_leads'][$i]['referral_status'] = 'qualified'; $st['wholesale_leads'][$i]['referral_date'] = today_toronto(); }
+            elseif ($op === 'ref_rewarded') { $st['wholesale_leads'][$i]['referral_status'] = 'rewarded'; $st['wholesale_leads'][$i]['referral_rewarded_date'] = today_toronto(); }
+            elseif ($op === 'ref_reset') { $st['wholesale_leads'][$i]['referral_status'] = ''; }
+            else $st['wholesale_leads'][$i]['status'] = $op; }
         $st['wholesale_leads'] = array_values($st['wholesale_leads'] ?? []); return $st; });
+    if ($op === 'ref_qualified') {   // a customer's friend code on the application: email them their free Super Starter Pack code (once)
+        $lead = null; foreach (store()['wholesale_leads'] ?? [] as $l) { if (($l['id'] ?? '') === $id) { $lead = $l; break; } }
+        $c = $lead ? referral_code_in((string)($lead['referred_by'] ?? '')) : ''; $ref = $c !== '' ? (store()['referrals'][$c] ?? null) : null;
+        if ($lead && $ref && empty($lead['referral_reward_code'])) {
+            $kit = issue_store_referral_kit((string)$ref['email'], (string)$lead['business']);
+            store_update(function ($st) use ($id, $kit) { foreach ($st['wholesale_leads'] ?? [] as $i => $l) { if (($l['id'] ?? '') === $id) { $st['wholesale_leads'][$i]['referral_status'] = 'rewarded'; $st['wholesale_leads'][$i]['referral_reward_code'] = $kit; $st['wholesale_leads'][$i]['referral_rewarded_date'] = today_toronto(); } } return $st; });
+        }
+    }
     out_json(['ok' => true]);
 }
 if ($action === 'test_mail') {
