@@ -678,3 +678,24 @@ body>header,body>main,body>footer,body>.topbar,.topbar,main,footer{position:rela
 .ringsec .chip[aria-selected="true"]{background:var(--tc);color:#0e0e0f;border-color:var(--tc)}
 .ringsec .chip .chipn{font-size:.7em;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.14)}
 .ringsec .chip[aria-selected="true"] .chipn,.ringsec .chip:hover .chipn{background:rgba(0,0,0,.2)}
+
+/* Bag outlines: every bag photo gets a thin outline in its own colour (--accent) so the dark pouches stand out
+   on the dark page. On hover or focus the line thickens (and the existing glow still fires). */
+.pick img,.bcard .pair img,.glow img,.kitbags img,.rbag img{
+  filter:drop-shadow(1px 0 0 var(--accent)) drop-shadow(-1px 0 0 var(--accent)) drop-shadow(0 1px 0 var(--accent)) drop-shadow(0 -1px 0 var(--accent)) drop-shadow(0 0 0 transparent) drop-shadow(0 0 0 transparent);
+}
+.glow img{transition:opacity .16s,filter .25s}
+.kitbags img{transition:filter .25s}
+.rbag img{transition:filter .25s;filter:drop-shadow(1px 0 0 var(--accent)) drop-shadow(-1px 0 0 var(--accent)) drop-shadow(0 1px 0 var(--accent)) drop-shadow(0 -1px 0 var(--accent)) drop-shadow(0 14px 14px rgba(0,0,0,.65)) drop-shadow(0 0 0 transparent)}
+.pick:hover img,.pick:focus-visible img,.pick[aria-pressed="true"] img,
+.bcard:hover .pair img,.bcard:focus-visible .pair img,
+.glow:hover img{
+  filter:drop-shadow(3px 0 0 var(--accent)) drop-shadow(-3px 0 0 var(--accent)) drop-shadow(0 3px 0 var(--accent)) drop-shadow(0 -3px 0 var(--accent)) drop-shadow(0 0 14px var(--accent)) drop-shadow(0 0 34px var(--accent));
+}
+.kitbags a:hover img,.kitbags a:focus-visible img{
+  filter:drop-shadow(3px 0 0 var(--accent)) drop-shadow(-3px 0 0 var(--accent)) drop-shadow(0 3px 0 var(--accent)) drop-shadow(0 -3px 0 var(--accent)) drop-shadow(0 0 0 transparent) drop-shadow(0 0 0 transparent);
+}
+.rbag button:hover img,.rbag button:focus-visible img,.rbag.sel img{
+  filter:drop-shadow(3px 0 0 var(--accent)) drop-shadow(-3px 0 0 var(--accent)) drop-shadow(0 3px 0 var(--accent)) drop-shadow(0 -3px 0 var(--accent)) drop-shadow(0 14px 14px rgba(0,0,0,.65)) drop-shadow(0 0 0 transparent);
+}
+@media (prefers-reduced-motion:reduce){.glow img,.kitbags img,.rbag img{transition:none}}
