@@ -242,13 +242,14 @@
 
   function promoCard(){
     var card=el('div','own-card'); card.appendChild(el('h2',null,'Deal of the month'));
-    card.appendChild(el('p','hint','Shows a deal box on the home page, a small "deal" tab in the corner of every page, and a line in the sign-up pop-up. The code must already exist in Discount codes above. Customers who click Shop now get the code applied automatically. It switches itself off after the end date.'));
+    card.appendChild(el('p','hint','Shows a deal box on the home page, a small "deal" tab in the corner of every page, and a line in the sign-up pop-up. The code must already exist in Discount codes above. "Look" gives the deal its own festive style (snow, hearts, gold sparkle and so on); automatic reads it from the title, so a title with Christmas in it gets the Christmas look. Customers who click Shop now get the code applied automatically. It switches itself off after the end date.'));
     var pr=S.settings.promo||{};
     var row=el('div','row'); row.style.gridTemplateColumns='repeat(auto-fill,minmax(200px,1fr))';
     var on=chk('Show this deal on the site',pr.enabled), t=inp('text',pr.title||'',{maxlength:40}), x=inp('text',pr.text||'',{maxlength:100}), c=inp('text',pr.code||'',{maxlength:30}), e=inp('date',pr.ends||'');
-    row.appendChild(on); row.appendChild(field('Title',t)); row.appendChild(field('Short line',x)); row.appendChild(field('Discount code',c)); row.appendChild(field('Last day (blank = no end)',e)); card.appendChild(row);
+    var th=el('select'); [['','Match the title (automatic)'],['christmas','Christmas: red, green and snow'],['winter','Winter: icy blue and snow'],['newyear','New Year: gold sparkle'],['blackfriday','Black Friday: bold yellow'],['valentine','Valentine\'s: pink hearts'],['spring','Spring: green and blossom'],['plain','Plain']].forEach(function(o){var op=el('option',null,o[1]);op.value=o[0];th.appendChild(op);}); th.value=pr.theme||'';
+    row.appendChild(on); row.appendChild(field('Title',t)); row.appendChild(field('Short line',x)); row.appendChild(field('Discount code',c)); row.appendChild(field('Last day (blank = no end)',e)); row.appendChild(field('Look',th)); card.appendChild(row);
     var b=el('button','btn solid','Save'); b.type='button'; var m=msgBox(), bar=el('div','bar'); bar.appendChild(b); bar.appendChild(m); card.appendChild(bar);
-    saver(b,m,function(){return call('save_promo',{enabled:on.cb.checked,title:t.value,text:x.value,code:c.value,ends:e.value});});
+    saver(b,m,function(){return call('save_promo',{enabled:on.cb.checked,title:t.value,text:x.value,code:c.value,ends:e.value,theme:th.value});});
     return card;
   }
 

@@ -16,13 +16,14 @@
 
   /* One dialog shell for both popups: title, content, a "no thanks" link, focus trap, Escape and backdrop close.
      onClose(days) runs once when it closes. */
-  function modal(title,nodes,noText,onClose,focusEl){
+  function modal(title,nodes,noText,onClose,focusEl,theme){
     var prev=document.activeElement, back=el('div','pop-back'), box=el('div','pop');
     box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-labelledby','pop-h');
     var x=el('button','pop-x','×'); x.type='button'; x.setAttribute('aria-label','Close');
     var h=el('h2',null,title); h.id='pop-h';
     var no=el('button','pop-no',noText); no.type='button';
     var inner=el('div','pop-in'); inner.appendChild(h); nodes.forEach(function(n){inner.appendChild(n);}); inner.appendChild(no);
+    if(theme&&theme!=='plain'){box.setAttribute('data-theme',theme); var fx=el('span','fx'); fx.setAttribute('aria-hidden','true'); box.appendChild(fx);}
     box.appendChild(x); box.appendChild(inner); back.appendChild(box); document.body.appendChild(back);
     if(focusEl) focusEl.focus(); else x.focus();
     var done=false;
@@ -57,14 +58,15 @@
   /* 1) The sale popup: only while a deal or a sale price is live. Shown first. */
   function openSale(d,next){
     var P=d.promo, items=saleItems(d,P?3:4);
-    var first=items[0], title=P?P.title:((first&&first.s.sale_label)||'On sale now');
+    var GL={christmas:'\u2744',winter:'\u2744',newyear:'\u2726',valentine:'\u2665',spring:'\u273f'};
+    var first=items[0], title=P?((GL[P.theme]?GL[P.theme]+' ':'')+P.title):((first&&first.s.sale_label)||'On sale now');
     var ends=P?endText(P.ends):'';
     var p=el('p',null,P?(P.text+(ends?' · '+ends:'')):'Lower prices on now, while they last.');
     var deals=el('ul','pop-deals');
     if(P){var li=el('li'); li.appendChild(el('b',null,'Use code ')); li.appendChild(el('b','pop-code',P.code)); li.appendChild(document.createTextNode(' at checkout. ')); var cb=el('button','pop-copy','Copy code'); cb.type='button'; cb.addEventListener('click',function(){copy(cb,P.code);}); li.appendChild(cb); deals.appendChild(li);}
     addSaleLines(deals,d,P?3:4);
     var cta=el('div','pop-cta'), go=el('a','btn solid','Shop the sale'); go.href=P?('/?code='+encodeURIComponent(P.code)+'#products'):'/#products'; cta.appendChild(go);
-    var m=modal(title,[p,deals,cta],'Not now',function(days){remember(SKEY,1);setTimeout(next,350);},go);
+    var m=modal(title,[p,deals,cta],'Not now',function(days){remember(SKEY,1);setTimeout(next,350);},go,P?P.theme:'plain');
     go.addEventListener('click',function(){remember(SKEY,1);});
   }
 

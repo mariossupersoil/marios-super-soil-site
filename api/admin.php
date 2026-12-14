@@ -170,6 +170,7 @@ if ($action === 'save_tax') {
 if ($action === 'save_promo') {
     $title = clean_line((string)($in['title'] ?? ''), 40); $text = clean_line((string)($in['text'] ?? ''), 100);
     $code = preg_replace('/[^A-Za-z0-9_-]/', '', (string)($in['code'] ?? '')); $ends = trim((string)($in['ends'] ?? ''));
+    $theme = (string)($in['theme'] ?? ''); if ($theme !== '' && !in_array($theme, PROMO_THEMES, true)) $theme = '';
     $on = !empty($in['enabled']);
     if ($ends !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $ends)) fail(400, 'The end date looks wrong.');
     if ($on) {
@@ -177,7 +178,7 @@ if ($action === 'save_promo') {
         $found = false; foreach (store()['discounts'] ?? [] as $x) { if (norm_code((string)($x['code'] ?? '')) === norm_code($code) && $code !== '') { $found = true; break; } }
         if (!$found) fail(400, 'That code is not in your Discount codes list yet. Add it there first, then save this again.');
     }
-    store_update(function ($st) use ($on, $title, $text, $code, $ends) { $st['settings']['promo'] = ['enabled' => $on, 'title' => $title, 'text' => $text, 'code' => $code, 'ends' => $ends]; return $st; }) ? out_json(['ok' => true]) : fail(500, 'Could not save.');
+    store_update(function ($st) use ($on, $title, $text, $code, $ends, $theme) { $st['settings']['promo'] = ['enabled' => $on, 'title' => $title, 'text' => $text, 'code' => $code, 'ends' => $ends, 'theme' => $theme]; return $st; }) ? out_json(['ok' => true]) : fail(500, 'Could not save.');
 }
 if ($action === 'order_test_add') {
     // A test order (nothing is charged) so you can try the customer login, the emails and the invoice with your own address. It never counts toward tiers or sales.

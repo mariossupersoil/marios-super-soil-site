@@ -369,7 +369,7 @@ function settings(): array {
             'choices' => [['id' => 'level-up', 'name' => 'Level Up 3-3-3 (2 lb)'], ['id' => 'flower-power', 'name' => 'Flower Power 2-6-4 (2 lb)']]],
         'reminders' => ['enabled' => true, 'days' => 60],
         'review_requests' => ['enabled' => true, 'days' => 7, 'start_on' => '2026-12-16', 'reward' => 5.0, 'reward_min' => 40.0],
-        'promo' => ['enabled' => false, 'title' => 'Black Friday', 'text' => '25% off everything', 'code' => 'BlackFriday', 'ends' => ''],
+        'promo' => ['enabled' => false, 'title' => 'Black Friday', 'text' => '25% off everything', 'code' => 'BlackFriday', 'ends' => '', 'theme' => ''],
         'tax' => ['enabled' => (bool)(cfg()['automatic_tax'] ?? true)],
     ];
     $s = store()['settings'] ?? [];
@@ -475,7 +475,21 @@ function active_promo(): ?array {
     if (!empty($p['ends']) && today_toronto() > $p['ends']) return null;
     $code = norm_code((string)$p['code']); $live = false;
     foreach (store()['discounts'] ?? [] as $x) { if (norm_code((string)($x['code'] ?? '')) === $code && !empty($x['active']) && (empty($x['starts']) || today_toronto() >= $x['starts']) && (empty($x['expires']) || today_toronto() <= $x['expires'])) { $live = true; break; } }
-    return $live ? ['title' => $p['title'], 'text' => $p['text'], 'code' => (string)$p['code'], 'ends' => (string)$p['ends']] : null;
+    return $live ? ['title' => $p['title'], 'text' => $p['text'], 'code' => (string)$p['code'], 'ends' => (string)$p['ends'], 'theme' => promo_theme((string)$p['title'], (string)$p['code'], (string)($p['theme'] ?? ''))] : null;
+}
+
+const PROMO_THEMES = ['christmas', 'winter', 'newyear', 'blackfriday', 'valentine', 'spring', 'plain'];
+/** The look of the deal on the site. An explicit pick wins; otherwise it is read from the title and code (Christmas, New Year, Black Friday...). */
+function promo_theme(string $title, string $code, string $pick): string {
+    if (in_array($pick, PROMO_THEMES, true)) return $pick;
+    $t = strtolower($title . ' ' . $code);
+    if (preg_match('/christmas|xmas|noel|holiday|santa|merry/', $t)) return 'christmas';
+    if (preg_match('/new ?year|nye|newyear/', $t)) return 'newyear';
+    if (preg_match('/black ?friday|cyber|bfcm/', $t)) return 'blackfriday';
+    if (preg_match('/valentin|love|heart/', $t)) return 'valentine';
+    if (preg_match('/spring|easter/', $t)) return 'spring';
+    if (preg_match('/winter|snow|frost|boxing/', $t)) return 'winter';
+    return 'plain';
 }
 
 /** Carrier tracking link for the shipped email. */
