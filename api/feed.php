@@ -20,6 +20,6 @@ foreach (catalog(false) as $slug => $p) {
         if (!empty($s['coming_soon']) || !is_numeric($s['price'] ?? null) || (float)$s['price'] <= 0) continue;
         $sale = is_numeric($s['sale_price'] ?? null) && (float)$s['sale_price'] > 0 && (float)$s['sale_price'] < (float)$s['price'] ? number_format((float)$s['sale_price'], 2, '.', '') . ' CAD' : '';
         fputcsv($o, [$slug . '-' . $k, $p['name'] . ' - ' . $s['label'], $text, 'in stock', 'new', number_format((float)$s['price'], 2, '.', '') . ' CAD', $sale,
-            $base . '/products/' . $slug . '/', $base . '/img/catalog/' . $f . '.jpg', "Mario's Super Soil", $slug, (string)$s['label'], 'Soil amendments'], ',', '"', '\\');
+            $base . '/products/' . $slug . '/', $base . '/img/catalog/' . $f . '.jpg?v=2', "Mario's Super Soil", $slug, (string)$s['label'], 'Soil amendments'], ',', '"', '\\');
     }
 }
