@@ -284,6 +284,10 @@ a.pick{display:flex}
 .pop-form .btn{min-height:48px;display:inline-flex;align-items:center}
 .pop-hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
 .pop-msg{margin:12px 0 0;color:var(--leaf);min-height:1.2em}.pop-msg.err{color:#ffb4a8}
+.pop-code{font-family:var(--head,inherit);letter-spacing:.08em;color:var(--accent)}
+.pop-copy{all:unset;cursor:pointer;margin-left:6px;padding:3px 10px;border:1px solid var(--line,#444);border-radius:999px;font-size:13px;color:var(--muted)}
+.pop-copy:hover,.pop-copy:focus-visible{color:var(--accent);border-color:var(--accent);outline:none}
+.pop-cta{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 0}
 .pop-no{all:unset;cursor:pointer;display:block;margin-top:14px;color:var(--muted);text-decoration:underline;padding:6px 0}
 /* always fit the screen: the card never grows past the viewport, the content scrolls inside it and the close button stays put */
 .pop{display:flex;flex-direction:column;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:hidden;box-sizing:border-box}
