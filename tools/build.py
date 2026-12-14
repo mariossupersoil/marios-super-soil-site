@@ -1617,6 +1617,45 @@ def blog_posts():
     """Newest first. Posts make no product-result claims and mention no promotions (see SEO.md)."""
     B = []
     B.append({
+        "slug": "flower-power-2-6-4-natural-amendments-blooming-plants",
+        "title": "Flower Power 2-6-4: Natural Amendments for Blooming Plants",
+        "desc": "Flower Power 2-6-4 natural amendments help Canadian gardeners grow vibrant blooms. Learn how to use this nutrient blend for stunning flowers.",
+        "h1": ("Natural amendments for flowers", "in Canada: the Flower Power 2-6-4 guide"),
+        "date": "2026-12-14",
+        "short": "What the 2-6-4 on the bag means, how much Flower Power to use, and when to mix it in for blooming plants.",
+        "intro": "Growing beautiful blooms starts with feeding your soil. Whether you grow perennials in a garden bed or annuals in containers, what you put in the soil makes a big difference. Instead of guessing, it helps to use a blend made for flowering plants.",
+        "sections": [
+            ("Why flowers need the right nutrients",
+             "<p>Flowering plants have different needs than leafy greens. When they start to bud and bloom, they use more of certain nutrients to build flowers. That is where a blend made for blooming plants comes in.</p>"),
+            ("Understanding NPK ratios",
+             "<p>The three numbers on a bag of amendments, like 2-6-4, are the NPK ratio: nitrogen (N), phosphorus (P) and potassium (K).</p>"
+             "<ul>"
+             "<li><strong>Nitrogen</strong> supports leafy growth.</li>"
+             "<li><strong>Phosphorus</strong> supports root development and flowering.</li>"
+             "<li><strong>Potassium</strong> supports overall plant strength.</li>"
+             "</ul>"
+             "<p>For flowering plants, many gardeners pick a blend with a higher middle number. A 2-6-4 ratio puts phosphorus first.</p>"),
+            ("What Flower Power 2-6-4 is",
+             "<p><a href=\"/products/flower-power/\">Flower Power 2-6-4</a> is a natural dry amendment blend made with blooming plants in mind. We blend it in Mississauga, Ontario, and ship it across Canada.</p>"
+             "<p>Directions are printed on every bag in English and French:</p>"
+             "<ul>"
+             "<li><strong>Most plants:</strong> 1 tbsp per gallon of soil or coco.</li>"
+             "<li><strong>Mature plants:</strong> 2 tbsp per gallon.</li>"
+             "<li><strong>Seedlings:</strong> 1/2 tbsp per gallon.</li>"
+             "</ul>"),
+            ("How to use Flower Power in your garden",
+             "<p>For containers, mix Flower Power into your potting soil before planting. For garden beds, work it into the top few inches of soil where the roots will reach it.</p>"
+             "<p>Timing matters. Mixing amendments in before you plant means the nutrients are in the soil from the start. Planting bulbs in the fall, filling containers in spring, or getting beds ready for next year are all good times to mix it in. Our <a href=\"/soil-calculator/\">soil calculator</a> works out amounts by pot or bed size.</p>"),
+            ("Pairing it with other amendments",
+             "<p>Some gardeners like to layer their soil building. <a href=\"/products/worm-castings/\">Worm castings</a> add live soil biology and pair well with dry amendments. If you are starting fresh, the <a href=\"/products/super-starter-pack/\">Super Starter Pack</a> has six of our amendments in one kit, Flower Power included. What you add depends on your soil and what you are growing.</p>"),
+            ("Tips for healthy blooming plants",
+             "<p>Amendments are one part of the picture. Flowers also need the right light for their variety, steady watering and well-draining soil.</p>"
+             "<p>Do not skip soil prep. Healthy soil is living soil, full of beneficial life and good structure. That is where natural dry amendments fit: they feed the soil, not just the plant.</p>"),
+            ("Get growing",
+             "<p>If you want strong flowers, start with your soil. Flower Power 2-6-4 is a simple, natural way to feed blooming plants, blended in Ontario and shipped across Canada. See <a href=\"/products/flower-power/\">Flower Power 2-6-4</a> and our other natural amendments, or read our <a href=\"/guides/\">gardening guides</a>.</p>"),
+        ],
+    })
+    B.append({
         "slug": "feeding-houseplants-ontario-winter",
         "title": "Feeding Houseplants in an Ontario Winter | Mario's Super Soil",
         "desc": "How to feed houseplants in an Ontario winter: why growth slows, when to ease off, and what to watch for from December to March.",
