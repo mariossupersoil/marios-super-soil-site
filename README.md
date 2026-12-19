@@ -48,8 +48,5 @@ Do not point the target at the folder of the live mariossupersoil.ca site until 
 Product pages and tiles show "From $X" in the HTML (from `api/prices.json`; 10 and 20 lb are 2 or 4 times the 5 lb price) and the page script refreshes it from the live prices, including admin changes and sales. The structured-data price (AggregateOffer) is built from `api/prices.json` only. If you change prices in the admin, ask for `api/prices.json` to be updated too, so search results show the same price.
 Store listings (`data/site.json` > `stores`) accept optional `hours` and `carries` text, shown under each shop.
 
-## Live Instagram feed
-`data/site.json` > `instagram_feed_id`: paste the Behold feed id (from the widget embed code, `feed-id="..."`) and rebuild. The feed loads when the "Follow along" section scrolls into view. Blank = only the follow buttons show.
-
 ## Email list sync to n8n (optional)
 Every new email sign-up (pop-up and footer box) is also sent to an n8n webhook so the weekly email bot's Google Sheet stays in step. Set `n8n_subscribe_url` (the production webhook URL of the "Mario's New Subscriber from Website" workflow) and `n8n_secret` (same text as the SECRET in that workflow's first Code node) in `api/config.php`. If n8n is down the sign-up still works and the failure is only written to the server error log.
