@@ -97,7 +97,9 @@ if ($action === 'save_shipping') {
     $t = [];
     foreach (is_array($in['tiers'] ?? null) ? $in['tiers'] : [] as $r) {
         if (!is_numeric($r['max_kg'] ?? null) || !is_numeric($r['price'] ?? null) || $r['max_kg'] <= 0 || $r['price'] < 0) fail(400, 'Each shipping row needs a weight and a price.');
-        $t[] = ['max_kg' => round((float)$r['max_kg'], 2), 'price' => round((float)$r['price'], 2)];
+        $row = ['max_kg' => round((float)$r['max_kg'], 2), 'price' => round((float)$r['price'], 2)];
+        if (is_numeric($r['far_price'] ?? null) && $r['far_price'] >= 0) $row['far_price'] = round((float)$r['far_price'], 2);   // blank = near price x FAR_SHIP_FACTOR
+        $t[] = $row;
     }
     if (!$t) fail(400, 'Add at least one shipping row.');
     usort($t, fn($a, $b) => $a['max_kg'] <=> $b['max_kg']);

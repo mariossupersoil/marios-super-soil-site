@@ -136,6 +136,10 @@
 
   // ---- cart page
   var root=$('cart-root');
+  var PROVS=[['','Choose your province'],['ON','Ontario'],['QC','Quebec'],['BC','British Columbia'],['AB','Alberta'],['SK','Saskatchewan'],['MB','Manitoba'],['NB','New Brunswick'],['NS','Nova Scotia'],['PE','Prince Edward Island'],['NL','Newfoundland and Labrador'],['YT','Yukon'],['NT','Northwest Territories'],['NU','Nunavut']];
+  function zoneOf(p){return (p==='ON'||p==='QC')?'near':(['YT','NT','NU'].indexOf(p)>=0?'north':(p?'far':''));}
+  function getProv(){try{return localStorage.getItem('mss_prov')||'';}catch(e){return '';}}
+  function setProv(v){try{localStorage.setItem('mss_prov',v);}catch(e){}}
   function tierFor(kg){var t=null;(SHIP||[]).forEach(function(x){if(t===null&&kg<=x.max_kg)t=x;});return t;}
 
   function renderCart(disc,codeMsg){
@@ -190,7 +194,9 @@
     if(GIFT){var gb=el('div','giftbar'+(gifted?' on':''));gb.textContent=gifted?'You earned a free 2 lb bag. Pick which one above.':'Add '+money(GIFT.threshold-total)+' more to get a free 2 lb bag of '+((GIFT.choices||[]).map(function(c){return c.name.replace(/ \(.*/,'');}).join(' or ')||GIFT.name)+'.';root.appendChild(gb);}
     var PK=pickupOn();
     var tier=tierFor(kg), tooHeavy=!PK&&(SHIP&&SHIP.length&&tier===null);
-    var ship=tier?tier.price:null, off=disc?disc.discount:0;
+    var PROV=PK?'':getProv(), ZONE=zoneOf(PROV), north=!PK&&ZONE==='north', noProv=!PK&&ZONE==='';
+    var ship=tier?(ZONE==='far'?(tier.far_price!=null?tier.far_price:tier.price):tier.price):null, off=disc?disc.discount:0;
+    if(north||noProv) ship=null;
     if(disc&&disc.free_shipping&&tier) ship=0;
     if(PK) ship=0;
 
@@ -234,12 +240,19 @@
       rd.addEventListener('change',function(){setPickup(o[0]);renderCart(disc);});
       lb.appendChild(rd); lb.appendChild(document.createTextNode(' '+o[1])); dl.appendChild(lb);
     });
+    if(!PK){
+      var pl=el('label','provpick'); pl.appendChild(document.createTextNode('Shipping to: ')); var ps=el('select'); ps.setAttribute('aria-label','Province you are shipping to');
+      PROVS.forEach(function(o){var op=el('option',null,o[1]); op.value=o[0]; if(o[0]===PROV) op.selected=true; ps.appendChild(op);});
+      ps.addEventListener('change',function(){setProv(ps.value);renderCart(disc);}); pl.appendChild(ps); dl.appendChild(pl);
+    }
     root.appendChild(dl);
     var sum=el('div','carttotal'); sum.appendChild(el('span',null,'Subtotal')); sum.appendChild(el('strong',null,money(total))); root.appendChild(sum);
     var lines=[];
     if(off>0) lines.push('Discount: -'+money(off)+'.');
     if(PK) lines.push('Local pickup in Mississauga: free. After you pay, we email you the address and pickup times once your order is ready. Tax is added at checkout.');
-    else if(tier) lines.push('Shipping within Canada: '+(ship===0?'free':money(ship))+' ('+kg.toFixed(1)+' kg). Tax is added at checkout.');
+    else if(north) lines.push('For Yukon, the Northwest Territories and Nunavut, please email us for a shipping quote.');
+    else if(noProv&&!tooHeavy) lines.push('Choose your province above to see the shipping price.');
+    else if(tier) lines.push('Shipping to '+PROV+': '+(ship===0?'free':money(ship))+' ('+kg.toFixed(1)+' kg). Tax is added at checkout.');
     else if(tooHeavy) lines.push('This order is too heavy for online checkout. Please email us to arrange shipping.');
     else lines.push('Shipping and tax are added at checkout.');
     root.appendChild(el('p','lede',lines.join(' ')));
@@ -251,7 +264,7 @@
     remCb.addEventListener('change',remShow); remEm.addEventListener('input',function(){try{sessionStorage.setItem('mss_remind_email',remEm.value);}catch(e){}}); remShow();
     root.appendChild(rem); root.appendChild(remEm);
     var err=el('div','cartmsg'); err.setAttribute('role','alert');
-    var go=el('button','btn solid','Checkout'); go.type='button'; go.disabled=missing||tooHeavy;
+    var go=el('button','btn solid','Checkout'); go.type='button'; go.disabled=missing||tooHeavy||north||noProv;
     function askReminder(){
       var ov=el('div','remind-ov'); ov.setAttribute('role','dialog'); ov.setAttribute('aria-modal','true'); ov.setAttribute('aria-labelledby','remind-h');
       var bx=el('div','remind-box'); var h=el('h2',null,'Want a reminder email?'); h.id='remind-h';
@@ -275,9 +288,9 @@
       var rEmail=remCb.checked?remEm.value.trim():'';
       if(remCb.checked&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(rEmail)){err.textContent='Please enter your email for the reminder, or untick the box.';remEm.focus();return;}
       go.disabled=true; err.textContent=''; go.textContent='Opening secure checkout...';
-      post('/api/checkout.php',{items:load().map(function(i){return{slug:i.slug,size:i.size,qty:i.qty};}),code:disc?disc.code:'',gift_choice:GCH,pickup:PK,remind:remCb.checked,remind_email:rEmail})
+      post('/api/checkout.php',{items:load().map(function(i){return{slug:i.slug,size:i.size,qty:i.qty};}),code:disc?disc.code:'',gift_choice:GCH,pickup:PK,province:PROV,remind:remCb.checked,remind_email:rEmail})
         .then(function(j){if(!j.url)throw new Error('Could not start checkout. Please try again.');window.location.href=j.url;})
-        .catch(function(e){go.disabled=missing||tooHeavy;go.textContent='Checkout';err.textContent=neterr(e);});
+        .catch(function(e){go.disabled=missing||tooHeavy||north||noProv;go.textContent='Checkout';err.textContent=neterr(e);});
     });
     var w2=el('p'); w2.style.marginTop='18px'; w2.appendChild(go); root.appendChild(w2); root.appendChild(err);
     var more=el('p','lede'); more.style.marginTop='18px'; var ml=el('a',null,'Keep shopping'); ml.href='/#products'; more.appendChild(ml); root.appendChild(more);
