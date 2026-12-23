@@ -25,7 +25,11 @@ $disc = best_discount(trim((string)($in['code'] ?? '')), $cart['subtotal_cents']
 if ($disc['amount_cents'] <= 0 && !$disc['free_shipping'] && $disc['code'] === '') $disc = null;
 
 $pickup = !empty($in['pickup']);   // local pickup in Mississauga: no shipping address, no shipping charge
-$shipPrice = $pickup ? 0.0 : ship_price($cart['kg'], $tiers);
+$prov = strtoupper(preg_replace('/[^A-Za-z]/', '', (string)($in['province'] ?? '')));
+$zone = $pickup ? 'near' : ship_zone($prov);
+if (!$pickup && $zone === '') fail(400, 'Please choose the province you are shipping to.');
+if ($zone === 'north') fail(400, 'For Yukon, the Northwest Territories and Nunavut, please email us for a shipping quote.');
+$shipPrice = $pickup ? 0.0 : ship_price($cart['kg'], $tiers, $zone);
 if ($shipPrice === null) fail(400, 'This order is too heavy for online checkout. Please email us to arrange shipping.');
 if ($disc && $disc['free_shipping']) $shipPrice = 0.0;
 
@@ -40,7 +44,7 @@ $params = [
         'shipping_rate_data' => [
             'type' => 'fixed_amount',
             'fixed_amount' => ['amount' => (int)round($shipPrice * 100), 'currency' => 'cad'],
-            'display_name' => ($shipPrice == 0.0 && $disc ? 'Free shipping' : 'Shipping within Canada') . ' (' . rtrim(rtrim(number_format($cart['kg'], 1), '0'), '.') . ' kg)',
+            'display_name' => ($shipPrice == 0.0 && $disc ? 'Free shipping' : 'Shipping to ' . $prov) . ' (' . rtrim(rtrim(number_format($cart['kg'], 1), '0'), '.') . ' kg)',
             'tax_behavior' => 'exclusive',
         ],
     ]],
@@ -62,7 +66,7 @@ foreach ($cart['lines'] as $l) { $mk = $l['slug'] . ':' . $l['key']; $merged[$mk
 foreach ($merged as $mk => $mq) { $e = $mk . ':' . $mq . ';'; if (strlen($cur) + strlen($e) > 450) { $chunks[] = $cur; $cur = ''; } $cur .= $e; }
 if ($cur !== '') $chunks[] = $cur;
 $params['metadata'] = [];
-if ($pickup) $params['metadata']['pickup'] = '1';
+if ($pickup) $params['metadata']['pickup'] = '1'; else $params['metadata']['ship_prov'] = $prov;
 foreach ($chunks as $i => $ch) $params['metadata']['items_' . ($i + 1)] = $ch;
 if ($cart['gift']) {
     $params['line_items'][] = ['quantity' => 1, 'price_data' => ['currency' => 'cad', 'unit_amount' => 0, 'tax_behavior' => 'exclusive', 'product_data' => ['name' => 'FREE GIFT: ' . $cart['gift']]]];

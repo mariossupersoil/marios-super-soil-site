@@ -58,17 +58,17 @@
 
   function shippingCard(){
     var card=el('div','own-card'); card.appendChild(el('h2',null,'Shipping rates'));
-    card.appendChild(el('p','hint','Flat rate by total order weight. The first row whose weight is at or above the order weight applies. Orders heavier than the last row cannot check out online.'));
+    card.appendChild(el('p','hint','Flat rate by total order weight. The first row whose weight is at or above the order weight applies. "Price" is for Ontario and Quebec. "West & Atlantic" is for BC, AB, SK, MB, NB, NS, PE and NL; leave it blank to use the Ontario price x 1.28. Territories email you for a quote. Orders heavier than the last row cannot check out online.'));
     var list=el('div','tiers');
     function addRow(t){
-      var r=el('div','row'), w=inp('number',t?t.max_kg:'',{min:0,step:'0.01',inputmode:'decimal'}), p=inp('number',t?t.price:'',{min:0,step:'0.01',inputmode:'decimal'}), x=el('button','x','Remove'); x.type='button';
+      var r=el('div','row'), w=inp('number',t?t.max_kg:'',{min:0,step:'0.01',inputmode:'decimal'}), p=inp('number',t?t.price:'',{min:0,step:'0.01',inputmode:'decimal'}), f=inp('number',t&&t.far_price!=null?t.far_price:'',{min:0,step:'0.01',inputmode:'decimal'}), x=el('button','x','Remove'); x.type='button';
       x.addEventListener('click',function(){r.remove();});
-      r.appendChild(field('Up to (kg)',w)); r.appendChild(field('Price ($)',p)); r.appendChild(x); r.w=w; r.p=p; list.appendChild(r);
+      r.appendChild(field('Up to (kg)',w)); r.appendChild(field('Price ON/QC ($)',p)); r.appendChild(field('West & Atlantic ($)',f)); r.appendChild(x); r.w=w; r.p=p; r.f=f; list.appendChild(r);
     }
     S.tiers.forEach(addRow); card.appendChild(list);
     var add=el('button','btn','Add row'); add.type='button'; add.addEventListener('click',function(){addRow(null);});
     var b=el('button','btn solid','Save shipping'); b.type='button'; var m=msgBox(), bar=el('div','bar'); bar.appendChild(add); bar.appendChild(b); bar.appendChild(m); card.appendChild(bar);
-    saver(b,m,function(){return call('save_shipping',{tiers:Array.prototype.map.call(list.children,function(r){return{max_kg:r.w.value,price:r.p.value};})});});
+    saver(b,m,function(){return call('save_shipping',{tiers:Array.prototype.map.call(list.children,function(r){return{max_kg:r.w.value,price:r.p.value,far_price:r.f.value};})});});
     return card;
   }
 

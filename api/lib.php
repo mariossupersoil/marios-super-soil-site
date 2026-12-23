@@ -81,11 +81,28 @@ function tiers(): array {
     $st = store();
     $t = $st['shipping_tiers'] ?? (jread(__DIR__ . '/shipping.json')['tiers'] ?? []);
     $t = array_values(array_filter($t, fn($x) => is_array($x) && isset($x['max_kg'], $x['price'])));
+    foreach ($t as &$x) {   // far provinces: their own price if set, else the near price x FAR_SHIP_FACTOR rounded to the dollar
+        $x['far_price'] = (isset($x['far_price']) && is_numeric($x['far_price'])) ? round((float)$x['far_price'], 2) : round((float)$x['price'] * FAR_SHIP_FACTOR);
+    }
+    unset($x);
     usort($t, fn($a, $b) => $a['max_kg'] <=> $b['max_kg']);
     return $t;
 }
-function ship_price(float $kg, array $tiers): ?float {
-    foreach ($tiers as $t) { if ($kg <= $t['max_kg']) return (float)$t['price']; }
+// Shipping zones by province. Near: Ontario and Quebec. Far: the West and Atlantic Canada. North: territories, quote by email.
+const SHIP_NEAR = ['ON', 'QC'];
+const SHIP_FAR = ['BC', 'AB', 'SK', 'MB', 'NB', 'NS', 'PE', 'NL'];
+const SHIP_NORTH = ['YT', 'NT', 'NU'];
+const FAR_SHIP_FACTOR = 1.28;
+function ship_zone(string $prov): string {
+    $p = strtoupper(trim($prov));
+    if (in_array($p, SHIP_NEAR, true)) return 'near';
+    if (in_array($p, SHIP_FAR, true)) return 'far';
+    if (in_array($p, SHIP_NORTH, true)) return 'north';
+    return '';
+}
+function ship_price(float $kg, array $tiers, string $zone = 'near'): ?float {
+    if ($zone === 'north' || $zone === '') return null;
+    foreach ($tiers as $t) { if ($kg <= $t['max_kg']) return (float)($zone === 'far' ? $t['far_price'] : $t['price']); }
     return null;
 }
 
@@ -354,9 +371,12 @@ function record_paid_session(array $s): void {
     });
     if ($tierUp !== null && $tierUp > 0 && $orderRec['email'] !== '') { try { send_tier_email($orderRec['email'], (string)$orderRec['name'], (int)$tierUp); } catch (Throwable $e) { error_log('tier email error'); } }
     if ($new && $orderRec['email'] !== '') { try { forward_order_to_n8n($orderRec); } catch (Throwable $e) { error_log('n8n order forward error'); } }
+    $provChosen = strtoupper((string)($s['metadata']['ship_prov'] ?? '')); $provReal = strtoupper((string)($orderRec['address']['state'] ?? ''));
+    $provNote = ($provChosen !== '' && $provReal !== '' && empty($orderRec['pickup']) && ship_zone($provChosen) !== ship_zone($provReal))
+        ? "\nCHECK SHIPPING: the customer picked " . $provChosen . " in the cart but the address is in " . $provReal . ". They paid the " . $provChosen . " shipping rate.\n" : '';
     if ($new) {   // tell the owner about the order, including which free gift was picked
         $body = (!empty($orderRec['pickup']) ? "LOCAL PICKUP ORDER (no shipping needed). Email the customer the pickup details from the admin page when it is ready.\n\n" : '') . "New paid order" . ($cd['name'] ?? '' ? ' from ' . clean_line((string)$cd['name'], 60) : '') . ".\n\n" . implode("\n", $lines) . "\n"
-            . ($gift ? "\nFREE GIFT TO PACK: " . $gname . "\n" : '') . "\nCustomer email: " . ($cd['email'] ?? '') . "\nStripe order: " . $sid . "\nSee the full order and send the shipping update here: " . site_url() . "/admin/ (Orders section).\n";
+            . ($gift ? "\nFREE GIFT TO PACK: " . $gname . "\n" : '') . $provNote . "\nCustomer email: " . ($cd['email'] ?? '') . "\nStripe order: " . $sid . "\nSee the full order and send the shipping update here: " . site_url() . "/admin/ (Orders section).\n";
         send_mail(notify_email(), ($gift ? 'New order (free gift: ' . $gname . ')' : 'New order'), $body);
     }
 }
